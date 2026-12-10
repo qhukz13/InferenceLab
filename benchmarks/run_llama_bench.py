@@ -5,7 +5,13 @@ not kill the batch), samples GPU memory/power and host RSS while it runs, and
 writes one machine-readable record per config.
 
 Usage:
-  python benchmarks/run_llama_bench.py --bin DIR --model PATH --suite SUITE.json --out DIR [--only NAME,...]
+  python benchmarks/run_llama_bench.py --bin DIR --model PATH --suite SUITE.json --out DIR [--only NAME,...] [--abba N]
+
+--abba N runs the suite N times, alternating forward/reversed config order (ABBA), each
+round in OUT/round<k>/, and writes an aggregate OUT/summary.json with the between-run
+spread. Needed on power-capped GPUs (T4, 70 W) where run order shifts results (EXP-C0001).
+Every config also gets <name>.gpu.csv (0.5 s nvidia-smi samples incl. SM clock and
+throttle reasons).
 
 Suite format (see benchmarks/suites/*.json):
   {"common": ["-r", "3", "-fa", "1"], "configs": [{"name": "layer", "args": ["-sm", "layer"]}, ...]}
@@ -13,6 +19,7 @@ Suite format (see benchmarks/suites/*.json):
 import argparse
 import json
 import os
+import statistics
 import subprocess
 import threading
 import time
@@ -21,13 +28,17 @@ from pathlib import Path
 
 def gpu_sample():
     try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used,power.draw,utilization.gpu,temperature.gpu",
-                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used,power.draw,utilization.gpu,temperature.gpu,"
+                              "clocks.sm,clocks_throttle_reasons.active", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=5).stdout
         rows = []
+        num = lambda x: float(x) if x not in ("[N/A]", "", "N/A") else None  # noqa: E731
         for line in out.strip().splitlines():
-            i, mem, pw, util, temp = [x.strip() for x in line.split(",")]
-            rows.append({"gpu": int(i), "mem_mib": float(mem), "power_w": float(pw) if pw not in ("[N/A]", "") else None,
-                         "util": float(util), "temp_c": float(temp)})
+            f = [x.strip() for x in line.split(",")]
+            i, mem, pw, util, temp = f[:5]
+            sm, thr = (f[5], f[6]) if len(f) >= 7 else ("", "")
+            rows.append({"gpu": int(i), "mem_mib": float(mem), "power_w": num(pw), "util": float(util),
+                         "temp_c": float(temp), "sm_mhz": num(sm), "throttle": thr or None})
         return rows
     except Exception:  # noqa: BLE001
         return []
@@ -49,10 +60,13 @@ class Monitor(threading.Thread):
         self.pid, self.period, self.stop = pid, period, threading.Event()
         self.peak_gpu_mib, self.peak_rss_mib, self.max_power_w, self.max_temp_c = {}, 0.0, {}, {}
         self.util = {}
+        self.samples = []  # (t, row) for the per-config CSV and clock stats
 
     def run(self):
         while not self.stop.is_set():
+            now = round(time.time(), 2)
             for r in gpu_sample():
+                self.samples.append((now, r))
                 g = r["gpu"]
                 self.peak_gpu_mib[g] = max(self.peak_gpu_mib.get(g, 0), r["mem_mib"])
                 if r["power_w"] is not None:
@@ -70,7 +84,33 @@ class Monitor(threading.Thread):
             "max_power_w": self.max_power_w,
             "max_temp_c": self.max_temp_c,
             "mean_util_pct": {g: round(sum(v) / len(v), 1) for g, v in self.util.items() if v},
+            **self.clock_stats(),
         }
+
+    def clock_stats(self):
+        """SM clock and throttle reasons while the GPU was busy (util > 50 %)."""
+        by = {}
+        for _, r in self.samples:
+            if r["util"] > 50:
+                by.setdefault(r["gpu"], []).append(r)
+        sm = {g: [r["sm_mhz"] for r in v if r["sm_mhz"]] for g, v in by.items()}
+        thr = {}
+        for g, v in by.items():
+            c = {}
+            for r in v:
+                if r["throttle"]:
+                    c[r["throttle"]] = c.get(r["throttle"], 0) + 1
+            thr[g] = c
+        return {"busy_samples": {g: len(v) for g, v in by.items()},
+                "median_sm_mhz_busy": {g: statistics.median(v) for g, v in sm.items() if v},
+                "min_sm_mhz_busy": {g: min(v) for g, v in sm.items() if v},
+                "throttle_reasons_busy": thr}
+
+    def write_csv(self, path):
+        lines = ["t,gpu,mem_mib,power_w,util_pct,temp_c,sm_mhz,throttle"]
+        lines += [f"{t},{r['gpu']},{r['mem_mib']},{r['power_w']},{r['util']},{r['temp_c']},{r['sm_mhz']},{r['throttle']}"
+                  for t, r in self.samples]
+        Path(path).write_text("\n".join(lines) + "\n")
 
 
 def main():
@@ -81,14 +121,51 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--abba", type=int, default=1, help="rounds, alternating config order (default 1 = plain run)")
     a = ap.parse_args()
     suite = json.loads(Path(a.suite).read_text())
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     only = set(filter(None, a.only.split(",")))
+    configs = [c for c in suite["configs"] if not only or c["name"] in only]
+    if a.abba <= 1:
+        run_round(a, suite, configs, out)
+        return
+    rounds = []
+    for k in range(a.abba):
+        order = configs if k % 2 == 0 else configs[::-1]
+        print(f"\n##### round {k + 1}/{a.abba}: {[c['name'] for c in order]}", flush=True)
+        rounds.append(run_round(a, suite, order, out / f"round{k + 1}"))
+    agg = []
+    for cfg in configs:
+        tests = []
+        for rnd in rounds:
+            for row in rnd:
+                if row["config"] == cfg["name"] and "tps" in row and row["test"] not in tests:
+                    tests.append(row["test"])
+        for t in tests:
+            runs = [row for rnd in rounds for row in rnd if row["config"] == cfg["name"] and row.get("test") == t and "tps" in row]
+            means = [row["tps"] for row in runs]
+            within = max(row["stddev"] for row in runs)
+            between = statistics.stdev(means) if len(means) > 1 else 0.0
+            m = statistics.mean(means)
+            agg.append({"config": cfg["name"], "test": t, "tps": round(m, 2),
+                        "stddev": round(max(within, between), 2),  # conservative: the larger of the two
+                        "within_run_sd_max": round(within, 2), "between_run_sd": round(between, 2),
+                        "spread_pct": round(100 * (max(means) - min(means)) / m, 1) if m else None,
+                        "runs": [round(x, 2) for x in means], "n_runs": len(means)})
+        if not tests:
+            agg.append({"config": cfg["name"], "test": "-", "status": "no successful round"})
+    (out / "summary.json").write_text(json.dumps(agg, indent=2))
+    print("\n##### aggregate (tps = mean of rounds; stddev = max(within, between))", flush=True)
+    for r in agg:
+        if "tps" in r:
+            print(f"  {r['config']:>12} {r['test']:>14}: {r['tps']:8.2f} ± {r['stddev']:.2f}  spread {r['spread_pct']} %  runs {r['runs']}", flush=True)
+
+
+def run_round(a, suite, configs, out):
+    out.mkdir(parents=True, exist_ok=True)
     summary = []
-    for cfg in suite["configs"]:
-        if only and cfg["name"] not in only:
-            continue
+    for cfg in configs:
         cmd = [str(Path(a.bin) / "llama-bench"), "-m", a.model, "-o", "json", *suite.get("common", []), *cfg["args"]]
         print(f"\n=== {cfg['name']}: {' '.join(cmd)}", flush=True)
         base = {r["gpu"]: r["mem_mib"] for r in gpu_sample()}
@@ -113,6 +190,7 @@ def main():
                "env": {"CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES")}}
         (out / f"{cfg['name']}.json").write_text(json.dumps(rec, indent=2))
         (out / f"{cfg['name']}.stderr.log").write_text(stderr[-200_000:])
+        mon.write_csv(out / f"{cfg['name']}.gpu.csv")
         for b in bench:
             kind = f"pp{b['n_prompt']}" if b.get("n_gen", 0) == 0 else f"tg{b['n_gen']}"
             if b.get("n_depth"):
@@ -125,6 +203,7 @@ def main():
             print(f"  {status}; tail:\n{stderr[-1500:]}", flush=True)
         print(f"  peak GPU MiB {mon.peak_gpu_mib}  peak RSS {mon.peak_rss_mib:.0f} MiB  wall {wall}s", flush=True)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    return summary
 
 
 if __name__ == "__main__":

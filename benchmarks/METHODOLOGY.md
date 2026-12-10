@@ -23,6 +23,10 @@ Same harness, same suites, same metrics on Colab T4, Kaggle 2x T4 and the deskto
 
 ## Rules
 - `-r 3` minimum; report mean ± stddev as given by llama-bench. A difference smaller than 2x the larger stddev is "no difference".
+- **Run order and power caps (added 2026-12-10 after EXP-C0001).** On a 70 W-capped T4, whichever config runs second ran up to 20 % slower in decode at depth 0, while the within-run sd was ≤2 %. llama-bench's sd therefore understates the real uncertainty. Rules for any A-vs-B comparison:
+  - Run with `--abba 2` or more (forward then reversed config order). The aggregate `summary.json` reports `stddev = max(within-run sd, between-run sd)`, `spread_pct` and the per-run means; use that `stddev` for the 2× rule.
+  - Every config now has `<name>.gpu.csv` (0.5 s samples: SM clock, power, temperature, throttle reasons) and `monitor.median_sm_mhz_busy` / `throttle_reasons_busy`. Report the median busy SM clock next to every t/s number. When the clocks of A and B differ by more than 5 %, say so; the comparison is then confounded.
+  - Until a platform has a measured between-run spread, treat decode differences below ~10 % on Colab T4 as noise.
 - Every number in a report links to the raw JSON under `results/`.
 - Same model file (repo + revision + quant) and same llama.cpp revision when comparing configs. Different quants / models are never compared as equal workloads.
 - Cold vs warm: llama-bench warms up by default; model-load time is reported separately as wall time.
