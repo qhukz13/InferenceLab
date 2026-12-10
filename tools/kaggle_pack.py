@@ -32,6 +32,8 @@ def main():
     a = ap.parse_args()
     k = KERNELS[a.kernel]
     cfg = json.loads((ROOT / (a.config or k["config"])).read_text())
+    # a config may override the kernel's default accelerator (the build kernel can run CPU-only)
+    gpu = {"gpu": True, "cpu": False}[cfg.get("accelerator", "gpu" if k["gpu"] else "cpu")] if a.kernel == "build" else k["gpu"]
     out = ROOT / "build" / "kaggle" / a.kernel
     out.mkdir(parents=True, exist_ok=True)
     head = f"CONFIG = {json.dumps(cfg)}\n"
@@ -46,9 +48,9 @@ def main():
         "language": "python",
         "kernel_type": "script",
         "is_private": "true",
-        "enable_gpu": "true" if k["gpu"] else "false",
+        "enable_gpu": "true" if gpu else "false",
         "enable_internet": "true",
-        "machine_shape": "NvidiaTeslaT4" if k["gpu"] else "",
+        "machine_shape": "NvidiaTeslaT4" if gpu else "",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [f"{a.user}/{KERNELS['build']['slug']}"] if a.kernel == "run" else [],

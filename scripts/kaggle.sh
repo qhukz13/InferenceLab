@@ -3,9 +3,10 @@
 #   https://www.kaggle.com/settings/api -> "Generate New Token", then either
 #   `uvx --with six kaggle auth login`, or save it to ~/.kaggle/access_token (chmod 600).
 # Usage:
-#   scripts/kaggle.sh push build|run|probe-cpu    pack + push (build/run start a GPU run; probe-cpu is CPU-only)
+#   scripts/kaggle.sh push build|run|probe-cpu    pack + push (run = GPU; probe-cpu = CPU-only; build = per
+#                                                 "accelerator" in kaggle/configs/build.json, default GPU)
 #   scripts/kaggle.sh status build|run|probe-cpu
-#   scripts/kaggle.sh fetch build|run|probe-cpu   download outputs to results/kaggle/<kernel>/<timestamp>/
+#   scripts/kaggle.sh fetch build|run|probe-cpu   download outputs to results/kaggle/<kernel>/<UTC timestamp>Z/
 set -euo pipefail
 cd "$(dirname "$0")/.."
 KAGGLE=(uvx --with six kaggle)
@@ -21,7 +22,7 @@ case $cmd in
   status)
     "${KAGGLE[@]}" kernels status "$USER_NAME/${SLUG[$k]}" ;;
   fetch)
-    out="results/kaggle/$k/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+    out="results/kaggle/$k/$(date -u +%Y%m%d-%H%M%SZ)"; mkdir -p "$out"
     # skip binary tarballs; we only keep logs + JSON in git
     "${KAGGLE[@]}" kernels output "$USER_NAME/${SLUG[$k]}" -p "$out" --file-pattern '.*\.(json|log|txt)$'
     echo "$out" ;;
