@@ -1,11 +1,34 @@
 {
-  "updated": "2026-12-10T19:40:00Z",
+  "updated": "2026-12-10T20:55:00Z",
   "agents": [
-    {"name": "Orchestrator", "role": "orchestrator", "provider": "claude", "chat_id": "chat-mxhxe233",
-     "branch": "main", "worktree": "/home/qhukz/Projects/InferenceLab", "task": "ORC-01 / ORC-03"},
-    {"name": "Colab Worker", "role": "colab", "provider": null, "chat_id": null,
-     "branch": "morphy/colab-worker", "worktree": null, "task": "COL-01a", "note": "not created yet: provider decision pending"},
-    {"name": "Kaggle Worker", "role": "kaggle", "provider": null, "chat_id": null,
-     "branch": "morphy/kaggle-worker", "worktree": null, "task": "KAG-01a", "note": "not created yet: provider decision pending"}
+    {
+      "name": "Orchestrator",
+      "role": "orchestrator",
+      "provider": "claude",
+      "chat_id": "chat-mxhxe233",
+      "branch": "main",
+      "worktree": "/home/qhukz/Projects/InferenceLab",
+      "task": "ORC-01 / ORC-03 / review"
+    },
+    {
+      "name": "Colab Worker",
+      "role": "colab",
+      "provider": "claude",
+      "chat_id": "chat-mxi0t272",
+      "branch": "morphy/colab-worker",
+      "worktree": "/home/qhukz/Projects/InferenceLab.worktrees/colab",
+      "task": "COL-01a",
+      "note": "kickoff: orchestration/kickoff/colab.md"
+    },
+    {
+      "name": "Kaggle Worker",
+      "role": "kaggle",
+      "provider": "claude",
+      "chat_id": "chat-mxi0t2gd",
+      "branch": "morphy/kaggle-worker",
+      "worktree": "/home/qhukz/Projects/InferenceLab.worktrees/kaggle",
+      "task": "KAG-01a (prep, 0 GPU-min)",
+      "note": "kickoff: orchestration/kickoff/kaggle.md"
+    }
   ]
 }
