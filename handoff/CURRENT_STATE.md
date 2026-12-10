@@ -4,8 +4,8 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 
 ## Repository [V]
 - Path: `/home/qhukz/Projects/InferenceLab`. It's its own git repo (the parent `~/Projects` is a separate repo with no commits; ignore it).
-- Branch `main`, no other branches, one worktree, no remote, nothing pushed. The handoff commit is the HEAD after `08ee97b`; check with `git log --oneline`.
-- Working tree was clean at audit time. Commits: `8502fc3` Phase 0 → `bf0d50c` Colab MCP hook → `2362d60` Kaggle pipeline → `08ee97b` roadmap/profiles → handoff commit.
+- Branch `main`, no other branches, one worktree, no remote, nothing pushed. Check the latest with `git log --oneline`.
+- Commits: `8502fc3` Phase 0 → `bf0d50c` Colab MCP hook → `2362d60` Kaggle pipeline → `08ee97b` roadmap/profiles → `31c1938` (**Session A**: MCP verified, build restarted, Tier A model) → `82610f4` handoff package → this update. Session A commits to the same `main` checkout.
 
 ## Sessions
 | Session | Where | Status |
@@ -17,7 +17,7 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 ## Components
 | Component | Files | Status |
 |---|---|---|
-| Colab MCP | `scripts/colab-mcp-browser.sh`, `docs/COLAB_SETUP.md`; local-scope config in `~/.claude.json` for `/home/qhukz/Projects/InferenceLab` (pinned `googlecolab/colab-mcp@b9ab389`, env `BROWSER` hook + `COLAB_NOTEBOOK_URL`) | **[V] working** (Session A connected). The server is single-use per process: the first tab to connect gets the MCP handshake. Advertised tool names are not yet recorded in COLAB_SETUP **[?]** |
+| Colab MCP | `scripts/colab-mcp-browser.sh`, `docs/COLAB_SETUP.md`; local-scope config in `~/.claude.json` for `/home/qhukz/Projects/InferenceLab` (pinned `googlecolab/colab-mcp@b9ab389`, env `BROWSER` hook + `COLAB_NOTEBOOK_URL`) | **[V] working** (Session A, `31c1938`). Tools after connect: `add_code_cell`, `add_text_cell`, `update_cell`, `run_code_cell` (**blocks until the cell finishes**, so start long jobs with `nohup … &` and poll), `get_cells`, `move_cell`, `delete_cell`. File transfer via `%%writefile` is verified by md5. The server is single-use per process. Gotchas are listed in `docs/COLAB_SETUP.md` |
 | Hardware probe | `tools/hw_probe.py` | [V] ran on Colab. Multi-GPU branch (Kaggle) untested |
 | Colab build resume | `scripts/bootstrap-colab.sh` | Written; whether Session A used it **[?]** |
 | Colab llama.cpp build | `/content/llama.cpp` @ `42db93ea2` (2026-12-10; **has `qwen4exp`** [V via GitHub API]), CMake: CUDA ON, sm 75, Release, `GGML_NATIVE=ON` | At probe time (18:37 UTC): unfinished (67 objects, no CUDA lib/llama-bench). Session A's own log (`docs/PROJECT_STATE.md`, ~18:45 UTC): an earlier full build was found **suspended in tmux**, killed, and **restarted via `bootstrap-colab.sh`** (bench/cli/server/perplexity/gguf-split only, log `/content/inferencelab/build.log`). Slow units: `fattn.cu`, `gated-delta-net-mma.cu`. Completion **[?]** |
