@@ -17,7 +17,7 @@ Colab T4: sm_75, 15360 MiB (14.56 GiB usable), ~250 GB/s effective bandwidth, 22
 **Don't touch:** `kaggle/**`, `scripts/kaggle.sh`, `tools/kaggle_pack.py`, `results/kaggle/**`, the Kaggle worker's branch, `main`.
 
 ## Environment
-- Work in your Morphy "own copy" (branch `morphy/<your chat name>`). Commit small, reviewable commits with "Commit to its branch".
+- Work only in your worktree `/home/qhukz/Projects/InferenceLab.worktrees/colab` on branch `morphy/colab-worker` (D-13). Commit small, reviewable commits there with `git commit`. Never commit to `main`; the orchestrator merges after review.
 - colab-mcp must be registered **for your worktree path** (the orchestrator sets this up; `docs/COLAB_SETUP.md`). The server is **single-use per process**:
   - The first tab that connects gets the handshake.
   - If Colab shows "Disconnected from local Colab MCP", ask the orchestrator or user to restart your chat. Reloading the tab won't fix it.
@@ -38,6 +38,7 @@ Then COL-02: the first optimization batch, aimed at the measured bottleneck (Tur
 Follow `handoff/PROJECT_CONTEXT.md` → Method and `benchmarks/METHODOLOGY.md`. Each experiment gets a record in `results/colab/experiments/EXP-C<NNNN>/`. Budget: ≤10 experiments or ≤30 GPU-minutes per batch; builds ≤45 min. Anything longer needs the orchestrator's approval, which needs the user's. No keep-alive.
 
 ## Reporting
+Keep `orchestration/status/colab.json` current (schema in `orchestration/README.md`): update and commit it at the start and end of every task and whenever you are blocked. The Mission Control card reads it from your worktree.
 At the end of each task send the orchestrator: task id, status, commit hash(es), result paths, headline numbers with variance, blockers, and the next proposed step. When running, write `results/telemetry/colab.json` (schema in `handoff/DASHBOARDS.md`).
 
 ## Escalate (stop and ask) when

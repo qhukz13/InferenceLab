@@ -6,8 +6,8 @@ Branch names follow Morphy's "own copy" convention `morphy/<chat name>` (verify 
 ## Milestones
 | ID | Milestone | Owner | Status |
 |---|---|---|---|
-| M0 | Morphy migration: orchestrator up, Session A handoff merged, workers active | Orchestrator | IN_PROGRESS (handoff package ready) |
-| COL-01 | Colab single-T4 baseline: build done, Tier A smoke, `single-gpu-small` suite, `docs/BASELINE_REPORT.md` (Colab) | Colab Worker (inherits from Session A) | IN_PROGRESS (Session A) |
+| M0 | Morphy migration: orchestrator up, Session A handoff merged, workers active | Orchestrator | IN_PROGRESS (orchestrator live in Morphy; Session A handoff merged; workers pending provider decision) |
+| COL-01 | Colab single-T4 baseline: build done, Tier A smoke, `single-gpu-small` suite, `docs/BASELINE_REPORT.md` (Colab) | Colab Worker (inherits from Session A) | READY (Session A handed off at `9ec9207`; awaiting Colab Worker) |
 | KAG-01 | Dual-T4 baseline: Qwen4-35B-A3B Q4 fully GPU-resident, layer vs row vs tensor, comm analysis | Kaggle Worker | READY (auth verified 2026-12-10) |
 | RES-01 | Research report + compatibility matrix (T4 and Pascal columns) | split by track; orchestrator merges | READY |
 | COL-02 / KAG-02 | First bounded optimization batch on each platform (≤10 experiments / ≤30 GPU-min) | workers | after 01 |
@@ -16,10 +16,10 @@ Branch names follow Morphy's "own copy" convention `morphy/<chat name>` (verify 
 ## Tasks
 | Task | Worker | Objective | Depends on | Deliverables | Acceptance | Compute budget | Status |
 |---|---|---|---|---|---|---|---|
-| ORC-01 | Orchestrator | Verify Morphy providers, bridge, worktrees, MCP in worktrees; finalize D-12 | — | `docs/MORPHY_RESEARCH.md` updated with installed-version facts | every capability marked verified / unsupported | none | READY |
-| ORC-02 | Orchestrator | Merge Session A's handoff into `handoff/CURRENT_STATE.md` | Session A handoff | updated state, Colab runtime facts | no [?] left that Session A could answer | none | BLOCKED (Session A) |
-| ORC-03 | Orchestrator | Build the 3 dashboard cards (`handoff/DASHBOARDS.md`) | ORC-01 | cards + telemetry JSON + refresh scripts | no invented values; stale data marked | none | READY |
-| COL-01a | Colab | Finish the llama.cpp CUDA build at `/content/llama.cpp` (or confirm finished) | Session A handoff | build log, `llama-bench --version` | binaries run on GPU | ≤45 min build | IN_PROGRESS (Session A) |
+| ORC-01 | Orchestrator | Verify Morphy providers, bridge, worktrees, MCP in worktrees; finalize D-12 | — | `docs/MORPHY_RESEARCH.md` updated with installed-version facts | every capability marked verified / unsupported | none | IN_PROGRESS (verified 2026-12-10; provider assignment awaiting user) |
+| ORC-02 | Orchestrator | Merge Session A's handoff into `handoff/CURRENT_STATE.md` | Session A handoff | updated state, Colab runtime facts | no [?] left that Session A could answer | none | DONE (2026-12-10) |
+| ORC-03 | Orchestrator | Build the 3 dashboard cards (`handoff/DASHBOARDS.md`) | ORC-01 | cards + telemetry JSON + refresh scripts | no invented values; stale data marked | none | REVIEW (cards built; user to confirm on canvas) |
+| COL-01a | Colab | Finish the llama.cpp CUDA build at `/content/llama.cpp` (or confirm finished) | Session A handoff | build log, `llama-bench --version` | binaries run on GPU | ≤45 min build | READY (build state after 19:12 UTC unknown; runtime may have recycled) |
 | COL-01b | Colab | Tier A smoke test + `single-gpu-small` suite (≥3 reps) | COL-01a | `results/colab/baseline/…` raw JSON, BASELINE_REPORT section | correct output; variance reported | ≤20 GPU-min | READY after 01a |
 | COL-01c | Colab | Tier B (7–8B) and Tier C (12–14B) GPU-resident baselines | COL-01b | same | same | ≤30 GPU-min | READY after 01b |
 | COL-01d | Colab | Qwen4-35B-A3B with `-ncmoe`: memory feasibility on 12 GiB RAM | COL-01b | feasibility note + numbers or a documented failure | no swap/OOM thrash; honest result | ≤30 GPU-min | later |

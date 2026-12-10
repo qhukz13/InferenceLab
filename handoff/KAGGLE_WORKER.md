@@ -17,7 +17,7 @@ Multi-GPU LLM inference research on Kaggle 2× Tesla T4. The **primary milestone
 **Don't touch:** Colab files, the Colab worker's branch, `main`.
 
 ## Environment and workflow (already built; read `docs/KAGGLE_SETUP.md`)
-- Work in your Morphy "own copy" (`morphy/<your chat name>`). Small commits, "Commit to its branch".
+- Work only in your worktree `/home/qhukz/Projects/InferenceLab.worktrees/kaggle` on branch `morphy/kaggle-worker` (D-13). Commit small, reviewable commits there with `git commit`. Never commit to `main`; the orchestrator merges after review.
 - CLI: `uvx --with six kaggle` (v2.2.5 verified). Auth: the user puts the token in `~/.kaggle/access_token` and their username in `~/.kaggle/username`. **Never print, copy or commit the token.**
 - Pipeline:
   - `scripts/kaggle.sh push build` → build kernel compiles llama.cpp `03ab4fa` (sm_75, static) once and saves `llamacpp-sm75-*.tar.gz` as output.
@@ -44,6 +44,7 @@ Then KAG-02: the optimization batch (`-ts` tuning, ubatch for prefill, KV quant,
 `handoff/PROJECT_CONTEXT.md` → Method; `benchmarks/METHODOLOGY.md`. Records in `results/kaggle/experiments/EXP-K<NNNN>/`. Budget per batch: build ~45 GPU-min once per llama.cpp revision, run ~40 GPU-min. Anything beyond ~1.5 GPU-h per batch needs the orchestrator's (and user's) approval. Respect the weekly quota; ask the user for the remaining hours before big batches. Write `results/telemetry/kaggle.json` from each fetched run (marked "last run", not live).
 
 ## Reporting
+Keep `orchestration/status/kaggle.json` current (schema in `orchestration/README.md`): update and commit it at the start and end of every task and whenever you are blocked. The Mission Control card reads it from your worktree.
 At the end of each task send the orchestrator: task id, status, commits, kernel version, result folder, headline numbers ± sd, peak VRAM per GPU, blockers, and the next step.
 
 ## Escalate when

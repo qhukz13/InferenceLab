@@ -1,4 +1,4 @@
-# Current state (audit of 2026-12-10, ~21:10 local)
+# Current state (updated 2026-12-10 ~20:40 UTC by the Morphy orchestrator; ORC-02 merged Session A's handoff)
 
 Legend: **[V]** verified by a command or file in this repo · **[U]** user-reported · **[E]** estimate · **[?]** unknown; must come from the Colab session's handoff.
 
@@ -10,9 +10,10 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 ## Sessions
 | Session | Where | Status |
 |---|---|---|
-| **A: Colab** ("Colab connection and project state") | Claude Desktop, cwd = repo `main` checkout | **Active, don't interrupt.** Connected to the T4 notebook via colab-mcp. Ran the hardware probe (18:37 UTC) and wrote `docs/HARDWARE_REPORT.md` + `results/hw/probe-2026-12-10.json`. Its work after that (build, models, benchmarks) lives in the Colab runtime and is **[?]** until its handoff |
+| **A: Colab** ("Colab connection and project state") | Claude Desktop, cwd = repo `main` checkout | **Handed off** (`9ec9207`, `handoff/COLAB_SESSION_HANDOFF.md`). The user must close it before the Colab Worker connects: it may still hold the single-use colab-mcp handshake |
 | **B: Kaggle/planning** (wrote this package) | Claude Desktop | Ends after this handoff |
-| Morphy | AppImage running; bridge verified read-only | No InferenceLab worker chats exist yet |
+| **Orchestrator** | Morphy, Claude chat `chat-mxhxe233` (Opus 5.5), cwd = repo `main` checkout | Active since 2026-12-10 ~19:16 UTC. **Counts as 1 of the 3 Freemium agents** (it's a normal chat, not Morphy's built-in assistant) |
+| Morphy | AppImage, vault mode (`~/Documents/Morphy Vault`) | No worker chats yet: provider decision pending (see `docs/MORPHY_RESEARCH.md` → Verified in the installed app) |
 
 ## Components
 | Component | Files | Status |
@@ -20,7 +21,7 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 | Colab MCP | `scripts/colab-mcp-browser.sh`, `docs/COLAB_SETUP.md`; local-scope config in `~/.claude.json` for `/home/qhukz/Projects/InferenceLab` (pinned `googlecolab/colab-mcp@b9ab389`, env `BROWSER` hook + `COLAB_NOTEBOOK_URL`) | **[V] working** (Session A, `31c1938`). Tools after connect: `add_code_cell`, `add_text_cell`, `update_cell`, `run_code_cell` (**blocks until the cell finishes**, so start long jobs with `nohup … &` and poll), `get_cells`, `move_cell`, `delete_cell`. File transfer via `%%writefile` is verified by md5. The server is single-use per process. Gotchas are listed in `docs/COLAB_SETUP.md` |
 | Hardware probe | `tools/hw_probe.py` | [V] ran on Colab. Multi-GPU branch (Kaggle) untested |
 | Colab build resume | `scripts/bootstrap-colab.sh` | Written; whether Session A used it **[?]** |
-| Colab llama.cpp build | `/content/llama.cpp` @ `42db93ea2` (2026-12-10; **has `qwen4exp`** [V via GitHub API]), CMake: CUDA ON, sm 75, Release, `GGML_NATIVE=ON` | At probe time (18:37 UTC): unfinished (67 objects, no CUDA lib/llama-bench). Session A's own log (`docs/PROJECT_STATE.md`, ~18:45 UTC): an earlier full build was found **suspended in tmux**, killed, and **restarted via `bootstrap-colab.sh`** (bench/cli/server/perplexity/gguf-split only, log `/content/inferencelab/build.log`). Slow units: `fattn.cu`, `gated-delta-net-mma.cu`. Completion **[?]** |
+| Colab llama.cpp build | `/content/llama.cpp` @ `42db93ea2` (2026-12-10; **has `qwen4exp`** [V]), CMake: CUDA ON, sm 75, Release, `GGML_NATIVE=ON`, `BUILD_SHARED_LIBS=ON`, `GGML_CUDA_FA=ON`; nvcc 13.0.88, gcc 13.3, cmake 3.31.10 | **Session A handoff [V]: build running at 19:11 UTC** (pid 17564, 18 %, 43 CUDA objects, `-j2`, targets bench/cli/server/perplexity/gguf-split); est. done 19:30–19:50 [E]. Whether it finished, and whether the runtime survived, is **[?]** until the Colab Worker checks (`bootstrap-colab.sh status`). The earlier "slow `fattn.cu`" claim was wrong: the old build was suspended in tmux (state `T`); those units take ~1–2 min. History: at probe time (18:37 UTC): unfinished (67 objects, no CUDA lib/llama-bench). Session A's own log (`docs/PROJECT_STATE.md`, ~18:45 UTC): an earlier full build was found **suspended in tmux**, killed, and **restarted via `bootstrap-colab.sh`** (bench/cli/server/perplexity/gguf-split only, log `/content/inferencelab/build.log`). Slow units: `fattn.cu`, `gated-delta-net-mma.cu`. Completion **[?]** |
 | Colab models | `/content/models/Qwen3.5-4B-Q4_K_M.gguf` (ggml-org, 3 032 091 584 B, size checked against HF; Tier A, same gated-delta-net family as Qwen4) | per Session A's log **[U/session]**; still present only if the runtime wasn't recycled |
 | Shared bench harness | `benchmarks/run_llama_bench.py`, `benchmarks/suites/*.json`, `benchmarks/METHODOLOGY.md` | [V] tested against a fake llama-bench only. **Never run on a GPU** |
 | GPU comm bench | `tools/gpu_comm_bench.py` | Written, **never run** |
@@ -33,12 +34,19 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 
 ## Benchmark results
 - Hardware microbenchmarks only (Colab probe; Kaggle P2P from the user).
-- **No LLM inference benchmark has been run on any platform yet.** Session A may have one **[?]**.
+- **No LLM inference benchmark has been run on any platform yet** [V, Session A handoff §6].
 
 ## Blockers
 1. ~~Kaggle API token~~ **Resolved 2026-12-10**: token in `~/.kaggle/access_token` and username `qhukz13` in `~/.kaggle/username` (both chmod 600, never commit). `kaggle kernels list --mine` authenticates [V]. Phone verification (needed for GPU + internet in kernels) is still unverified: the first push will show it.
-2. **Colab session handoff** is pending. Send `handoff/COLAB_SESSION_HANDOFF_REQUEST.md` when Session A reaches a stable point.
+2. ~~Colab session handoff~~ **Resolved**: `9ec9207`, merged here (ORC-02). Remaining: the user closes Session A.
 3. **Codex can't use colab-mcp's dynamic tools** (open Codex issue #23441; feature flag "under development"). This affects the Colab Worker provider choice; see `ORCHESTRATOR_INSTRUCTIONS.md`.
 
+4. **AI quota (2026-12-10 ~19:16 UTC, from Morphy's `plan-usage.json`)** [V]: Antigravity weekly Gemini 100 % used (resets 2026-12-14 13:02 UTC) and Claude/GPT 100 % (resets 2026-12-11 15:52 UTC), so it is **unusable now**. Codex (Plus) weekly 79 % used (resets 2026-12-12 19:32 UTC). Claude Pro 31 % session / 35 % week.
+
+## Colab runtime facts (from Session A, see `handoff/COLAB_SESSION_HANDOFF.md` for cell ids and quirks)
+- Same VM as the probe (`0a4d16134391`) at 19:11 UTC; 1 physical core; 12.67 GiB RAM (~10.5 usable), no swap; 109 GB disk free.
+- `/content/models/Qwen3.5-4B-Q4_K_M.gguf` (ggml-org, `main`, unpinned revision, 3 032 091 584 B = HF size).
+- colab-mcp quirks: `run_code_cell` blocks until done (use `nohup … &` + short polls, wrap in `timeout`); `!pgrep/pkill -f X` matches its own cell; never read a tty; notebook cell 14 must not be re-run.
+
 ## State files
-`docs/PROJECT_STATE.md` is **still Session A's live log; don't edit it while Session A is active.** At handoff the orchestrator merges it into this file and replaces it with a one-line pointer here (decision D-09).
+`docs/PROJECT_STATE.md` was Session A's live log; per D-09 it is now a pointer to this file. Dashboards read the files listed in `orchestration/README.md`.

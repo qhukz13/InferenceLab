@@ -84,3 +84,17 @@ colab-mcp starts with only `open_colab_browser_connection` and adds the notebook
 - [openai/codex#23441](https://github.com/openai/codex/issues/23441) "Colab MCP only exposes `open_colab_browser_connection`; notebook tools never appear in Codex Desktop" is **open**. Related open issues: #10105, #37417, #66039.
 - colab-mcp's README lists supported clients as Gemini CLI, Claude Code and Windsurf.
 - So Codex as Colab worker is **unverified and likely blocked**; Claude Code is proven, since Session A used it.
+
+## Verified in the installed app (ORC-01, 2026-12-10 ~19:20–20:40 UTC, by the Morphy orchestrator)
+**Verified**
+- The orchestrator is an ordinary Claude Code chat (`chat-mxhxe233`, Opus 5.5, permission `auto`, cwd = repo) on the canvas `Central Canvas.canvas`, not Morphy's built-in assistant. It **counts as one of the 3 Freemium agents**, so with two workers there is no spare slot.
+- Plan (from `chats-live.json`): `freemium`, `agentsAtOnce 3`, `projects 2`, `cards 3`. Vault mode: `~/Documents/Morphy Vault`; the vault folder `InferenceLab/` is linked to the repo (`folder-a3o8hwujzt`, 1 of 2 linked folders).
+- Bridge `morph-ctl.mjs`: `status`, `models` and `help` work. Commands that exist: spawn/new-chat (`--provider --cwd --title --tags --model --effort --canvas/--focus/--tab --folder`), send, results, history, interrupt, close, set-cwd, identity, place, group, focus, vault ls, `call <action>` (`vault.create/link/links/move/rename/delete`, `frame.setFolder` are documented in `assistant/canvas-app/projects.md`; `call list` is not an action).
+- **The bridge has no flag for "Work in its own copy".** That is a UI action. Isolation for bridge-spawned workers = a plain `git worktree` on branch `morphy/<worker>`, with the chat's `--cwd` set to it (D-13).
+- colab-mcp's local scope follows the folder: this orchestrator chat (cwd = repo) has the `colab` server loaded. A worker in a worktree path does **not** get it until `claude mcp add --scope local …` is run from that path. Only one process should ever connect.
+- Provider quota, read from Morphy's `.morph/plan-usage.json` at ~19:16 UTC: Claude Pro 31 % session / 35 % week; **Codex Plus 79 % of the week** (resets 2026-12-12 19:32 UTC); **Antigravity 100 % of the weekly Gemini quota** (resets 2026-12-14) **and 100 % of Claude/GPT** (resets 2026-12-11).
+- Cards in vault mode: an `.html` anywhere in the vault, shown with `place`. The generator is registered in `~/.config/Morphy/.morph/card-generators.json`, keyed by its vault path, and run by the card's ⟳ with `MORPHY_CARD_FILE`.
+
+**Documented only (not exercised yet):** spawn with `--provider codex|antigravity` from the bridge; `identity … instructions=@file`; ⟳ actually running the registered generator (the cards also work without it: re-render with `tools/dashboards/render_cards.mjs`).
+
+**Unsupported / not available:** Flows (Pro), more than 3 cards or 2 linked folders on Freemium, a card reading files itself (sandbox), Antigravity MCP, Codex `tools/list_changed` (colab-mcp, see below).
