@@ -1,0 +1,8 @@
+{
+  "description": "Single-GPU baseline for small/medium models fully on one T4 (Colab, or one Kaggle GPU via CUDA_VISIBLE_DEVICES=0).",
+  "common": ["-ngl", "99", "-p", "512", "-n", "128", "-d", "0,4096", "-r", "3"],
+  "configs": [
+    {"name": "fa_on",  "args": ["-fa", "1"]},
+    {"name": "fa_off", "args": ["-fa", "0"]}
+  ]
+}

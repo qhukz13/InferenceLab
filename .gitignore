@@ -11,3 +11,5 @@ __pycache__/
 # secrets
 .env
 *.token
+*.tar.gz
+results/**/*.gguf

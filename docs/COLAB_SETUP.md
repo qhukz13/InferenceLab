@@ -67,8 +67,8 @@ Run the same scripts manually in a Colab cell and paste the JSON back:
 
 ```python
 !mkdir -p /content/inferencelab/scripts
-# paste scripts/colab_probe.py into a %%writefile /content/inferencelab/scripts/colab_probe.py cell, then:
-!python /content/inferencelab/scripts/colab_probe.py
+# paste tools/hw_probe.py into a %%writefile /content/inferencelab/tools/hw_probe.py cell, then:
+!python /content/inferencelab/tools/hw_probe.py
 ```
 
 ## Troubleshooting

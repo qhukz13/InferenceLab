@@ -1,0 +1,59 @@
+"""Pack an InferenceLab Kaggle kernel into a pushable folder.
+
+Kaggle script kernels are a single file, so the tools the run needs are embedded
+(base64) and unpacked on the Kaggle machine. Output: build/kaggle/<kernel>/{main.py,kernel-metadata.json}
+
+Usage: python tools/kaggle_pack.py {build|run} --user KAGGLE_USERNAME [--config kaggle/configs/X.json]
+"""
+import argparse
+import base64
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EMBED = ["tools/hw_probe.py", "tools/gpu_comm_bench.py", "benchmarks/run_llama_bench.py",
+         "benchmarks/suites/multi-gpu-split.json", "benchmarks/suites/single-gpu-small.json"]
+KERNELS = {
+    "build": {"slug": "inferencelab-llamacpp-build", "main": "kaggle/build_main.py", "embed": False,
+              "config": "kaggle/configs/build.json"},
+    "run": {"slug": "inferencelab-run", "main": "kaggle/run_main.py", "embed": True,
+            "config": "kaggle/configs/run-qwen4-35b-a3b-q4km.json"},
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("kernel", choices=KERNELS)
+    ap.add_argument("--user", required=True)
+    ap.add_argument("--config")
+    a = ap.parse_args()
+    k = KERNELS[a.kernel]
+    cfg = json.loads((ROOT / (a.config or k["config"])).read_text())
+    out = ROOT / "build" / "kaggle" / a.kernel
+    out.mkdir(parents=True, exist_ok=True)
+    head = f"CONFIG = {json.dumps(cfg)}\n"
+    if k["embed"]:
+        files = {f: base64.b64encode((ROOT / f).read_bytes()).decode() for f in EMBED}
+        head += f"FILES = {json.dumps(files)}\n"
+    (out / "main.py").write_text(head + (ROOT / k["main"]).read_text())
+    meta = {
+        "id": f"{a.user}/{k['slug']}",
+        "title": k["slug"],
+        "code_file": "main.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": "true",
+        "enable_gpu": "true",
+        "enable_internet": "true",
+        "machine_shape": "NvidiaTeslaT4",
+        "dataset_sources": [],
+        "competition_sources": [],
+        "kernel_sources": [f"{a.user}/{KERNELS['build']['slug']}"] if a.kernel == "run" else [],
+        "model_sources": [],
+    }
+    (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

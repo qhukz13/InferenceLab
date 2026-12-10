@@ -1,0 +1,13 @@
+{
+  "experiment": "EXP-K0001 dual-T4 baseline: Qwen4-35B-A3B Q4_K_M fully GPU-resident, split-mode comparison",
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "allow_patterns": ["Qwen4-35B-A3B-Q4_K_M-*.gguf"],
+    "need_gib": 33
+  },
+  "suite": "multi-gpu-split",
+  "bench_timeout_s": 3600,
+  "ppl_split_modes": ["layer", "tensor"],
+  "ppl_chunks": 32
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Multi-GPU split strategy comparison, fully GPU-resident weights (PLE table stays in host RAM by design). Kaggle 2x T4.",
+  "common": ["-ngl", "99", "-fa", "1", "-p", "512", "-n", "128", "-d", "0,4096", "-r", "3"],
+  "configs": [
+    {"name": "layer",  "args": ["-sm", "layer"]},
+    {"name": "row",    "args": ["-sm", "row"]},
+    {"name": "tensor", "args": ["-sm", "tensor"]},
+    {"name": "single_gpu_cpu_moe", "args": ["-sm", "none", "-mg", "0", "-ncmoe", "18"],
+     "note": "1 GPU + expert FFNs of first 18 layers on CPU: no-multi-GPU reference, and closest analogue of the Colab single-T4 setup"}
+  ]
+}

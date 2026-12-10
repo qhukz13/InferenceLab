@@ -1,0 +1,35 @@
+{
+  "id": "kaggle-dual-t4",
+  "role": "large-model (30-35B MoE) and multi-GPU experiments",
+  "provenance": "user-measured in a Kaggle notebook, 2026-12-10; re-verify with tools/hw_probe.py each session",
+  "gpu": {
+    "count": 2,
+    "model": "NVIDIA Tesla T4",
+    "arch": "Turing",
+    "compute_capability": "7.5",
+    "cuda_arch": "75",
+    "vram_mib_nvidia_smi": 15360,
+    "vram_gib_torch_per_gpu": 14.562,
+    "vram_gib_torch_total": 29.12,
+    "power_limit_w": 70,
+    "tensor_cores": "FP16/INT8/INT4 (no BF16 tensor cores)",
+    "topology": "PHB (PCIe host bridge, no NVLink)",
+    "peer_access": {"0->1": true}
+  },
+  "interconnect_measured": {
+    "method": "torch async copy, 256 MiB, 5 warmup + 50 timed iters, sync before/after",
+    "gpu0_to_gpu1_GBps": 9.89,
+    "gpu1_to_gpu0_GBps": 9.89,
+    "latency_small_msgs": "not yet measured (tools/gpu_comm_bench.py)"
+  },
+  "driver": "580.178.04",
+  "cuda_driver_api": "13.0",
+  "torch": "2.11.0+cu130",
+  "cpu": {"model": "Intel Xeon @ 2.00GHz", "logical": 4, "cores": 2, "isa": ["avx2", "avx512f"]},
+  "ram_gib": 31,
+  "swap": false,
+  "planning": {
+    "usable_vram_gib_per_gpu": 14.0,
+    "note": "Leave ~0.5 GiB/GPU for CUDA context + cuBLAS workspace; measure actual free VRAM after context creation."
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "hostname": "0a4d16134391",
+  "cwd": "/content",
+  "is_colab": true,
+  "nvidia_smi_present": true,
+  "kernel": "6.6.159+",
+  "time": "2026-12-10T18:37:06+0000",
+  "cpu": {
+    "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 2,
+    "isa": {
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "avx512f": true,
+      "avx512bw": true,
+      "avx512vl": true,
+      "avx512_vnni": false,
+      "avx512_bf16": false,
+      "avx_vnni": false,
+      "amx_tile": false
+    },
+    "lscpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\nThread(s) per core:                      2\nCore(s) per socket:                      1\nSocket(s):                               1\nL1d cache:                               32 KiB (1 instance)\nL2 cache:                                1 MiB (1 instance)\nL3 cache:                                38.5 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0,1"
+  },
+  "mem": {
+    "MemTotal": "13286932 kB",
+    "MemAvailable": "11158980 kB",
+    "SwapTotal": "0 kB",
+    "HugePages_Total": "0",
+    "cgroup_limit": "max"
+  },
+  "cpu_membw": {
+    "copy_GBps": 10.61,
+    "note": "read+write bytes, numpy copyto, 1 thread"
+  },
+  "gpu": {
+    "nvidia_smi": "name, compute_cap, memory.total [MiB], memory.used [MiB], driver_version, power.limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], pcie.link.gen.max, pcie.link.width.max\nTesla T4, 7.5, 15360 MiB, 267 MiB, 580.82.07, 70.00 W, 1590 MHz, 5001 MHz, 3, 16",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "name": "Tesla T4",
+    "cc": "7.5",
+    "vram_bytes": 15637086208,
+    "sm_count": 40,
+    "bf16_supported": true,
+    "bench": {
+      "d2d_GBps": 243.2,
+      "h2d_pinned_GBps": 12.34,
+      "d2h_pinned_GBps": 13.11,
+      "h2d_pageable_GBps": 6.73,
+      "d2h_pageable_GBps": 4.13,
+      "fp16_gemm_4096_TFLOPS": 22.28,
+      "fp16_gemv_8192_effective_GBps": 259.4
+    }
+  },
+  "toolchain": {
+    "nvcc": "/usr/local/cuda/bin/nvcc\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "cmake": "cmake version 3.31.10",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "Python 3.13.18",
+    "triton": "3.8.0",
+    "disk": "overlay         113G  926M  112G   1% /",
+    "ccache": "none"
+  },
+  "llama_cpp": {
+    "exists": true,
+    "rev": "42db93ea2 2026-12-10 model: add Dspark Spark2.5 support (#34316)",
+    "dirty": "",
+    "cmake_cache": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_ARCHITECTURES": "75",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda/bin/nvcc",
+      "GGML_CUDA": "ON",
+      "GGML_NATIVE": "ON"
+    },
+    "object_files": "67",
+    "bin": [
+      "libggml-base.so",
+      "libggml-base.so.1",
+      "libggml-base.so.1.2.0",
+      "libggml-cpu.so",
+      "libggml-cpu.so.1",
+      "libggml-cpu.so.1.2.0",
+      "llama-gemma3-cli",
+      "llama-llava-cli",
+      "llama-minicpmv-cli",
+      "llama-qwen2vl-cli"
+    ],
+    "build_size": "69M"
+  },
+  "models_cache": ""
+}

@@ -6,7 +6,7 @@ _Last updated: 2026-12-10_
 - Local env inspected (see `docs/COLAB_SETUP.md`).
 - `colab` MCP server registered (local scope, pinned `b9ab389`), healthy.
 - Own git repo for InferenceLab (branch `main`).
-- `scripts/colab_probe.py`: env + hardware + bounded GPU microbench + llama.cpp build-state probe → `/content/inferencelab/probe.json`.
+- `tools/hw_probe.py`: env + hardware + bounded GPU microbench + llama.cpp build-state probe → `/content/inferencelab/probe.json`.
 - `scripts/bootstrap-colab.sh`: non-destructive resume of the `/content/llama.cpp` CUDA sm75 build (only bench/cli/server targets, background, log in `/content/inferencelab/build.log`; `status` arg to check).
 
 ## Blocked on user

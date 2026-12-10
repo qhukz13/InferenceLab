@@ -1,0 +1,13 @@
+{
+  "id": "colab-t4",
+  "role": "single-GPU optimization",
+  "provenance": "user-reported, 2026-12-10; full probe pending (tools/hw_probe.py)",
+  "gpu": {
+    "count": 1, "model": "NVIDIA Tesla T4", "arch": "Turing", "compute_capability": "7.5", "cuda_arch": "75",
+    "vram_mib_nvidia_smi": 15360, "power_limit_w": 70
+  },
+  "measured": {"fp16_gemm_4096_tflops": 23.40, "method": "torch matmul 4096^3, 10 warmup, 100 iters"},
+  "driver": "580.82.07", "cuda_driver_api": "13.0", "torch": "2.14.1+cu130",
+  "cpu": {"logical": 2, "isa": ["avx2", "avx512f"]},
+  "ram_gib": 12, "ram_available_gib_idle": 11, "swap": false, "disk_gib": 113
+}

@@ -1,7 +1,7 @@
-"""Colab runtime probe: environment, hardware and llama.cpp build state.
+"""Runtime probe (Colab / Kaggle / desktop): environment, hardware and llama.cpp build state.
 
-Run inside the Colab runtime (e.g. `!python scripts/colab_probe.py` or paste into a cell).
-Prints a human-readable summary and writes JSON to /content/inferencelab/probe.json.
+Run on the target machine: `python tools/hw_probe.py`.
+Writes JSON to $IL_OUT/probe.json (default /content/inferencelab, or /kaggle/working/il on Kaggle).
 Bounded: no benchmark here takes more than a few seconds.
 """
 import json
@@ -13,8 +13,9 @@ import subprocess
 import time
 from pathlib import Path
 
-OUT = Path("/content/inferencelab")
-LLAMA = Path("/content/llama.cpp")
+ON_KAGGLE = Path("/kaggle").exists()
+OUT = Path(os.environ.get("IL_OUT", "/kaggle/working/il" if ON_KAGGLE else "/content/inferencelab"))
+LLAMA = Path(os.environ.get("IL_LLAMA", "/kaggle/tmp/llama.cpp" if ON_KAGGLE else "/content/llama.cpp"))
 
 
 def sh(cmd, timeout=60):
@@ -80,6 +81,13 @@ def gpu_info():
             p = torch.cuda.get_device_properties(0)
             g.update(name=p.name, cc=f"{p.major}.{p.minor}", vram_bytes=p.total_memory,
                      sm_count=p.multi_processor_count, bf16_supported=torch.cuda.is_bf16_supported())
+            n = torch.cuda.device_count()
+            g["device_count"] = n
+            g["devices"] = [{"name": torch.cuda.get_device_properties(i).name,
+                             "vram_bytes": torch.cuda.get_device_properties(i).total_memory} for i in range(n)]
+            g["peer_access"] = {f"{i}->{j}": torch.cuda.can_device_access_peer(i, j)
+                                for i in range(n) for j in range(n) if i != j}
+            g["topology"] = sh("nvidia-smi topo -m")
             g["bench"] = gpu_bench(torch)
     except Exception as e:  # noqa: BLE001
         g["torch_error"] = str(e)
@@ -134,7 +142,7 @@ def toolchain():
         "gcc": "gcc --version | head -1",
         "python": "python3 --version",
         "triton": "python3 -c 'import triton;print(triton.__version__)'",
-        "disk": "df -h /content | tail -1",
+        "disk": "df -h / /content /kaggle/working /kaggle/tmp /tmp 2>/dev/null",
         "ccache": "command -v ccache || echo none",
     }.items()}
 
@@ -167,7 +175,7 @@ def main():
     report = {
         "hostname": socket.gethostname(),
         "cwd": os.getcwd(),
-        "is_colab": any(k.startswith("COLAB_") for k in os.environ) and Path("/content").exists(),
+        "platform": "kaggle" if ON_KAGGLE else ("colab" if any(k.startswith("COLAB_") for k in os.environ) else "other"),
         "nvidia_smi_present": shutil.which("nvidia-smi") is not None,
         "kernel": platform.release(),
         "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -177,7 +185,7 @@ def main():
         "gpu": gpu_info(),
         "toolchain": toolchain(),
         "llama_cpp": llama_state(),
-        "models_cache": sh("du -sh ~/.cache/huggingface 2>/dev/null; ls /content/models 2>/dev/null | head"),
+        "models_cache": sh("du -sh ~/.cache/huggingface 2>/dev/null; ls /kaggle/input 2>/dev/null | head"),
     }
     (OUT / "probe.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
