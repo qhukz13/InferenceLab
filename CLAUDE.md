@@ -9,6 +9,6 @@ Entry point for new agents: `handoff/START_HERE.md` (orchestrator and workers; s
 - `/content` in Colab is ephemeral: copy results back into `results/` and commit after each meaningful experiment.
 - No measured number without a raw log in `results/`. Mark estimates as estimates.
 - $0 budget: no paid APIs, no Colab keep-alive, no quota circumvention. Ask before mounting Google Drive.
-- Don't commit model weights, build artifacts or secrets. Don't push without asking.
+- Don't commit model weights, build artifacts or secrets. Remote: `origin` = https://github.com/qhukz13/InferenceLab (**public**). Only the orchestrator pushes (main + worker branches, after review); workers never push. No force-push.
 - Bounded experiment batches (≤10 experiments / ≤30 GPU-minutes) before checking in with the user.
 - CUDA 13 dropped Pascal (sm_61): desktop builds need CUDA ≤ 12.x. T4 (sm_75) is still supported by CUDA 13.
