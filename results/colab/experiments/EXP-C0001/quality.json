@@ -1,0 +1,24 @@
+{
+  "perplexity": {
+    "dataset": "wikitext-2-raw-v1 wiki.test.raw (ggml-org/ci dataset zip; sha256 in wikitext.sha256)",
+    "ctx": 512,
+    "chunks": 32,
+    "value": 8.2554,
+    "stderr": 0.24118,
+    "config": "-ngl 99 -fa on",
+    "log": "ppl-faon.log",
+    "fa_off": {
+      "value": 8.2593,
+      "stderr": 0.24129,
+      "log": "ppl-faoff.log"
+    }
+  },
+  "tasks": {
+    "suite": "smoke: single deterministic factual prompt (llama-cli -st, temp 0, reasoning off)",
+    "passed": 1,
+    "total": 1,
+    "output": "The capital of France is Paris, and the river that flows through it is the Seine.",
+    "log": "smoke.stdout.txt"
+  },
+  "holdout": null
+}

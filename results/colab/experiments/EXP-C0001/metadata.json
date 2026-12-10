@@ -1,0 +1,41 @@
+{
+  "id": "EXP-C0001",
+  "platform_profile": "colab-t4",
+  "hypothesis": "Tier A baseline: llama.cpp 42db93ea2 (CUDA, sm75) runs Qwen3.5-4B Q4_K_M fully on one Colab T4; record pp512/tg128 at depth 0 and 4096 with flash-attention on and off (single-gpu-small suite), plus a fixed-chunk perplexity reference.",
+  "date": "2026-12-10",
+  "git_rev": "5392971",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_number": 13178,
+    "build_flags": "GGML_CUDA=ON CMAKE_CUDA_ARCHITECTURES=75 CMAKE_BUILD_TYPE=Release GGML_NATIVE=ON BUILD_SHARED_LIBS=ON GGML_CUDA_FA=ON GGML_CUDA_FA_ALL_QUANTS=OFF GGML_CUDA_GRAPHS=ON LLAMA_CURL=OFF; nvcc 13.0.88, gcc 13.3.0",
+    "build_log": "results/colab/col01a-build-verify-2026-12-10T2059Z.txt"
+  },
+  "model": {
+    "repo": "ggml-org/Qwen3.5-4B-GGUF",
+    "revision": "8d43d974efc48399cb58957ad49c8b26bf5a109c",
+    "revision_note": "Downloaded from main by Session A at ~18:39 UTC. Local sha256 equals the HF LFS x-linked-etag at main = 8d43d974e (checked 2026-12-10T21:02Z, cell pWedn1dww9SX).",
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
+    "size_bytes": 3032091584,
+    "quant": "Q4_K_M",
+    "llama_bench_model_type": "qwen35 4B Q4_K - Medium",
+    "n_params": 4205751296
+  },
+  "commands": [
+    "timeout 180 /content/llama.cpp/build/bin/llama-cli -m /content/models/Qwen3.5-4B-Q4_K_M.gguf -ngl 99 -st -rea off --temp 0 --seed 42 -n 64 -p \"Answer in one sentence: what is the capital of France, and which river flows through it?\" < /dev/null",
+    "cd /content/inferencelab && python benchmarks/run_llama_bench.py --bin /content/llama.cpp/build/bin --model /content/models/Qwen3.5-4B-Q4_K_M.gguf --suite benchmarks/suites/single-gpu-small.json --out exp/EXP-C0001/bench --timeout 900",
+    "bash exp/EXP-C0001/part2.sh  # run 2 (reversed order: --only fa_off, then --only fa_on, out exp/EXP-C0001/bench_rev/<cfg>), nvidia-smi clock sampling, then the two perplexity runs below",
+    "/content/llama.cpp/build/bin/llama-perplexity -m /content/models/Qwen3.5-4B-Q4_K_M.gguf -f /content/inferencelab/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on",
+    "/content/llama.cpp/build/bin/llama-perplexity -m /content/models/Qwen3.5-4B-Q4_K_M.gguf -f /content/inferencelab/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa off",
+    "nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,power.draw,temperature.gpu,utilization.gpu,memory.used,clocks_throttle_reasons.active --format=csv -lms 500"
+  ],
+  "harness": {"run_llama_bench.py_md5": "2d4e6f2f6f033525d702b98ed9e2fd69", "single-gpu-small.json_md5": "f79ece9bf3607e6d8929953e2a560a71", "note": "md5 of the copies in /content equal the repo files at git_rev"},
+  "context": "llama-bench: -p 512 -n 128 -d 0,4096, n_batch 2048, n_ubatch 512, KV f16/f16, n_threads 1, -ngl 99 (all layers on GPU). Perplexity: wikitext-2-raw wiki.test.raw, -c 512, 32 chunks (same settings as the Kaggle EXP-K0001 config).",
+  "sampling": "smoke: --temp 0 --seed 42, reasoning off, single turn; bench/perplexity: n/a",
+  "reps": "llama-bench -r 3 per test; 2 runs per config in ABBA order (run 1: fa_on then fa_off; run 2: fa_off then fa_on)",
+  "baseline_ref": null,
+  "changed": "config: -fa 1 vs -fa 0 (first baseline record)",
+  "runtime": {"host": "0a4d16134391", "gpu": "Tesla T4 15360 MiB (llama.cpp sees 14912 MiB), driver 580.82.07", "cpu": "Intel Xeon @ 2.00GHz, 1 core / 2 threads", "hw_probe": "not re-run: same VM and boot as results/hw/probe-2026-12-10.json (uptime 2:55 at 20:59Z)"},
+  "gpu_time": {"smoke": ["2026-12-10T21:02:49Z", "2026-12-10T21:02:54Z"], "run1": ["2026-12-10T21:03:05Z", "2026-12-10T21:03:53Z"], "run2_and_ppl": ["2026-12-10T21:04:17Z", "2026-12-10T21:06:05Z"]}
+}

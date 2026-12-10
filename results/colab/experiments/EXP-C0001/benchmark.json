@@ -1,0 +1,276 @@
+{
+  "source": "run_llama_bench.py per-config JSON + summary.json (raw files listed in 'files'); llama-bench stddev is across its 3 reps within one process",
+  "files": [
+    "bench/fa_on.json",
+    "bench/fa_off.json",
+    "bench/summary.json",
+    "bench_rev/fa_off/fa_off.json",
+    "bench_rev/fa_off/summary.json",
+    "bench_rev/fa_on/fa_on.json",
+    "bench_rev/fa_on/summary.json",
+    "gpu_clocks_part2.csv"
+  ],
+  "runs": [
+    {
+      "id": "run1",
+      "order": [
+        "fa_on",
+        "fa_off"
+      ],
+      "start": "2026-12-10T21:03:05Z",
+      "summary": [
+        {
+          "config": "fa_on",
+          "test": "pp512",
+          "tps": 1717.17,
+          "stddev": 4.62
+        },
+        {
+          "config": "fa_on",
+          "test": "tg128",
+          "tps": 52.69,
+          "stddev": 0.85
+        },
+        {
+          "config": "fa_on",
+          "test": "pp512@d4096",
+          "tps": 1579.68,
+          "stddev": 16.76
+        },
+        {
+          "config": "fa_on",
+          "test": "tg128@d4096",
+          "tps": 48.79,
+          "stddev": 0.77
+        },
+        {
+          "config": "fa_off",
+          "test": "pp512",
+          "tps": 1609.42,
+          "stddev": 5.36
+        },
+        {
+          "config": "fa_off",
+          "test": "tg128",
+          "tps": 46.74,
+          "stddev": 1.02
+        },
+        {
+          "config": "fa_off",
+          "test": "pp512@d4096",
+          "tps": 1275.15,
+          "stddev": 9.52
+        },
+        {
+          "config": "fa_off",
+          "test": "tg128@d4096",
+          "tps": 41.26,
+          "stddev": 0.46
+        }
+      ]
+    },
+    {
+      "id": "run2",
+      "order": [
+        "fa_off",
+        "fa_on"
+      ],
+      "start": "2026-12-10T21:04:17Z",
+      "summary": [
+        {
+          "config": "fa_off",
+          "test": "pp512",
+          "tps": 1634.47,
+          "stddev": 4.71
+        },
+        {
+          "config": "fa_off",
+          "test": "tg128",
+          "tps": 48.65,
+          "stddev": 1.06
+        },
+        {
+          "config": "fa_off",
+          "test": "pp512@d4096",
+          "tps": 1284.96,
+          "stddev": 3.58
+        },
+        {
+          "config": "fa_off",
+          "test": "tg128@d4096",
+          "tps": 42.23,
+          "stddev": 0.52
+        },
+        {
+          "config": "fa_on",
+          "test": "pp512",
+          "tps": 1588.01,
+          "stddev": 6.15
+        },
+        {
+          "config": "fa_on",
+          "test": "tg128",
+          "tps": 43.08,
+          "stddev": 0.33
+        },
+        {
+          "config": "fa_on",
+          "test": "pp512@d4096",
+          "tps": 1502.41,
+          "stddev": 8.39
+        },
+        {
+          "config": "fa_on",
+          "test": "tg128@d4096",
+          "tps": 44.88,
+          "stddev": 0.61
+        }
+      ]
+    }
+  ],
+  "monitor": {
+    "run1/fa_on": {
+      "status": "ok",
+      "wall_s": 22.4,
+      "peak_gpu_mem_mib": {
+        "0": 3979.0
+      },
+      "peak_gpu_mem_delta_mib": {
+        "0": 3712.0
+      },
+      "peak_rss_mib": 3257.2,
+      "max_power_w": {
+        "0": 71.04
+      },
+      "max_temp_c": {
+        "0": 76.0
+      },
+      "mean_util_pct": {
+        "0": 90.3
+      }
+    },
+    "run1/fa_off": {
+      "status": "ok",
+      "wall_s": 25.5,
+      "peak_gpu_mem_mib": {
+        "0": 4077.0
+      },
+      "peak_gpu_mem_delta_mib": {
+        "0": 3810.0
+      },
+      "peak_rss_mib": 3257.2,
+      "max_power_w": {
+        "0": 67.82
+      },
+      "max_temp_c": {
+        "0": 81.0
+      },
+      "mean_util_pct": {
+        "0": 92.2
+      }
+    },
+    "run2/fa_off": {
+      "status": "ok",
+      "wall_s": 25.1,
+      "peak_gpu_mem_mib": {
+        "0": 4077.0
+      },
+      "peak_gpu_mem_delta_mib": {
+        "0": 3810.0
+      },
+      "peak_rss_mib": 3256.6,
+      "max_power_w": {
+        "0": 68.56
+      },
+      "max_temp_c": {
+        "0": 81.0
+      },
+      "mean_util_pct": {
+        "0": 90.5
+      }
+    },
+    "run2/fa_on": {
+      "status": "ok",
+      "wall_s": 25.2,
+      "peak_gpu_mem_mib": {
+        "0": 3979.0
+      },
+      "peak_gpu_mem_delta_mib": {
+        "0": 3712.0
+      },
+      "peak_rss_mib": 3257.2,
+      "max_power_w": {
+        "0": 69.28
+      },
+      "max_temp_c": {
+        "0": 82.0
+      },
+      "mean_util_pct": {
+        "0": 90.7
+      }
+    }
+  },
+  "abba_mean": {
+    "pp512": {
+      "fa_on_mean": 1652.59,
+      "fa_on_range": [
+        1588.01,
+        1717.17
+      ],
+      "fa_off_mean": 1621.94,
+      "fa_off_range": [
+        1609.42,
+        1634.47
+      ],
+      "delta_pct": 1.9,
+      "between_run_spread_pct_fa_on": 7.8,
+      "between_run_spread_pct_fa_off": 1.5
+    },
+    "tg128": {
+      "fa_on_mean": 47.88,
+      "fa_on_range": [
+        43.08,
+        52.69
+      ],
+      "fa_off_mean": 47.7,
+      "fa_off_range": [
+        46.74,
+        48.65
+      ],
+      "delta_pct": 0.4,
+      "between_run_spread_pct_fa_on": 20.1,
+      "between_run_spread_pct_fa_off": 4.0
+    },
+    "pp512@d4096": {
+      "fa_on_mean": 1541.05,
+      "fa_on_range": [
+        1502.41,
+        1579.68
+      ],
+      "fa_off_mean": 1280.05,
+      "fa_off_range": [
+        1275.15,
+        1284.96
+      ],
+      "delta_pct": 20.4,
+      "between_run_spread_pct_fa_on": 5.0,
+      "between_run_spread_pct_fa_off": 0.8
+    },
+    "tg128@d4096": {
+      "fa_on_mean": 46.84,
+      "fa_on_range": [
+        44.88,
+        48.79
+      ],
+      "fa_off_mean": 41.75,
+      "fa_off_range": [
+        41.26,
+        42.23
+      ],
+      "delta_pct": 12.2,
+      "between_run_spread_pct_fa_on": 8.3,
+      "between_run_spread_pct_fa_off": 2.3
+    }
+  },
+  "note": "Between-run spread (same config, different run) is up to 20 % for tg128 at depth 0, much larger than the within-run llama-bench stddev (<= 2 %). The GPU was at the 70 W SW power cap (clock event reason 0x4) in 124 of 126 busy samples. See conclusion.md and analysis.json."
+}
