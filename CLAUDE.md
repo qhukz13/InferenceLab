@@ -1,11 +1,11 @@
 # InferenceLab
 
-Hardware-specific LLM inference research. Primary target: Google Colab Tesla T4 (SM75, 15 GiB VRAM, ~12 GiB RAM, 2 vCPU). Secondary: home desktop (Xeon E5-2670, 32 GB RAM, GTX 1050 Ti SM61 4 GB).
+Hardware-specific LLM inference research. Targets: Colab 1x Tesla T4 (single-GPU), Kaggle 2x Tesla T4 (multi-GPU, primary for 30-35B MoE), later a home desktop (Xeon E5-2670, 32 GB RAM, GTX 1050 Ti SM61 4 GB). Profiles: `handoff/HARDWARE_PROFILES.md`.
 
-Read `docs/PROJECT_STATE.md` first — it is the resume point after context resets or runtime loss.
+Entry point for new agents: `handoff/START_HERE.md` (orchestrator and workers; see also `AGENTS.md`). `docs/PROJECT_STATE.md` is the active Colab session's live log until its handoff.
 
 ## Rules
-- The dev host (this Void Linux box, no NVIDIA GPU) is NOT an inference target. All GPU work runs in Colab via the `colab` MCP server (see `docs/COLAB_SETUP.md`).
+- The dev host (this Void Linux box, no NVIDIA GPU) is NOT an inference target. GPU work runs in Colab via the `colab` MCP server (`docs/COLAB_SETUP.md`) or as Kaggle batch kernels via the official CLI (`docs/KAGGLE_SETUP.md`).
 - `/content` in Colab is ephemeral: copy results back into `results/` and commit after each meaningful experiment.
 - No measured number without a raw log in `results/`. Mark estimates as estimates.
 - $0 budget: no paid APIs, no Colab keep-alive, no quota circumvention. Ask before mounting Google Drive.

@@ -34,3 +34,25 @@ Same harness, same suites, same metrics on Colab T4, Kaggle 2x T4 and the deskto
 - Kaggle: models go to local disk outside `/kaggle/working` (outputs there are saved with the notebook version). Results go to `/kaggle/working/il/` and are fetched with `kaggle kernels output`.
 - Colab: results in `/content/inferencelab/`, copied back via MCP cell output.
 - Desktop: CUDA <= 12.x for Pascal sm_61 (CUDA 13 dropped Pascal).
+
+## Experiment record (shared by all platforms)
+One folder per experiment: `results/<platform>/experiments/EXP-<C|K|D><NNNN>/` (C = Colab, K = Kaggle, D = desktop).
+- `metadata.json`:
+
+  ```
+  {id, platform_profile, hypothesis, date, git_rev, backend: {name, rev, build_flags},
+   model: {repo, revision, file, quant}, commands: [...], context, sampling, reps,
+   baseline_ref, changed: "config|code: …"}
+  ```
+
+- `benchmark.json`: the runner output (`run_llama_bench.py` per-config JSON + `summary.json`), with variance.
+- `quality.json`:
+
+  ```
+  {perplexity: {dataset, ctx, chunks, value}, tasks: {suite, passed, total}, holdout: {...}}
+  ```
+
+- `logs.txt`: stderr tails and smoke-test output.
+- `conclusion.md`: observed gain or regression, side effects, verdict (ACCEPTED / REJECTED / INCONCLUSIVE) and why.
+
+Failed experiments keep their folder. The orchestrator reviews significant claims before they are marked ACCEPTED.
