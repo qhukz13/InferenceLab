@@ -1,0 +1,88 @@
+# COL-01a: llama.cpp CUDA build verification (Colab Worker)
+# Raw output of two notebook cells, run via colab-mcp run_code_cell, copied verbatim.
+# Runtime: same VM as Session A (hostname 0a4d16134391), not recycled.
+
+## Cell 7sST1CP4wRlq
+# !date -u +%FT%TZ; hostname; uptime
+# !timeout 15 bash /content/inferencelab/scripts/bootstrap-colab.sh status
+# !ps -eo stat,etime,comm | grep -E " (cmake|gmake|nvcc|cicc|cc1plus|ptxas)$" || echo "no build procs"
+# !ls -l /content/models 2>&1; df -h /content | tail -1; free -h | head -2
+# !nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv,noheader
+2026-12-10T20:59:23Z
+0a4d16134391
+ 20:59:23 up  2:55,  0 user,  load average: 0.25, 0.26, 0.66
+BUILD NOT RUNNING
+libggml-base.so libggml-base.so.1 libggml-base.so.1.2.0 libggml-cpu.so libggml-cpu.so.1 libggml-cpu.so.1.2.0 libggml-cuda.so libggml-cuda.so.1 libggml-cuda.so.1.2.0 libggml.so libggml.so.1 libggml.so.1.2.0 libllama-bench-impl.so libllama-cli-impl.so libllama-common.so libllama-common.so.1 libllama-common.so.1.1.1 libllama-perplexity-impl.so libllama-server-impl.so libllama.so libllama.so.1 libllama.so.1.1.1 libmtmd.so libmtmd.so.1 libmtmd.so.1.1.1 llama-bench llama-cli llama-gemma3-cli llama-gguf-split llama-llava-cli llama-minicpmv-cli llama-perplexity llama-qwen2vl-cli llama-server
+[100%] Built target llama-gguf-split
+
+real	83m34.751s
+user	131m19.425s
+sys	3m49.453s
+no build procs
+total 2961032
+-rw-r--r-- 1 root root 3032091584 Dec 10 18:39 Qwen3.5-4B-Q4_K_M.gguf
+overlay         113G  4.0G  109G   4% /
+               total        used        free      shared  buff/cache   available
+Mem:            12Gi       2.0Gi       1.0Gi        13Mi        10Gi        10Gi
+Tesla T4, 267 MiB, 15360 MiB, 0 %
+
+## Cell 2i5kc6DnwjGu
+# !date -u +%FT%TZ
+# !cd /content/llama.cpp && git log -1 --format='%H %cd' --date=iso && git status --short | head -5 && echo "dirty-check done"
+# !grep -E '^(GGML_CUDA|CMAKE_CUDA_ARCHITECTURES|CMAKE_BUILD_TYPE|GGML_NATIVE|LLAMA_CURL|GGML_CUDA_FA[A-Z_]*|BUILD_SHARED_LIBS|CMAKE_CUDA_COMPILER_VERSION|GGML_CUDA_GRAPHS|GGML_CUDA_F16):' /content/llama.cpp/build/CMakeCache.txt
+# !timeout 30 /content/llama.cpp/build/bin/llama-bench --version 2>&1 | tail -8
+# !ldd /content/llama.cpp/build/bin/llama-bench | grep -E "ggml|llama|cuda|cublas" | sed 's/ (0x.*//'
+# !wc -l build.log; grep -c -i "warning" build.log; grep -i -E "error|fail" build.log | head -5; head -3; tail -n 8
+# !ls -la --time-style=+%FT%T build.log llama-bench libggml-cuda.so.1.2.0 | cut -c30-
+2026-12-10T21:00:32Z
+42db93ea2bf0b25015d3daa2013a007dd565610b 2026-12-10 18:23:13 +0100
+dirty-check done
+BUILD_SHARED_LIBS:BOOL=ON
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CUDA_ARCHITECTURES:UNINITIALIZED=75
+GGML_CUDA:BOOL=ON
+GGML_CUDA_FA:BOOL=ON
+GGML_CUDA_FA_ALL_QUANTS:BOOL=OFF
+GGML_CUDA_FA_QUANTS:STRING=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3
+GGML_CUDA_GRAPHS:BOOL=ON
+GGML_NATIVE:BOOL=ON
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14912 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14912 MiB
+version: 1.1.1-dev (build 13178, commit 42db93ea2)
+built with GNU 13.3.0 for Linux x86_64
+	libllama-bench-impl.so => /content/llama.cpp/build/bin/libllama-bench-impl.so
+	libllama-common.so.1 => /content/llama.cpp/build/bin/libllama-common.so.1
+	libllama.so.1 => /content/llama.cpp/build/bin/libllama.so.1
+	libggml.so.1 => /content/llama.cpp/build/bin/libggml.so.1
+	libggml-base.so.1 => /content/llama.cpp/build/bin/libggml-base.so.1
+	libggml-cpu.so.1 => /content/llama.cpp/build/bin/libggml-cpu.so.1
+	libggml-cuda.so.1 => /content/llama.cpp/build/bin/libggml-cuda.so.1
+	libcudart.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.13
+	libcublas.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.13
+	libcublasLt.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.13
+	libcuda.so.1 => /usr/lib64-nvidia/libcuda.so.1
+380 /content/inferencelab/build.log
+1
+--- head
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+--- tail
+[ 98%] Built target llama-common
+[ 98%] Building CXX object tools/gguf-split/CMakeFiles/llama-gguf-split.dir/gguf-split.cpp.o
+[100%] Linking CXX executable ../../bin/llama-gguf-split
+[100%] Built target llama-gguf-split
+
+real	83m34.751s
+user	131m19.425s
+sys	3m49.453s
+24 2026-12-10T20:31:34 /content/inferencelab/build.log
+96 2026-12-10T20:18:02 /content/llama.cpp/build/bin/libggml-cuda.so.1.2.0
+88 2026-12-10T20:31:23 /content/llama.cpp/build/bin/llama-bench
+
+## Notes (worker, not raw output)
+# - grep for "error|fail" in build.log: no matches. 1 warning line (the ccache notice above).
+# - Build started 2026-12-10T19:07:59Z (Session A handoff, pid 17564); log mtime 20:31:34Z;
+#   wall `real` 83m34.8s, -j2 on 1 physical core / 2 threads. Session A's estimate was 20-40 min [E]; the measured time is ~2-4x that.
+# - git status --short printed nothing: clean tree at 42db93ea2.
+# - llama-bench sees 14912 MiB of VRAM (nvidia-smi reports 15360 MiB total).
