@@ -1,0 +1,169 @@
+[{"stream_name":"stdout","time":1.05206184,"data":"$ head -4 /etc/os-release; uname -r\n"}
+,{"stream_name":"stdout","time":1.05209502,"data":"PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\n"}
+,{"stream_name":"stdout","time":1.05209978,"data":"NAME=\"Ubuntu\"\n"}
+,{"stream_name":"stdout","time":1.05210319,"data":"VERSION_ID=\"24.04\"\n"}
+,{"stream_name":"stdout","time":1.05210629,"data":"VERSION=\"24.04.5 LTS (Noble Numbat)\"\n"}
+,{"stream_name":"stdout","time":1.05210982,"data":"6.18.55+\n"}
+,{"stream_name":"stdout","time":1.05211303,"data":"\n"}
+,{"stream_name":"stdout","time":1.05211628,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":1.0521194,"data":"\n"}
+,{"stream_name":"stdout","time":1.070219241,"data":"$ nproc; lscpu | grep -E '^(Model name|CPU\\(s\\)|Thread)'; grep -o -w -E 'avx2|fma|f16c|avx512f' /proc/cpuinfo | sort | uniq -c\n"}
+,{"stream_name":"stdout","time":1.070240261,"data":"4\n"}
+,{"stream_name":"stdout","time":1.070246232,"data":"CPU(s):                                  4\n"}
+,{"stream_name":"stdout","time":1.070249461,"data":"Model name:                              AMD EPYC 7B12\n"}
+,{"stream_name":"stdout","time":1.070252801,"data":"Thread(s) per core:                      2\n"}
+,{"stream_name":"stdout","time":1.070256141,"data":"      4 avx2\n"}
+,{"stream_name":"stdout","time":1.070258941,"data":"      4 f16c\n"}
+,{"stream_name":"stdout","time":1.070262901,"data":"      4 fma\n"}
+,{"stream_name":"stdout","time":1.070265921,"data":"\n"}
+,{"stream_name":"stdout","time":1.070268791,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":1.070271551,"data":"\n"}
+,{"stream_name":"stdout","time":1.097673919,"data":"$ free -g\n"}
+,{"stream_name":"stdout","time":1.097698109,"data":"               total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":1.097702619,"data":"Mem:              31           0          26           0           4          30\n"}
+,{"stream_name":"stdout","time":1.097706349,"data":"Swap:              0           0           0\n"}
+,{"stream_name":"stdout","time":1.097709819,"data":"\n"}
+,{"stream_name":"stdout","time":1.097712809,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":1.097715679,"data":"\n"}
+,{"stream_name":"stdout","time":1.105533385,"data":"$ df -h / /tmp /kaggle/working /kaggle/tmp 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1.105558395,"data":"df: /kaggle/tmp: No such file or directory\n"}
+,{"stream_name":"stdout","time":1.105562365,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":1.105566395,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.105569555,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.105572835,"data":"/dev/loop2       20G  116K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.105576185,"data":"\n"}
+,{"stream_name":"stdout","time":1.105579385,"data":"[rc=1 0.0s]\n"}
+,{"stream_name":"stdout","time":1.105582605,"data":"\n"}
+,{"stream_name":"stdout","time":1.113131812,"data":"$ nvidia-smi -L 2\u003e\u00261 | head -3\n"}
+,{"stream_name":"stdout","time":1.113162352,"data":"/bin/sh: 1: nvidia-smi: not found\n"}
+,{"stream_name":"stdout","time":1.113166692,"data":"\n"}
+,{"stream_name":"stdout","time":1.113170232,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":1.113173502,"data":"\n"}
+,{"stream_name":"stdout","time":1.1241366369999999,"data":"$ command -v nvcc; ls -ld /usr/local/cuda* /usr/lib/cuda /usr/local/nvidia 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1.124176247,"data":"ls: cannot access '/usr/local/cuda*': No such file or directory\n"}
+,{"stream_name":"stdout","time":1.124183437,"data":"ls: cannot access '/usr/lib/cuda': No such file or directory\n"}
+,{"stream_name":"stdout","time":1.124187167,"data":"ls: cannot access '/usr/local/nvidia': No such file or directory\n"}
+,{"stream_name":"stdout","time":1.124190427,"data":"\n"}
+,{"stream_name":"stdout","time":1.124193717,"data":"[rc=2 0.0s]\n"}
+,{"stream_name":"stdout","time":1.124197177,"data":"\n"}
+,{"stream_name":"stdout","time":1.125533536,"data":"$ nvcc --version 2\u003e\u00261 || /usr/local/cuda/bin/nvcc --version 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1.125542196,"data":"/bin/sh: 1: nvcc: not found\n"}
+,{"stream_name":"stdout","time":1.125545836,"data":"/bin/sh: 1: /usr/local/cuda/bin/nvcc: not found\n"}
+,{"stream_name":"stdout","time":1.125549016,"data":"\n"}
+,{"stream_name":"stdout","time":1.125552096,"data":"[rc=127 0.0s]\n"}
+,{"stream_name":"stdout","time":1.125554966,"data":"\n"}
+,{"stream_name":"stdout","time":42.550735164,"data":"$ find / -xdev \\( -path /proc -o -path /sys -o -path /kaggle/input \\) -prune -o -type f -name nvcc -print 2\u003e/dev/null | head\n"}
+,{"stream_name":"stdout","time":42.550773834,"data":"\n"}
+,{"stream_name":"stdout","time":42.550779964,"data":"[rc=0 41.4s]\n"}
+,{"stream_name":"stdout","time":42.550784364,"data":"\n"}
+,{"stream_name":"stdout","time":44.395963524,"data":"$ find / -xdev \\( -path /proc -o -path /sys -o -path /kaggle/input \\) -prune -o -type f \\( -name cuda_runtime.h -o -name cublas_v2.h -o -name nccl.h \\) -print 2\u003e/dev/null | head -20\n"}
+,{"stream_name":"stdout","time":44.395999835,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow/include/third_party/gpus/cuda/include/cuda_runtime.h\n"}
+,{"stream_name":"stdout","time":44.396005404,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow/include/third_party/gpus/cuda/include/cublas_v2.h\n"}
+,{"stream_name":"stdout","time":44.396010324,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_cublas/include/cublas_v2.h\n"}
+,{"stream_name":"stdout","time":44.396015115,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_nccl/include/nccl.h\n"}
+,{"stream_name":"stdout","time":44.396019144,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_cudart/include/cuda_runtime.h\n"}
+,{"stream_name":"stdout","time":44.396023495,"data":"/usr/local/lib/python3.13/dist-packages/torch/include/torch/csrc/cuda/nccl.h\n"}
+,{"stream_name":"stdout","time":44.396027644,"data":"/usr/local/lib/python3.13/dist-packages/nvidia/nccl/include/nccl.h\n"}
+,{"stream_name":"stdout","time":44.396032075,"data":"\n"}
+,{"stream_name":"stdout","time":44.396036304,"data":"[rc=0 1.8s]\n"}
+,{"stream_name":"stdout","time":44.396040455,"data":"\n"}
+,{"stream_name":"stdout","time":46.646114623,"data":"$ find / -xdev \\( -path /proc -o -path /sys -o -path /kaggle/input \\) -prune -o \\( -name 'libcudart.so*' -o -name 'libcublas.so*' -o -name 'libcublasLt.so*' -o -name 'libcuda.so*' -o -name 'libnccl.so*' -o -name 'libcudart_static.a' -o -name 'libcublas_static.a' \\) -print 2\u003e/dev/null | head -40\n"}
+,{"stream_name":"stdout","time":46.646142063,"data":"/usr/local/lib/python3.13/dist-packages/nvidia/nccl/lib/libnccl.so.2\n"}
+,{"stream_name":"stdout","time":46.646147423,"data":"\n"}
+,{"stream_name":"stdout","time":46.646151883,"data":"[rc=0 2.2s]\n"}
+,{"stream_name":"stdout","time":46.646156173,"data":"\n"}
+,{"stream_name":"stdout","time":49.334995248,"data":"$ pip list 2\u003e/dev/null | grep -i -E 'nvidia|torch|cuda|nccl'\n"}
+,{"stream_name":"stdout","time":49.335040518,"data":"nvidia-nccl-cu13                      2.32.3\n"}
+,{"stream_name":"stdout","time":49.335044238,"data":"pytorch-ignite                        0.5.5\n"}
+,{"stream_name":"stdout","time":49.335046478,"data":"pytorch-lightning                     2.6.6\n"}
+,{"stream_name":"stdout","time":49.335048428,"data":"torch                                 2.11.0+cpu\n"}
+,{"stream_name":"stdout","time":49.335050398,"data":"torchao                               0.10.0\n"}
+,{"stream_name":"stdout","time":49.335052308,"data":"torchaudio                            2.11.0+cpu\n"}
+,{"stream_name":"stdout","time":49.335054228,"data":"torchcodec                            0.11.0+cpu\n"}
+,{"stream_name":"stdout","time":49.335056138,"data":"torchdata                             0.11.0\n"}
+,{"stream_name":"stdout","time":49.335058098,"data":"torchinfo                             1.8.0\n"}
+,{"stream_name":"stdout","time":49.335059998,"data":"torchmetrics                          1.9.0\n"}
+,{"stream_name":"stdout","time":49.335061898,"data":"torchsummary                          1.5.1\n"}
+,{"stream_name":"stdout","time":49.335063788,"data":"torchtune                             0.6.1\n"}
+,{"stream_name":"stdout","time":49.335067238,"data":"torchvision                           0.26.0+cpu\n"}
+,{"stream_name":"stdout","time":49.335069238,"data":"\n"}
+,{"stream_name":"stdout","time":49.335071398,"data":"[rc=0 2.7s]\n"}
+,{"stream_name":"stdout","time":49.335073388,"data":"\n"}
+,{"stream_name":"stdout","time":53.216898028,"data":"$ python -c 'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())' 2\u003e\u00261 | tail -1\n"}
+,{"stream_name":"stdout","time":53.216934639,"data":"2.11.0+cpu None False\n"}
+,{"stream_name":"stdout","time":53.216937868,"data":"\n"}
+,{"stream_name":"stdout","time":53.216939968,"data":"[rc=0 3.9s]\n"}
+,{"stream_name":"stdout","time":53.216941899,"data":"\n"}
+,{"stream_name":"stdout","time":53.592294788,"data":"$ gcc --version | head -1; g++ --version | head -1; cmake --version | head -1; git --version; ninja --version 2\u003e\u00261; ccache --version 2\u003e\u00261 | head -1\n"}
+,{"stream_name":"stdout","time":53.592319248,"data":"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n"}
+,{"stream_name":"stdout","time":53.592323778,"data":"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n"}
+,{"stream_name":"stdout","time":53.592327068,"data":"cmake version 3.31.10\n"}
+,{"stream_name":"stdout","time":53.592330008,"data":"git version 2.43.0\n"}
+,{"stream_name":"stdout","time":53.592333138,"data":"1.13.2.git.kitware.jobserver-pipe-1\n"}
+,{"stream_name":"stdout","time":53.592336078,"data":"/bin/sh: 1: ccache: not found\n"}
+,{"stream_name":"stdout","time":53.592339508,"data":"\n"}
+,{"stream_name":"stdout","time":53.592342728,"data":"[rc=0 0.4s]\n"}
+,{"stream_name":"stdout","time":53.592345948,"data":"\n"}
+,{"stream_name":"stdout","time":53.599677118,"data":"$ grep -rh -i -E 'nvidia|cuda' /etc/apt/sources.list /etc/apt/sources.list.d 2\u003e\u00261 | head\n"}
+,{"stream_name":"stdout","time":53.599699208,"data":"\n"}
+,{"stream_name":"stdout","time":53.599703398,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":53.599706578,"data":"\n"}
+,{"stream_name":"stdout","time":55.198289591,"data":"$ apt-cache policy cuda-nvcc-13-0 cuda-toolkit-13-0 cuda-nvcc-12-8 libnccl-dev 2\u003e\u00261 | head -40\n"}
+,{"stream_name":"stdout","time":55.198318772,"data":"libnccl-dev:\n"}
+,{"stream_name":"stdout","time":55.198322721,"data":"  Installed: (none)\n"}
+,{"stream_name":"stdout","time":55.198334932,"data":"  Candidate: 2.18.5-1-2\n"}
+,{"stream_name":"stdout","time":55.198338201,"data":"  Version table:\n"}
+,{"stream_name":"stdout","time":55.198341252,"data":"     2.18.5-1-2 500\n"}
+,{"stream_name":"stdout","time":55.198344761,"data":"        500 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages\n"}
+,{"stream_name":"stdout","time":55.198348261,"data":"\n"}
+,{"stream_name":"stdout","time":55.198351361,"data":"[rc=0 1.6s]\n"}
+,{"stream_name":"stdout","time":55.198354181,"data":"\n"}
+,{"stream_name":"stdout","time":56.618489715,"data":"$ timeout 60 pip index versions nvidia-cuda-nvcc 2\u003e\u00261 | head -2; timeout 60 pip index versions nvidia-cuda-nvcc-cu12 2\u003e\u00261 | head -2\n"}
+,{"stream_name":"stdout","time":56.618525015,"data":"nvidia-cuda-nvcc (13.5.79)\n"}
+,{"stream_name":"stdout","time":56.618528885,"data":"Available versions: 13.5.79, 13.5.37, 13.4.92, 13.4.59, 13.3.73, 13.3.33, 13.2.86, 13.2.78, 13.2.51, 13.1.115, 13.1.80, 13.0.88, 13.0.48\n"}
+,{"stream_name":"stdout","time":56.618532225,"data":"nvidia-cuda-nvcc-cu12 (12.9.86)\n"}
+,{"stream_name":"stdout","time":56.618535115,"data":"Available versions: 12.9.86, 12.9.41, 12.8.93, 12.8.61, 12.6.85, 12.6.77, 12.6.68, 12.6.20, 12.5.82, 12.5.40, 12.4.131, 12.4.99, 12.3.107, 12.3.103, 12.3.52, 12.2.140, 12.2.128, 12.2.91, 12.1.105, 12.1.66, 12.0.140, 12.0.76\n"}
+,{"stream_name":"stdout","time":56.618539735,"data":"\n"}
+,{"stream_name":"stdout","time":56.618543425,"data":"[rc=0 1.4s]\n"}
+,{"stream_name":"stdout","time":56.618546765,"data":"\n"}
+,{"stream_name":"stdout","time":56.619904885,"data":"$ command -v nvcc\n"}
+,{"stream_name":"stdout","time":56.619915995,"data":"\n"}
+,{"stream_name":"stdout","time":56.619919465,"data":"[rc=127 0.0s]\n"}
+,{"stream_name":"stdout","time":56.619922275,"data":"\n"}
+,{"stream_name":"stdout","time":56.620912895000004,"data":"$ command -v /usr/local/cuda/bin/nvcc\n"}
+,{"stream_name":"stdout","time":56.620923155,"data":"\n"}
+,{"stream_name":"stdout","time":56.620926645,"data":"[rc=127 0.0s]\n"}
+,{"stream_name":"stdout","time":56.620928645,"data":"\n"}
+,{"stream_name":"stdout","time":62.857200738,"data":"$ cd /tmp/il/llama.cpp \u0026\u0026 git init -q \u0026\u0026 git remote add origin https://github.com/ggml-org/llama.cpp \u0026\u0026 git fetch -q --depth 1 origin 42db93ea2bf0b25015d3daa2013a007dd565610b \u0026\u0026 git checkout -q FETCH_HEAD \u0026\u0026 git log -1 --format='%H %cI %s'\n"}
+,{"stream_name":"stdout","time":62.857237958,"data":"42db93ea2bf0b25015d3daa2013a007dd565610b 2026-12-10T18:23:13+01:00 model: add Dspark Spark2.5 support (#34316)\n"}
+,{"stream_name":"stdout","time":62.857251268,"data":"\n"}
+,{"stream_name":"stdout","time":62.857254738,"data":"[rc=0 6.2s]\n"}
+,{"stream_name":"stdout","time":62.857257678,"data":"\n"}
+,{"stream_name":"stdout","time":64.607770264,"data":"$ cd /tmp/il/llama.cpp \u0026\u0026 PATH=/usr/local/cuda/bin:$PATH cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \u003e /kaggle/working/cmake-configure-cpu.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":64.607795314,"data":"\n"}
+,{"stream_name":"stdout","time":64.607799074,"data":"[rc=1 1.8s]\n"}
+,{"stream_name":"stdout","time":64.607802434,"data":"\n"}
+,{"stream_name":"stdout","time":64.610332754,"data":"$ grep -E '^(CMAKE_CUDA_COMPILER|CUDAToolkit_|CUDA_cuda_driver_LIBRARY|NCCL_)' /tmp/il/llama.cpp/build/CMakeCache.txt\n"}
+,{"stream_name":"stdout","time":64.610358294,"data":"CUDAToolkit_NVCC_EXECUTABLE:FILEPATH=CUDAToolkit_NVCC_EXECUTABLE-NOTFOUND\n"}
+,{"stream_name":"stdout","time":64.610374343,"data":"CUDAToolkit_SENTINEL_FILE:FILEPATH=CUDAToolkit_SENTINEL_FILE-NOTFOUND\n"}
+,{"stream_name":"stdout","time":64.610378594,"data":"\n"}
+,{"stream_name":"stdout","time":64.610381903,"data":"[rc=0 0.0s]\n"}
+,{"stream_name":"stdout","time":64.610385263,"data":"\n"}
+,{"stream_name":"stdout","time":64.610626163,"data":"{\n"}
+,{"stream_name":"stdout","time":64.610639463,"data":"  \"kind\": \"kaggle-cpu-toolchain-probe\",\n"}
+,{"stream_name":"stdout","time":64.610643554,"data":"  \"llama_rev\": \"42db93ea2bf0b25015d3daa2013a007dd565610b\",\n"}
+,{"stream_name":"stdout","time":64.610647054,"data":"  \"started\": \"2026-12-10T21:03:09Z\",\n"}
+,{"stream_name":"stdout","time":64.610650134,"data":"  \"env\": null,\n"}
+,{"stream_name":"stdout","time":64.610653534,"data":"  \"sm75_compile\": null,\n"}
+,{"stream_name":"stdout","time":64.610656483,"data":"  \"llama_fetch\": 0,\n"}
+,{"stream_name":"stdout","time":64.610659674,"data":"  \"llama_configure\": 1,\n"}
+,{"stream_name":"stdout","time":64.610662803,"data":"  \"llama_cmake_cache\": 0,\n"}
+,{"stream_name":"stdout","time":64.610664834,"data":"  \"finished\": \"2026-12-10T21:04:13Z\"\n"}
+,{"stream_name":"stdout","time":64.610666954,"data":"}\n"}
+,{"stream_name":"stderr","time":66.558306109,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":66.558341809,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":66.789646296,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":66.789677286,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":67.476273359,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":68.448941526,"data":"[NbConvertApp] Writing 297546 bytes to __results__.html\n"}
+]
