@@ -23,8 +23,10 @@ _Last updated: 2026-12-10. Two Claude sessions work in this repo: a Colab sessio
 
 ## Roadmap
 ### Colab (single T4): finish the initial baseline
-1. Resume `/content/llama.cpp` build (`scripts/bootstrap-colab.sh`). **Check its revision has `src/models/qwen4exp.cpp`**; if not, it can't load Qwen4 and needs a `git pull` (incremental rebuild).
-2. Tier A smoke + `single-gpu-small` suite → `docs/BASELINE_REPORT.md`.
+1. ~~Resume the build~~ **In progress (2026-12-10 ~18:45 UTC).** `/content/llama.cpp` at `42db93ea2` (2026-12-10) **has `src/models/qwen4exp.cpp`**, so no pull is needed. CMake config is CUDA / sm75 / Release. An earlier full-target build had been **suspended (state `T`) in a tmux shell** for ~20 min with no progress; it was killed and restarted via `bootstrap-colab.sh` (bench/cli/server/perplexity/gguf-split targets only, log `/content/inferencelab/build.log`). The slow units are `fattn.cu` and `gated-delta-net-mma.cu`. Check with `!bash /content/inferencelab/scripts/bootstrap-colab.sh status`.
+   - Tier A model already on the runtime: `/content/models/Qwen3.5-4B-Q4_K_M.gguf` (ggml-org, 3 032 091 584 B, size verified vs HF). Same hybrid gated-delta-net family as Qwen4, so it exercises those kernels.
+   - If the runtime was recycled, `/content` is gone: re-run the probe-free path, i.e. write `scripts/bootstrap-colab.sh` into a cell, run it, and re-download.
+2. Tier A smoke + `single-gpu-small` suite (`benchmarks/run_llama_bench.py`) → `docs/BASELINE_REPORT.md`.
 3. Later: Qwen4 Q4_K_M with `-ncmoe ~15`. Feasibility is limited by ~10.5 GiB of host RAM and 1 CPU core.
 
 ### Kaggle (2×T4): primary MoE milestone

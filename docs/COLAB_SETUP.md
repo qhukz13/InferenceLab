@@ -55,11 +55,18 @@ claude mcp get colab   # Status: ✔ Connected
 
 ## Verification checklist (to fill in after connecting)
 
-- [ ] Tools advertised after connect: _TBD_
-- [ ] Python cell executes remotely (hostname ≠ `qhukz-void`, `/content` exists, T4 visible)
-- [ ] Shell via `!cmd` / `subprocess`
-- [ ] Output retrieval for long-running cells
-- [ ] File transfer (expected: write files via `%%writefile` cells; read back via cell output)
+Verified 2026-12-10 (connection worked on the first `open_colab_browser_connection` call in a fresh session):
+
+- [x] Tools advertised after connect: `add_code_cell`, `add_text_cell`, `update_cell`, `run_code_cell`, `get_cells` (with outputs), `move_cell`, `delete_cell`.
+- [x] Python cell executes remotely (hostname `0a4d16134391`, `/content` exists, T4 visible)
+- [x] Shell via `!cmd` / `subprocess`
+- [x] File transfer: `%%writefile` cells (verified by md5 against the repo); read back by printing in a cell and comparing hashes locally.
+- [ ] Output retrieval for long-running cells: **`run_code_cell` blocks until the cell finishes**, so never run anything unbounded in a cell. Start long jobs with `nohup … &` and poll with short cells.
+
+Gotchas seen:
+- A cell that reads a tty (e.g. `cat /proc/<pid>/fd/1` of a tmux process) hangs indefinitely. Wrap probes in `timeout`.
+- In a `!` line, `pgrep -f "X"` / `pkill -f "X"` also matches the shell running that line when its text contains `X` (pkill kills the cell itself). Use `pgrep -x <comm>` or put the check in a script file.
+- Processes started from the Colab terminal/tmux can be left suspended (`T`); check `ps -eo stat` before assuming a build is progressing.
 
 ## Fallback if MCP cannot connect
 
