@@ -10,5 +10,6 @@ Entry point for new agents: `handoff/START_HERE.md` (orchestrator and workers; s
 - No measured number without a raw log in `results/`. Mark estimates as estimates.
 - $0 budget: no paid APIs, no Colab keep-alive, no quota circumvention. Ask before mounting Google Drive.
 - Don't commit model weights, build artifacts or secrets. Remote: `origin` = https://github.com/qhukz13/InferenceLab (**public**). Only the orchestrator pushes (main + worker branches, after review); workers never push. No force-push.
+- **README.md is kept current.** After every merge into `main` and every big step (a milestone done, a new accepted result, a platform or backend change), update `README.md` in the same push: platform status table, "Measured so far" (accepted numbers only, each linked to its record; flag estimates and caveats), reproduction steps if they changed. Only the orchestrator edits it; workers report what should change.
 - Bounded experiment batches (≤10 experiments / ≤30 GPU-minutes) before checking in with the user.
 - CUDA 13 dropped Pascal (sm_61): desktop builds need CUDA ≤ 12.x. T4 (sm_75) is still supported by CUDA 13.
