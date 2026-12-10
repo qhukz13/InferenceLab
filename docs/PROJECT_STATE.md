@@ -41,3 +41,5 @@ _Last updated: 2026-12-10. Two Claude sessions work in this repo: a Colab sessio
 ## Open questions
 - Kaggle quotas, disk size and the `kernel_sources` mount path (the first run's probe answers the disk question).
 - Does `-sm tensor` support `qwen4exp`'s hybrid layers? EXP-K0001 will show.
+
+Handoff written: `handoff/COLAB_SESSION_HANDOFF.md` @ 9ec9207
