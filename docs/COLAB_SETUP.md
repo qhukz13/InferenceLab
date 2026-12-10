@@ -23,14 +23,21 @@ The README/announcement do not document the browser handshake; this is from `src
 4. Once connected, the server proxies the **notebook frontend's own MCP tools** and emits `notifications/tools/list_changed`. Tool names are therefore defined by Colab's frontend, not by this repo — discover them after connecting.
 5. Only one browser connection at a time. Server logs: `/tmp/colab-mcp-logs-*/colab-mcp.*.log`.
 
-Consequence: by default the handshake opens a **new scratch notebook** (`empty.ipynb`), which would get its own runtime. To drive the *existing* T4 notebook, the same `#mcpProxyToken=…&mcpProxyPort=…` fragment should work appended to that notebook's URL (unverified — the frontend reads it from the fragment, so it is expected to work on any notebook URL).
+Consequence: by default the handshake opens a **new scratch notebook** (`empty.ipynb`), which would get its own runtime.
+
+**Observed failure (2026-12-10): the server is single-use per process.** The MCP `initialize` handshake is sent once, to whichever tab connects first (`ColabProxyClient._start_proxy_client`). When the scratch tab connected and was then closed, every later connection from the real notebook logged `connection open` → `connection closed` immediately, and Colab showed "Disconnected from local Colab MCP". Recovery requires restarting the server process (new Claude session). Lesson: the first tab to connect must be the one you keep.
+
+**Fix used here:** `scripts/colab-mcp-browser.sh` is set as `$BROWSER` for the server (Python's `webbrowser` honours it). It rewrites the scratch URL to `$COLAB_NOTEBOOK_URL#mcpProxyToken=…&mcpProxyPort=…` and opens that, so the T4 notebook is the first and only tab to connect. The last URL is saved to `~/.cache/inferencelab/colab-mcp-url` (local only, contains the token).
 
 ## Registration (done)
 
 ```bash
 cd ~/Projects/InferenceLab
-claude mcp add --transport stdio --scope local colab -- \
-  uvx --from git+https://github.com/googlecolab/colab-mcp@b9ab389 colab-mcp
+# name must come before -e (variadic flag)
+claude mcp add --transport stdio --scope local colab \
+  -e BROWSER=$PWD/scripts/colab-mcp-browser.sh \
+  -e COLAB_NOTEBOOK_URL=https://colab.research.google.com/drive/<your-notebook-id> \
+  -- uvx --from git+https://github.com/googlecolab/colab-mcp@b9ab389 colab-mcp
 claude mcp get colab   # Status: ✔ Connected
 ```
 
@@ -41,11 +48,10 @@ claude mcp get colab   # Status: ✔ Connected
 
 ## Manual user steps
 
-1. Start a **new** Claude Code session in `~/Projects/InferenceLab` (MCP servers load at session start; the session that registered it cannot see it).
-2. The agent calls `open_colab_browser_connection`. Firefox opens a Colab tab. Either
-   - use that tab (then switch its runtime to T4: *Runtime → Change runtime type → T4 GPU*), or, preferred,
-   - copy the `#mcpProxyToken=…&mcpProxyPort=…` part of its URL and append it to your existing T4 notebook's URL, then reload that tab. Close the scratch tab.
-3. Accept any connection prompt Colab shows. Must happen within 60 s of the tool call; if it times out, the agent just calls the tool again.
+1. Start a **new** Claude Code session in `~/Projects/InferenceLab` (MCP servers load at session start; a session started before the config change keeps the old server).
+2. The agent calls `open_colab_browser_connection`. Firefox opens **your T4 notebook** with the token fragment (via the `$BROWSER` hook). Close any older tabs of that notebook first so only this tab connects.
+3. Accept any connection prompt Colab shows. The tool waits 60 s; if it times out, the agent calls it again — the server stays listening, so a late connection is fine.
+4. If Colab shows "Disconnected from local Colab MCP", the server process is spent: start a new session and repeat.
 
 ## Verification checklist (to fill in after connecting)
 

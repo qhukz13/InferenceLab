@@ -10,7 +10,7 @@ _Last updated: 2026-12-10_
 - `scripts/bootstrap-colab.sh`: non-destructive resume of the `/content/llama.cpp` CUDA sm75 build (only bench/cli/server targets, background, log in `/content/inferencelab/build.log`; `status` arg to check).
 
 ## Blocked on user
-- Restart the Claude Code session in `~/Projects/InferenceLab` so the `colab` tools load, then attach the existing T4 notebook (steps in `docs/COLAB_SETUP.md`).
+- Start a NEW Claude Code session in `~/Projects/InferenceLab` (old server pid 16233 is spent after the scratch tab took the handshake). The `$BROWSER` hook now opens the T4 notebook directly; see `docs/COLAB_SETUP.md`.
 
 ## Next (in order)
 1. Call `open_colab_browser_connection`; record advertised tool names in COLAB_SETUP.md.
