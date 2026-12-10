@@ -17,7 +17,7 @@
     "need_gib": 33
   },
   "suite": "multi-gpu-split",
-  "context": "llama-bench -p 512 -n 128 -d 0,4096 (suite common args); perplexity -c 512",
+  "context": "llama-bench -p 512 -n 128 -d 0,4096 (suite common args), -r 3 per round x 2 ABBA rounds; perplexity -c 512",
   "sampling": "llama-bench: n/a; smoke: --temp 0 --seed 42",
   "reps": 3,
   "baseline_ref": null,
@@ -25,7 +25,9 @@
   "max_run_min": 100,
   "download_timeout_s": 1800,
   "bench_config_timeout_s": 900,
-  "bench_timeout_s": 4200,
+  "bench_abba": 2,
+  "bench_timeout_s": 4800,
+  "ppl_reserve_s": 900,
   "ppl_dataset": {"repo": "ggml-org/ci", "revision": "927b3642933080f1b0e811e2f916e14c292992f9", "file": "wikitext-2-raw-v1.zip"},
   "ppl_split_modes": ["layer", "tensor"],
   "ppl_chunks": 32

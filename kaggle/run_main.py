@@ -28,9 +28,10 @@ def save():
     (W / "manifest.json").write_text(json.dumps(MANIFEST, indent=2))
 
 
-def budget(cap_s):
-    """Timeout for the next command: capped by what is left of max_run_min (bounds GPU-quota use)."""
-    left = CONFIG.get("max_run_min", 10**6) * 60 - (time.time() - T0)  # noqa: F821
+def budget(cap_s, reserve_s=0):
+    """Timeout for the next command: capped by what is left of max_run_min (bounds GPU-quota use),
+    minus reserve_s kept for later stages (the bench leaves time for perplexity)."""
+    left = CONFIG.get("max_run_min", 10**6) * 60 - (time.time() - T0) - reserve_s  # noqa: F821
     if left < 120:
         raise RuntimeError("max_run_min budget exhausted; stage skipped")
     return int(min(cap_s, left))
@@ -168,9 +169,13 @@ def bench(binp, model):
     suite = json.loads((SRC / "benchmarks" / "suites" / f"{CONFIG['suite']}.json").read_text())  # noqa: F821
     EXP_CMDS.extend(" ".join([f"{binp}/llama-bench", "-m", model, "-o", "json", *suite.get("common", []), *c["args"]])
                     for c in suite["configs"])
-    sh(f"python {SRC}/benchmarks/run_llama_bench.py --bin {binp} --model {model} "
-       f"--suite {SRC}/benchmarks/suites/{CONFIG['suite']}.json --out {W}/bench "  # noqa: F821
-       f"--timeout {CONFIG['bench_config_timeout_s']}", log=W / "bench.log", timeout=budget(CONFIG["bench_timeout_s"]))  # noqa: F821
+    # --abba: forward/reversed config order rounds (METHODOLOGY "Run order and power caps", 70 W T4)
+    runner = (f"python {SRC}/benchmarks/run_llama_bench.py --bin {binp} --model {model} "
+              f"--suite {SRC}/benchmarks/suites/{CONFIG['suite']}.json --out {W}/bench "  # noqa: F821
+              f"--timeout {CONFIG['bench_config_timeout_s']} --abba {CONFIG.get('bench_abba', 1)}")  # noqa: F821
+    EXP_CMDS.append(runner)
+    sh(runner, log=W / "bench.log",
+       timeout=budget(CONFIG["bench_timeout_s"], reserve_s=CONFIG.get("ppl_reserve_s", 0)))  # noqa: F821
     return json.loads((W / "bench" / "summary.json").read_text())
 
 
