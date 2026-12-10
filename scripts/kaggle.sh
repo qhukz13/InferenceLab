@@ -18,7 +18,8 @@ cmd=${1:?push|status|fetch}; k=${2:?build|run|probe-cpu}
 case $cmd in
   push)
     dir=$(python3 tools/kaggle_pack.py "$k" --user "$USER_NAME")
-    "${KAGGLE[@]}" kernels push -p "$dir" ;;
+    # the repo is public: keep kernel URLs out of anything that gets logged/committed
+    "${KAGGLE[@]}" kernels push -p "$dir" 2>&1 | sed -E 's#https?://(www\.)?kaggle\.com/code/[^ ]+#<kernel URL>#g' ;;
   status)
     "${KAGGLE[@]}" kernels status "$USER_NAME/${SLUG[$k]}" ;;
   fetch)
