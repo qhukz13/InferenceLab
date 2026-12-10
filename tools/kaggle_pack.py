@@ -15,9 +15,12 @@ EMBED = ["tools/hw_probe.py", "tools/gpu_comm_bench.py", "benchmarks/run_llama_b
          "benchmarks/suites/multi-gpu-split.json", "benchmarks/suites/single-gpu-small.json"]
 KERNELS = {
     "build": {"slug": "inferencelab-llamacpp-build", "main": "kaggle/build_main.py", "embed": False,
-              "config": "kaggle/configs/build.json"},
+              "config": "kaggle/configs/build.json", "gpu": True},
     "run": {"slug": "inferencelab-run", "main": "kaggle/run_main.py", "embed": True,
-            "config": "kaggle/configs/run-qwen4-35b-a3b-q4km.json"},
+            "config": "kaggle/configs/run-qwen4-35b-a3b-q4km.json", "gpu": True},
+    # CPU-only (no GPU quota): toolchain probe for building sm_75 without a GPU
+    "probe-cpu": {"slug": "inferencelab-cpu-toolchain-probe", "main": "kaggle/probe_cpu_main.py", "embed": False,
+                  "config": "kaggle/configs/build.json", "gpu": False},
 }
 
 
@@ -43,9 +46,9 @@ def main():
         "language": "python",
         "kernel_type": "script",
         "is_private": "true",
-        "enable_gpu": "true",
+        "enable_gpu": "true" if k["gpu"] else "false",
         "enable_internet": "true",
-        "machine_shape": "NvidiaTeslaT4",
+        "machine_shape": "NvidiaTeslaT4" if k["gpu"] else "",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [f"{a.user}/{KERNELS['build']['slug']}"] if a.kernel == "run" else [],

@@ -1,0 +1,9 @@
+2026-12-10T20:59:32Z
+$ uvx --with six kaggle --version
+Kaggle CLI 2.2.5
+$ uvx --with six kaggle kernels list --mine
+ref                                                 title                                        author            lastRunTime                 totalVotes  
+--------------------------------------------------  -------------------------------------------  ----------------  --------------------------  ----------  
+<19 rows of the account's own pre-existing kernels removed for the public repo; the CLI listed them and exited 0>
+exit=0
+# note: kernel rows (titles, dates, display name) removed by the Kaggle Worker for the public repo; header and exit code are original
