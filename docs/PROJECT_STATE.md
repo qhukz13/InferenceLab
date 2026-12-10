@@ -1,24 +1,41 @@
 # Project state
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-10. Two Claude sessions work in this repo: a Colab session (drives the T4 notebook via MCP) and a Kaggle/planning session. Re-read this file and `git log` before editing it._
+
+## Hardware targets
+| Profile | Role | Status |
+|---|---|---|
+| `colab-t4` | single-GPU optimization; finish the initial baseline first | MCP connected; hardware probe done (`docs/HARDWARE_REPORT.md`) |
+| `kaggle-dual-t4` | **primary for 30–35B MoE**, multi-GPU | CLI pipeline ready, blocked on API token |
+| `desktop-pascal` | low-VRAM CPU/GPU hybrid | later (needs CUDA ≤ 12.x: CUDA 13 dropped sm_61) |
 
 ## Done
-- Local env inspected (see `docs/COLAB_SETUP.md`).
-- `colab` MCP server registered (local scope, pinned `b9ab389`), healthy.
-- Own git repo for InferenceLab (branch `main`).
-- `tools/hw_probe.py`: env + hardware + bounded GPU microbench + llama.cpp build-state probe → `/content/inferencelab/probe.json`.
-- `scripts/bootstrap-colab.sh`: non-destructive resume of the `/content/llama.cpp` CUDA sm75 build (only bench/cli/server targets, background, log in `/content/inferencelab/build.log`; `status` arg to check).
+- Colab MCP registered (local scope, pinned `b9ab389`) with a `$BROWSER` hook that opens the T4 notebook directly (`docs/COLAB_SETUP.md`). The server is single-use per process.
+- Colab hardware probe: `results/hw/probe-2026-12-10.json`, `docs/HARDWARE_REPORT.md`, `profiles/colab-t4.json`. Key numbers: 243 GB/s D2D, 22.3 TFLOPS FP16 GEMM, 12.3 GB/s H2D pinned, 1 physical CPU core, ~10.5 GiB usable RAM.
+- Kaggle profile `profiles/kaggle-dual-t4.json`, including user-measured P2P 9.89 GB/s in both directions (256 MiB, PHB topology).
+- **Primary model verified: Qwen4-35B-A3B** (`Qwen/Qwen4-35B-A3B`, GGUF arch `qwen4exp`, supported in llama.cpp `03ab4fa` 2026-12-10). Q4_K_M = 30.6 GiB, but 11.2 GiB of that is the PLE/token-embedding tables. llama.cpp keeps those CPU-side with lazy reads, so **~19.4 GiB is GPU-resident**, about 9.7 GiB per T4. This is an estimate (`docs/MODEL_SELECTION.md`).
+- Shared methodology and harness: `benchmarks/METHODOLOGY.md`, `benchmarks/run_llama_bench.py` (tested with a fake binary), suites `multi-gpu-split` (layer / row / tensor / 1 GPU + CPU-MoE) and `single-gpu-small`.
+- Tools: `tools/hw_probe.py` (Colab + Kaggle, multi-GPU, P2P, topology), `tools/gpu_comm_bench.py` (4 KiB–256 MiB, P2P vs host-staged), `tools/gguf_header.py` (remote GGUF tensor budget, no download).
+- Kaggle pipeline: `tools/kaggle_pack.py`, `kaggle/{build,run}_main.py`, `scripts/kaggle.sh`, `docs/KAGGLE_SETUP.md`.
 
 ## Blocked on user
-- Start a NEW Claude Code session in `~/Projects/InferenceLab` (old server pid 16233 is spent after the scratch tab took the handshake). The `$BROWSER` hook now opens the T4 notebook directly; see `docs/COLAB_SETUP.md`.
+- **Kaggle**: API token at `~/.kaggle/access_token` (chmod 600) + username in `~/.kaggle/username`; account must be phone-verified (needed for GPU + internet).
 
-## Next (in order)
-1. Call `open_colab_browser_connection`; record advertised tool names in COLAB_SETUP.md.
-2. Write both scripts into `/content/inferencelab/scripts/` via cells; run probe; save output to `results/hw/probe-<date>.json`; write `docs/HARDWARE_REPORT.md` + `profiles/colab-t4.json`.
-3. Run bootstrap (resume build). While it compiles (~expect tens of minutes on 2 vCPU), do research locally (Phase 2) and pick the Tier A model.
-4. Smoke test + `llama-bench` baseline on a 1–4B GGUF (pp512/tg128, 3 reps), then 7–8B.
-5. Verify the actual name/specs of the "Qwen 35B-A3B" MoE target before any large download.
+## Roadmap
+### Colab (single T4): finish the initial baseline
+1. Resume `/content/llama.cpp` build (`scripts/bootstrap-colab.sh`). **Check its revision has `src/models/qwen4exp.cpp`**; if not, it can't load Qwen4 and needs a `git pull` (incremental rebuild).
+2. Tier A smoke + `single-gpu-small` suite → `docs/BASELINE_REPORT.md`.
+3. Later: Qwen4 Q4_K_M with `-ncmoe ~15`. Feasibility is limited by ~10.5 GiB of host RAM and 1 CPU core.
+
+### Kaggle (2×T4): primary MoE milestone
+1. `scripts/kaggle.sh push build` → `push run` = **EXP-K0001**: probe, comm sweep, Qwen4 Q4_K_M fully GPU-resident, `-sm layer` (baseline) vs `row` vs `tensor` vs 1 GPU + CPU-MoE, pp512 / tg128 at depth 0 and 4096, ×3 reps, perplexity layer vs tensor. Budget ≈ 1.5 GPU-hours.
+2. Analyze communication overhead. With layer split, decode crosses PCIe once per token (~8–32 KiB), so latency, not the 9.89 GB/s bandwidth, is what matters (`comm.json` small-size rows).
+3. Autotune round 1: `-ts` ratio (output head on the last GPU), `-ub/-b` for prefill, KV quant, ctx 8K/32K, MTP speculative decoding (`mtp-Qwen4-35B-A3B-Q4_0.gguf`).
+4. Quality suite (`tests/`): deterministic exact-answer + code tasks, holdout split.
+
+### Research (local, no GPU)
+- ik_llama.cpp, ExLlamaV3, KTransformers, the Basalt build of Qwen4 (`jesdga/Qwen4-35B-A3B-Basalt`): sm_75 + multi-GPU compatibility → `docs/RESEARCH_REPORT.md`, `docs/COMPATIBILITY_MATRIX.md`.
 
 ## Open questions
-- Does the token fragment work on an existing notebook URL (vs the scratch `empty.ipynb`)?
-- Is CUDA toolkit / nvcc present in this Colab image, and which version?
+- Kaggle quotas, disk size and the `kernel_sources` mount path (the first run's probe answers the disk question).
+- Does `-sm tensor` support `qwen4exp`'s hybrid layers? EXP-K0001 will show.

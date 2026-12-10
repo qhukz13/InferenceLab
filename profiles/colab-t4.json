@@ -1,13 +1,59 @@
 {
   "id": "colab-t4",
   "role": "single-GPU optimization",
-  "provenance": "user-reported, 2026-12-10; full probe pending (tools/hw_probe.py)",
+  "provenance": "tools/hw_probe.py on Colab, results/hw/probe-2026-12-10.json (see docs/HARDWARE_REPORT.md)",
   "gpu": {
-    "count": 1, "model": "NVIDIA Tesla T4", "arch": "Turing", "compute_capability": "7.5", "cuda_arch": "75",
-    "vram_mib_nvidia_smi": 15360, "power_limit_w": 70
+    "count": 1,
+    "model": "Tesla T4",
+    "compute_capability": "7.5",
+    "cuda_arch": "75",
+    "sm_count": 40,
+    "vram_bytes": 15637086208,
+    "power_limit_w": 70,
+    "native_bf16": false
   },
-  "measured": {"fp16_gemm_4096_tflops": 23.40, "method": "torch matmul 4096^3, 10 warmup, 100 iters"},
-  "driver": "580.82.07", "cuda_driver_api": "13.0", "torch": "2.14.1+cu130",
-  "cpu": {"logical": 2, "isa": ["avx2", "avx512f"]},
-  "ram_gib": 12, "ram_available_gib_idle": 11, "swap": false, "disk_gib": 113
+  "measured": {
+    "d2d_GBps": 243.2,
+    "h2d_pinned_GBps": 12.34,
+    "d2h_pinned_GBps": 13.11,
+    "h2d_pageable_GBps": 6.73,
+    "d2h_pageable_GBps": 4.13,
+    "fp16_gemm_4096_TFLOPS": 22.28,
+    "fp16_gemv_8192_effective_GBps": 259.4,
+    "fp16_gemm_4096_tflops_user_cell": 23.4
+  },
+  "driver": "580.82.07",
+  "torch": "2.14.1+cu130",
+  "cuda_toolkit": "13.0 (V13.0.88)",
+  "cpu": {
+    "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical": 2,
+    "physical_cores": 1,
+    "isa": [
+      "sse4_2",
+      "avx",
+      "avx2",
+      "fma",
+      "f16c",
+      "avx512f",
+      "avx512bw",
+      "avx512vl"
+    ]
+  },
+  "mem": {
+    "MemTotal": "13286932 kB",
+    "MemAvailable": "11158980 kB",
+    "SwapTotal": "0 kB",
+    "HugePages_Total": "0",
+    "cgroup_limit": "max"
+  },
+  "cpu_membw": {
+    "copy_GBps": 10.61,
+    "note": "read+write bytes, numpy copyto, 1 thread"
+  },
+  "swap": false,
+  "planning": {
+    "decode_bw_GBps": 250,
+    "usable_host_ram_gib": 10.5
+  }
 }

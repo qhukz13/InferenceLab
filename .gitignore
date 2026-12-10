@@ -3,7 +3,7 @@
 *.safetensors
 *.bin
 *.pt
-models/
+/models/
 build/
 __pycache__/
 .venv/
