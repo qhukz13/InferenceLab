@@ -4,6 +4,7 @@ import base64
 import glob
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -77,7 +78,7 @@ def stage(name):
 
 @stage("probe")
 def probe():
-    sh(f"IL_OUT={W} python {SRC}/tools/hw_probe.py > /dev/null", log=W / "probe.log")
+    sh(f"IL_OUT={W} python {SRC}/tools/hw_probe.py > /dev/null", log=W / "probe.log", timeout=budget(300))
     return json.loads((W / "probe.json").read_text())["gpu"].get("devices")
 
 
@@ -129,10 +130,15 @@ def download():
     m = CONFIG["model"]  # noqa: F821
     d, free = pick_disk(m["need_gib"])
     local = Path(d) / "il-models" / m["repo"].replace("/", "__")
-    from huggingface_hub import HfApi, snapshot_download
-    rev = HfApi().model_info(m["repo"], revision=m.get("revision")).sha
+    rev = m["revision"]  # pinned full commit sha
     t = time.time()
-    snapshot_download(m["repo"], revision=rev, allow_patterns=m["allow_patterns"], local_dir=str(local))
+    # subprocess + timeout: a stalled transfer must not run past the GPU-time budget
+    code = (f"from huggingface_hub import snapshot_download; snapshot_download({m['repo']!r}, revision={rev!r}, "
+            f"allow_patterns={m['allow_patterns']!r}, local_dir={str(local)!r})")
+    rc, out = sh(f"{sys.executable} -c {shlex.quote(code)}", log=W / "download.log",
+                 timeout=budget(CONFIG["download_timeout_s"]))  # noqa: F821
+    if rc != 0:
+        raise RuntimeError(f"snapshot_download failed (rc {rc}): {out[-800:]}")
     files = sorted(str(p) for p in local.rglob("*.gguf"))
     size = sum(os.path.getsize(f) for f in files)
     dt = time.time() - t
