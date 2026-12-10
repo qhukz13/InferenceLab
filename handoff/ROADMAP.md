@@ -8,7 +8,7 @@ Branch names follow Morphy's "own copy" convention `morphy/<chat name>` (verify 
 |---|---|---|---|
 | M0 | Morphy migration: orchestrator up, Session A handoff merged, workers active | Orchestrator | IN_PROGRESS (handoff package ready) |
 | COL-01 | Colab single-T4 baseline: build done, Tier A smoke, `single-gpu-small` suite, `docs/BASELINE_REPORT.md` (Colab) | Colab Worker (inherits from Session A) | IN_PROGRESS (Session A) |
-| KAG-01 | Dual-T4 baseline: Qwen4-35B-A3B Q4 fully GPU-resident, layer vs row vs tensor, comm analysis | Kaggle Worker | BLOCKED (Kaggle token) |
+| KAG-01 | Dual-T4 baseline: Qwen4-35B-A3B Q4 fully GPU-resident, layer vs row vs tensor, comm analysis | Kaggle Worker | READY (auth verified 2026-12-10) |
 | RES-01 | Research report + compatibility matrix (T4 and Pascal columns) | split by track; orchestrator merges | READY |
 | COL-02 / KAG-02 | First bounded optimization batch on each platform (≤10 experiments / ≤30 GPU-min) | workers | after 01 |
 | DESK-00 | Desktop discovery | later | not started |
@@ -23,8 +23,8 @@ Branch names follow Morphy's "own copy" convention `morphy/<chat name>` (verify 
 | COL-01b | Colab | Tier A smoke test + `single-gpu-small` suite (≥3 reps) | COL-01a | `results/colab/baseline/…` raw JSON, BASELINE_REPORT section | correct output; variance reported | ≤20 GPU-min | READY after 01a |
 | COL-01c | Colab | Tier B (7–8B) and Tier C (12–14B) GPU-resident baselines | COL-01b | same | same | ≤30 GPU-min | READY after 01b |
 | COL-01d | Colab | Qwen4-35B-A3B with `-ncmoe`: memory feasibility on 12 GiB RAM | COL-01b | feasibility note + numbers or a documented failure | no swap/OOM thrash; honest result | ≤30 GPU-min | later |
-| KAG-01a | Kaggle | Auth + `scripts/kaggle.sh push build`; verify the `kernel_sources` mount path and disk | user token | build output tarball, build log | tarball contains `llama-bench`, sm_75 | ~45 GPU-min | BLOCKED |
-| KAG-01b | Kaggle | Run EXP-K0001 (`kaggle/configs/run-qwen4-35b-a3b-q4km.json`): probe, comm sweep, smoke, split suite, perplexity | KAG-01a | `results/kaggle/run/<ts>/` | all stages ok or failures explained; peak VRAM/GPU recorded | ~40 GPU-min | BLOCKED |
+| KAG-01a | Kaggle | Auth + `scripts/kaggle.sh push build`; verify the `kernel_sources` mount path and disk | user token | build output tarball, build log | tarball contains `llama-bench`, sm_75 | ~45 GPU-min | READY |
+| KAG-01b | Kaggle | Run EXP-K0001 (`kaggle/configs/run-qwen4-35b-a3b-q4km.json`): probe, comm sweep, smoke, split suite, perplexity | KAG-01a | `results/kaggle/run/<ts>/` | all stages ok or failures explained; peak VRAM/GPU recorded | ~40 GPU-min | READY after 01a |
 | KAG-01c | Kaggle | Analyze: split trade-offs, comm overhead, max context; write the Kaggle baseline report | KAG-01b | `docs/BASELINE_REPORT.md` (Kaggle) | orchestrator review of claims | none | — |
 | RES-01a | Kaggle | Multi-GPU-capable engines on sm_75 (vLLM/SGLang TP, ExLlamaV3 multi-GPU, TensorRT-LLM) | — | section in `docs/COMPATIBILITY_MATRIX.md` | source-checked, not README-only | none | READY |
 | RES-01b | Colab | Single-GPU/Turing engines and kernels (ik_llama.cpp, ExLlamaV2/V3, MLC, Basalt + Qwen4-Basalt, llama-modchip) | — | same | same | none | READY |

@@ -25,7 +25,7 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 | Shared bench harness | `benchmarks/run_llama_bench.py`, `benchmarks/suites/*.json`, `benchmarks/METHODOLOGY.md` | [V] tested against a fake llama-bench only. **Never run on a GPU** |
 | GPU comm bench | `tools/gpu_comm_bench.py` | Written, **never run** |
 | GGUF budget tool | `tools/gguf_header.py` | [V] used for the Qwen4 breakdown (`results/models/qwen4-35b-a3b-Q4_K_M-ggml-org.json`) |
-| Kaggle pipeline | `tools/kaggle_pack.py`, `kaggle/{build,run}_main.py`, `kaggle/configs/*.json`, `scripts/kaggle.sh`, `docs/KAGGLE_SETUP.md` | Packing [V] locally; Kaggle CLI 2.2.5 runs via `uvx --with six kaggle` [V]. **Never pushed: blocked on Kaggle API token** |
+| Kaggle pipeline | `tools/kaggle_pack.py`, `kaggle/{build,run}_main.py`, `kaggle/configs/*.json`, `scripts/kaggle.sh`, `docs/KAGGLE_SETUP.md` | Packing [V] locally; Kaggle CLI 2.2.5 runs via `uvx --with six kaggle` [V]. **Never pushed.** Auth verified (user `qhukz13`); ready for KAG-01a |
 | Profiles | `profiles/colab-t4.json` (from probe), `profiles/kaggle-dual-t4.json` (user-measured, including 9.89 GB/s P2P) | [V]/[U] |
 | Model selection | `docs/MODEL_SELECTION.md` | Qwen4 identity and tensor sizes [V]; memory fit [E] |
 | Morphy research | `docs/MORPHY_RESEARCH.md` | docs + local read-only checks [V] |
@@ -36,7 +36,7 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 - **No LLM inference benchmark has been run on any platform yet.** Session A may have one **[?]**.
 
 ## Blockers
-1. **Kaggle API token** is missing. The user must create it (see `docs/KAGGLE_SETUP.md`); the account must be phone-verified for GPU + internet.
+1. ~~Kaggle API token~~ **Resolved 2026-12-10**: token in `~/.kaggle/access_token` and username `qhukz13` in `~/.kaggle/username` (both chmod 600, never commit). `kaggle kernels list --mine` authenticates [V]. Phone verification (needed for GPU + internet in kernels) is still unverified: the first push will show it.
 2. **Colab session handoff** is pending. Send `handoff/COLAB_SESSION_HANDOFF_REQUEST.md` when Session A reaches a stable point.
 3. **Codex can't use colab-mcp's dynamic tools** (open Codex issue #23441; feature flag "under development"). This affects the Colab Worker provider choice; see `ORCHESTRATOR_INSTRUCTIONS.md`.
 

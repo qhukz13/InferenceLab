@@ -1,6 +1,6 @@
 # START HERE: Inference Lab handoff (2026-12-10)
 
-**Migration status: PREPARED, not complete.** Morphy is installed, the bridge is verified read-only, and this package is written. Still pending: the Colab session's handoff, the provider verification, worker creation, and the Kaggle token.
+**Migration status: PREPARED, not complete.** Morphy is installed, the bridge is verified read-only, and this package is written. Still pending: the Colab session's handoff, the provider verification, and worker creation. Kaggle CLI auth is done (`qhukz13`).
 
 ## What this project is
 Hardware-specific LLM inference research. The aim is the most **measured** speed and usable model capacity on 1× T4 (Colab), 2× T4 (Kaggle) and, later, a 4 GB Pascal desktop. Research comes first; existing open-source code is reused; every claim needs raw evidence; quality is preserved. The primary model is **Qwen4-35B-A3B** (MoE, Q4).
@@ -33,7 +33,7 @@ Reference docs:
 3. Wait for Session A's handoff → ORC-02.
 4. Create the workers in their own copies.
 5. ORC-03: dashboards.
-6. Unblock KAG-01 once the user has added the Kaggle token.
+6. Start KAG-01 (Kaggle auth is ready) once the Kaggle worker exists.
 
 Don't start GPU experiments yourself; workers run them within budget.
 
