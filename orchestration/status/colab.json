@@ -1,0 +1,4 @@
+{"agent":"Colab Worker","track":"colab","task":"COL-01a","state":"working",
+ "summary":"Starting: connecting to Colab via colab-mcp, then checking whether the llama.cpp build survived (bootstrap-colab.sh status)",
+ "blockers":[],"next":"COL-01b Tier A smoke + single-gpu-small suite if the build is intact",
+ "last_commit":"fc3e39b","updated":"2026-12-10T20:39:49Z"}
