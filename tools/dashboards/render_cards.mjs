@@ -293,7 +293,7 @@ function research() {
       const concl = fs.existsSync(path.join(dir, "conclusion.md")) ? fs.readFileSync(path.join(dir, "conclusion.md"), "utf8") : "";
       const verdict = (concl.match(/\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/) || [, "PENDING"])[1];
       const reason = (concl.split("\n").find((l) => /\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/.test(l)) || "").replace(/[#*`]/g, "").trim();
-      const summ = walk(dir, (p) => p.endsWith("summary.json")).map(readJSON).find((r) => r?.data);
+      const summ = walk(dir, (p) => p.endsWith("summary.json")).sort((a, b) => a.split("/").length - b.split("/").length).map(readJSON).find((r) => r?.data);  // shallowest = ABBA aggregate
       (byPlatform[platformKey] ||= { exps: [], runs: [] }).exps.push({ id, w, m: m?.data, q: q?.data, verdict, reason, summ, dir });
     }
     // bench runs outside experiment folders
@@ -303,7 +303,7 @@ function research() {
       const r = readJSON(s); if (r?.data) (byPlatform[platformKey] ||= { exps: [], runs: [] }).runs.push({ r, w, dir: path.dirname(s) });
     }
   }
-  const peak = (dir, cfg) => { const r = readJSON(path.join(dir, `${cfg}.json`)); const p = r?.data?.monitor?.peak_gpu_mem_mib; return p ? Object.entries(p).map(([g, v]) => `GPU${g}: ${v}`).join(", ") : "—"; };
+  const peak = (dir, cfg) => { const r = readJSON(path.join(dir, `${cfg}.json`)) || readJSON(path.join(dir, "round1", `${cfg}.json`)); const p = r?.data?.monitor?.peak_gpu_mem_mib; return p ? Object.entries(p).map(([g, v]) => `GPU${g}: ${v}`).join(", ") : "—"; };
   const rows = (summary, dir) => (summary || []).map((x) => x.status
     ? `<tr><td>${esc(x.config)}</td><td colspan="2">${badge(String(x.status).toUpperCase(), "bad")}</td><td></td></tr>`
     : `<tr><td>${esc(x.config)}</td><td>${esc(x.test)}</td><td class="n">${esc(x.tps)} ± ${esc(x.stddev)}</td><td class="dim">${esc(peak(dir, x.config))}</td></tr>`).join("");

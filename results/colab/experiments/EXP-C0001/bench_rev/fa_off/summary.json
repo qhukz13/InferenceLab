@@ -1,0 +1,26 @@
+[
+  {
+    "config": "fa_off",
+    "test": "pp512",
+    "tps": 1634.47,
+    "stddev": 4.71
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128",
+    "tps": 48.65,
+    "stddev": 1.06
+  },
+  {
+    "config": "fa_off",
+    "test": "pp512@d4096",
+    "tps": 1284.96,
+    "stddev": 3.58
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128@d4096",
+    "tps": 42.23,
+    "stddev": 0.52
+  }
+]

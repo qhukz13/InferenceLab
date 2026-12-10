@@ -1,0 +1,4 @@
+{"agent":"Colab Worker","track":"colab","task":"COL-01b","state":"working",
+ "summary":"COL-01a done: build 42db93ea2 verified (llama-bench build 13178 sees T4, real 83m35s). Starting COL-01b Tier A smoke + single-gpu-small suite",
+ "blockers":[],"next":"EXP-C0001: Qwen3.5-4B Q4_K_M smoke, then single-gpu-small (FA on/off, r=3), then perplexity reference if budget allows",
+ "last_commit":"5add6e2","updated":"2026-12-10T21:01:25Z"}
