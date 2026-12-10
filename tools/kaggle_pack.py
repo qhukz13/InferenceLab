@@ -8,6 +8,7 @@ Usage: python tools/kaggle_pack.py {build|run} --user KAGGLE_USERNAME [--config 
 import argparse
 import base64
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,10 @@ def main():
     gpu = {"gpu": True, "cpu": False}[cfg.get("accelerator", "gpu" if k["gpu"] else "cpu")] if a.kernel == "build" else k["gpu"]
     out = ROOT / "build" / "kaggle" / a.kernel
     out.mkdir(parents=True, exist_ok=True)
-    head = f"CONFIG = {json.dumps(cfg)}\n"
+    git = lambda *c: subprocess.run(["git", *c], cwd=ROOT, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    rev = git("rev-parse", "HEAD") + ("-dirty" if git("status", "--porcelain", "--untracked-files=no") else "")
+    # repr, not json.dumps: JSON null/true/false are not Python literals
+    head = f"CONFIG = {cfg!r}\nGIT_REV = {rev!r}\n"
     if k["embed"]:
         files = {f: base64.b64encode((ROOT / f).read_bytes()).decode() for f in EMBED}
         head += f"FILES = {json.dumps(files)}\n"
