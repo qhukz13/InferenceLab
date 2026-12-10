@@ -96,16 +96,16 @@ def binaries():
     if not tars:
         raise RuntimeError("no prebuilt llama.cpp found in /kaggle/input; push the build kernel first and attach it")
     dst.mkdir(parents=True, exist_ok=True)
-    sh(f"tar -xzf {tars[-1]} -C {dst}")
+    sh(f"tar -xzf {tars[-1]} -C {dst}", timeout=budget(300))
     info = json.loads(next(dst.rglob("build-info.json")).read_text())
     want = CONFIG.get("llama_rev")  # noqa: F821
     if want and info.get("rev") != want:
         raise RuntimeError(f"attached build is rev {info.get('rev')}, config wants {want}")
-    _, ldd = sh(f"ldd {dst}/bin/llama-bench")
+    _, ldd = sh(f"ldd {dst}/bin/llama-bench", timeout=budget(60))
     missing = [l.strip() for l in ldd.splitlines() if "not found" in l]
     if missing:
         raise RuntimeError(f"llama-bench has unresolved libraries on this image: {missing}")
-    rc, out = sh(f"{dst}/bin/llama-bench --version 2>&1")
+    rc, out = sh(f"{dst}/bin/llama-bench --version 2>&1", timeout=budget(120))
     if rc != 0:
         raise RuntimeError(f"llama-bench --version failed (rc {rc})")
     return {"tarball": tars[-1], "mount_dir": str(Path(tars[-1]).parent), "build_info": info,
@@ -179,7 +179,7 @@ def perplexity(binp, model):
     from huggingface_hub import hf_hub_download
     ds = CONFIG["ppl_dataset"]  # noqa: F821
     z = hf_hub_download(ds["repo"], ds["file"], repo_type="dataset", revision=ds["revision"], local_dir="/tmp/il/data")
-    sh(f"cd /tmp/il/data && unzip -o -q {z}")
+    sh(f"cd /tmp/il/data && unzip -o -q {z}", timeout=budget(120))
     txt = next(Path("/tmp/il/data").rglob("wiki.test.raw"))
     res = {}
     for sm in CONFIG["ppl_split_modes"]:  # noqa: F821
