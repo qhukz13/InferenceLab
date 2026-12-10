@@ -1,0 +1,13 @@
+# weights, builds, caches
+*.gguf
+*.safetensors
+*.bin
+*.pt
+models/
+build/
+__pycache__/
+.venv/
+*.log.gz
+# secrets
+.env
+*.token
