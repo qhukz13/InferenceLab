@@ -1,0 +1,51 @@
+# Raw Colab runtime state at handoff, copied from notebook cells SyfqRgmZXgsY and qL6Jd28qXkzI (2026-12-10 19:11 UTC, runtime clock)
+$ date -u; uptime
+Thu Dec 10 07:11:24 PM UTC 2026
+ 19:11:24 up  1:07,  0 user,  load average: 2.71, 1.55, 0.85
+$ bash /content/inferencelab/scripts/bootstrap-colab.sh status
+BUILD RUNNING
+libggml-base.so libggml-base.so.1 libggml-base.so.1.2.0 libggml-cpu.so libggml-cpu.so.1 libggml-cpu.so.1.2.0 llama-gemma3-cli llama-llava-cli llama-minicpmv-cli llama-qwen2vl-cli
+[ 16%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/mmid.cu.o
+[ 16%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/mmq-few.cu.o
+[ 16%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/mmq.cu.o
+[ 18%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/mmvf.cu.o
+[ 18%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/mmvq.cu.o
+$ ps -eo pid,lstart,args | grep "cmake --build"
+  17564 Thu Dec 10 19:07:59 2026 bash -c time cmake --build build -j2 --target llama-cli llama-bench llama-server llama-perplexity llama-gguf-split
+  17565 Thu Dec 10 19:07:59 2026 /usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --build build -j2 --target llama-cli llama-bench llama-server llam
+$ find build/ggml/src/ggml-cuda -name '*.o' | wc -l
+43
+$ ls -l --time-style=+%H:%M fattn.cu.o gated-delta-net-mma.cu.o
+ 19:09 .../ggml-cuda.dir/fattn.cu.o
+ 19:08 .../ggml-cuda.dir/gated-delta-net-mma.cu.o
+$ head -3 /content/inferencelab/build.log
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+$ ls -l /content/models
+-rw-r--r-- 1 root root 3032091584 Dec 10 18:39 Qwen3.5-4B-Q4_K_M.gguf
+$ df -h /content | tail -1
+overlay         113G  3.8G  109G   4% /
+$ free -h | head -2
+               total        used        free      shared  buff/cache   available
+Mem:            12Gi       2.1Gi       611Mi        13Mi        10Gi        10Gi
+$ git -C /content/llama.cpp log -1 --format='%H %cd' --date=iso; git rev-parse --is-shallow-repository
+42db93ea2bf0b25015d3daa2013a007dd565610b 2026-12-10 18:23:13 +0100
+false
+$ grep CMakeCache.txt
+BUILD_SHARED_LIBS:BOOL=ON
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CUDA_ARCHITECTURES:UNINITIALIZED=75
+GGML_CUDA:BOOL=ON
+GGML_CUDA_FA:BOOL=ON
+GGML_CUDA_FA_ALL_QUANTS:BOOL=OFF
+GGML_CUDA_FA_QUANTS:STRING=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3
+GGML_NATIVE:BOOL=ON
+$ test -f src/models/qwen4exp.cpp
+qwen4exp.cpp present
+$ llama-bench --version
+timeout: failed to run command '/content/llama.cpp/build/bin/llama-bench': No such file or directory
+$ nvidia-smi --query-gpu=memory.used --format=csv,noheader
+267 MiB
+$ dmesg | grep -i oom
+(no output)
