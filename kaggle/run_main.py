@@ -213,7 +213,10 @@ if b and m:
     smoke(binp, m["path"])
     bench(binp, m["path"])
     perplexity(binp, m["path"])
-write_metadata(b, m)
+try:
+    write_metadata(b, m)
+except Exception as e:  # noqa: BLE001  (never lose the final manifest over the record file)
+    MANIFEST["metadata_error"] = str(e)
 MANIFEST["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 save()
 print(json.dumps({k: v["status"] for k, v in MANIFEST["stages"].items()}, indent=2))
