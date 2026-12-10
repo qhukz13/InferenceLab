@@ -1,0 +1,4 @@
+{"platform":"colab-t4","mode":"live","updated":"2026-12-10T21:06:22Z","connected":true,"session_started":"2026-12-10T20:59:23Z",
+ "gpus":[{"index":0,"name":"Tesla T4","mem_used_mib":267,"mem_total_mib":15360,"util_pct":0,"temp_c":74}],
+ "ram":{"used_gib":2.1,"total_gib":12.67},"active_experiment":null,"quota_remaining_h":null,
+ "source":"colab-mcp cell ysQV_qM1xbny (nvidia-smi + free -m) after EXP-C0001 finished; GPU idle"}

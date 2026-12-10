@@ -1,0 +1,26 @@
+[
+  {
+    "config": "fa_on",
+    "test": "pp512",
+    "tps": 1588.01,
+    "stddev": 6.15
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128",
+    "tps": 43.08,
+    "stddev": 0.33
+  },
+  {
+    "config": "fa_on",
+    "test": "pp512@d4096",
+    "tps": 1502.41,
+    "stddev": 8.39
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128@d4096",
+    "tps": 44.88,
+    "stddev": 0.61
+  }
+]

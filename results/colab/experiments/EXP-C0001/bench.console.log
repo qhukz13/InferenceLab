@@ -1,0 +1,16 @@
+
+=== fa_on: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-4B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 1
+           pp512:  1717.17 ± 4.62 t/s
+           tg128:    52.69 ± 0.85 t/s
+     pp512@d4096:  1579.68 ± 16.76 t/s
+     tg128@d4096:    48.79 ± 0.77 t/s
+  peak GPU MiB {0: 3979.0}  peak RSS 3257 MiB  wall 22.4s
+
+=== fa_off: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-4B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 0
+           pp512:  1609.42 ± 5.36 t/s
+           tg128:    46.74 ± 1.02 t/s
+     pp512@d4096:  1275.15 ± 9.52 t/s
+     tg128@d4096:    41.26 ± 0.46 t/s
+  peak GPU MiB {0: 4077.0}  peak RSS 3257 MiB  wall 25.5s
+RC=0
+2026-12-10T21:03:53Z

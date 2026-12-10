@@ -1,0 +1,51 @@
+EXP-C0001 logs (stderr tails and smoke-test output). Full raw files are next to this one; every file here was copied
+from /content/inferencelab/exp/EXP-C0001 via colab-mcp cell output and its md5 checked against the runtime copy.
+
+== Runtime md5 list (cell D3JsvrPpx639, 2026-12-10T21:06Z): md5 size path ==
+1431ad18e33fac69e2698eb5c812b83c 748 ./bench.console.log
+deb8cae1d030f2d967b3f839f2d0e669 6215 ./bench/fa_off.json
+3cdb33f7637afe90bf59d93970779efe 134 ./bench/fa_off.stderr.log
+0fd05be576120de19ff020ff4df4ece3 6214 ./bench/fa_on.json
+3cdb33f7637afe90bf59d93970779efe 134 ./bench/fa_on.stderr.log
+98903ff1d9e628af745d9f9db25eebf2 6213 ./bench_rev/fa_off/fa_off.json
+3cdb33f7637afe90bf59d93970779efe 134 ./bench_rev/fa_off/fa_off.stderr.log
+e52a63891756ef512c2d8525daa541ad 382 ./bench_rev/fa_off/summary.json
+c8b0a1fa21ded1d559e4b72cdae7ef7c 6212 ./bench_rev/fa_on/fa_on.json
+3cdb33f7637afe90bf59d93970779efe 134 ./bench_rev/fa_on/fa_on.stderr.log
+aaa8162e159110a0de76b849ff561788 378 ./bench_rev/fa_on/summary.json
+80cdc79ff5bc8c3a11328116ed0e3a04 21 ./bench.start
+5694c866548e9e23cbc88bd8f659a1fc 759 ./bench/summary.json
+cc51760f3374c0efb0157727e51184c0 19224 ./gpu_clocks_part2.csv
+c5b29f91afdc2f21911499bbed07c09e 1028 ./part2.console.log
+a448c7c6b86050695b72affd00393e6c 986 ./part2.sh
+f888c7154e01f33b5f6913ee54029b07 21 ./part2.start
+663446595a1ab67401e32c34d556dac3 1136 ./ppl-faoff.log
+dffd7550a1ae3e4ac53d757b4438f060 1136 ./ppl-faon.log
+d41d8cd98f00b204e9800998ecf8427e 0 ./smoke.stderr.txt
+9a440479eb58e2e0dac7194712b78484 1188 ./smoke.stdout.txt
+1ecd29c0043b2ba0998b0dc89d598876 122 ./wikitext.sha256
+
+== Model identity (cell pWedn1dww9SX, 2026-12-10T21:02:18Z) ==
+x-repo-commit: 8d43d974efc48399cb58957ad49c8b26bf5a109c
+x-linked-size: 3032091584
+x-linked-etag: "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14"
+217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14  /content/models/Qwen3.5-4B-Q4_K_M.gguf
+
+== Smoke test (llama-cli, exit 0, real 0m4.351s; stderr empty) ==
+> Answer in one sentence: what is the capital of France, and which river flows through it?
+The capital of France is Paris, and the river that flows through it is the Seine.
+
+[ Prompt: 206.5 t/s | Generation: 52.4 t/s ]
+(single 64-token-max run, not a benchmark number; full stdout incl. spinner/banner in smoke.stdout.txt)
+
+== llama-bench stderr (identical in all 4 configs) ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14912 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14912 MiB
+
+== Perplexity tails ==
+fa on : [32]8.2554  Final estimate: PPL = 8.2554 +/- 0.24118   (real 0m28.318s; 2.25 s per pass of 4 seqs)
+fa off: [32]8.2593  Final estimate: PPL = 8.2593 +/- 0.24129   (real 0m28.853s; 2.18 s per pass of 4 seqs)
+system_info: n_threads = 1 (n_threads_batch = 1) / 2 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : ... AVX512 = 1 ...
+
+== Console logs ==
+see bench.console.log (run 1) and part2.console.log (run 2 + perplexity)
