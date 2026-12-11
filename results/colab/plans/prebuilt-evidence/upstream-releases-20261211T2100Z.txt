@@ -1,0 +1,96 @@
+# Upstream llama.cpp release state for our pin 42db93ea2 (Colab Worker, unauthenticated public GitHub API)
+# captured 2026-12-11T21:00:57Z
+$ GET /repos/ggml-org/llama.cpp/git/ref/tags/b13178
+refs/tags/b13178 42db93ea2bf0b25015d3daa2013a007dd565610b
+$ GET /repos/ggml-org/llama.cpp/releases/tags/b13178
+Not Found 404
+$ GET /repos/ggml-org/llama.cpp/actions/runs?head_sha=42db93ea2... (workflow "Release" only)
+CI (CUDA, ubuntu) 48603441917 push completed success 2026-12-10T17:23:18Z 2026-12-10T18:07:47Z
+Release 48603441827 push completed cancelled 2026-12-10T17:23:18Z 2026-12-11T11:44:23Z
+$ GET /repos/ggml-org/llama.cpp/releases/tags/b13171 (nearest published release; ubuntu-cuda x64 assets)
+b13171 published 2026-12-11T06:49:18Z prerelease True
+cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64.tar.gz 594373580 sha256:ae71fc04fd352174d58f64280ffec8fef0b082e78abab54cf32b711581878699
+cudart-llama-b13171-bin-ubuntu-cuda-13.5-x64.tar.gz 444078997 sha256:857bdea2a7756053af923f8773f994c2c249dd338c67a7708a3ba7c28e5b033f
+llama-b13171-bin-ubuntu-cuda-12.8-x64.tar.gz 231041958 sha256:cf3216ad10c759152cefae78fd99ed06c3463a0fbe0ca90d03acf237cf666742
+llama-b13171-bin-ubuntu-cuda-13.5-x64.tar.gz 235030143 sha256:1ebb1a1c3a1bd818a7f8e626ce1722c29cfec232636425f0b5ae750e0d493116
+$ GET /repos/ggml-org/llama.cpp/git/ref/tags/b13171
+88405c1afe4557e6e90e078650d94d61a3a568aa
+
+# source excerpts at 42db93ea2 (shallow clone)
+$ grep -n ... .github/workflows/release.yml (ubuntu-cuda job)
+            os: ubuntu-24.04
+            cuda: '12.8.2'
+            label: '12.8'
+            defines: '-DGGML_CUDA_CCCL_VERSION=v3.4.3'
+          - build: 'x64'
+            os: ubuntu-24.04
+            cuda: '13.5.0'
+            label: '13.5'
+            defines: ''
+          - build: 'arm64'
+            os: ubuntu-24.04-arm
+            cuda: '13.5.0'
+            label: '13.5'
+            defines: ''
+
+    runs-on: ${{ matrix.os }}
+    container: nvidia/cuda:${{ matrix.cuda }}-devel-ubuntu24.04
+        # no CMAKE_CUDA_ARCHITECTURES: use the broad default arch set from
+        # ggml/src/ggml-cuda/CMakeLists.txt so the release binary covers many GPUs
+        run: |
+          cmake -B build \
+            -DCMAKE_INSTALL_RPATH='$ORIGIN' \
+            -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+            -DGGML_BACKEND_DL=ON \
+            -DGGML_NATIVE=OFF \
+            -DGGML_CPU_ALL_VARIANTS=ON \
+            -DGGML_CUDA=ON \
+            -DGGML_CUDA_NCCL=OFF \
+            ${{ env.CMAKE_ARGS }} ${{ matrix.defines }}
+      # ship the CUDA runtime libraries the backend links against, mirroring
+      # the windows-cuda cudart zip - extract next to the binaries ($ORIGIN rpath)
+      - name: Pack CUDA runtime
+        id: pack_cuda_runtime
+        run: |
+          major="${{ matrix.label }}"
+          major="${major%%.*}"
+          mkdir -p ./cudart
+          # cp -L dereferences the SONAME symlinks into plain files, so the
+          # tarball holds exactly 3 files with no versioned duplicates
+          cp -L /usr/local/cuda/lib64/libcudart.so.${major} ./cudart/
+          cp -L /usr/local/cuda/lib64/libcublas.so.${major} ./cudart/
+          cp -L /usr/local/cuda/lib64/libcublasLt.so.${major} ./cudart/
+          tar -czvf cudart-llama-${{ needs.check-release.outputs.tag_name }}-bin-ubuntu-cuda-${{ matrix.label }}-${{ matrix.build }}.tar.gz --transform "s,^\.,cudart-llama-${{ needs.check-release.outputs.tag_name }}-bin-ubuntu-cuda-${{ matrix.label }}-${{ matrix.build }}," -C ./cudart .
+$ sed -n 41,52p ggml/src/ggml-cuda/CMakeLists.txt (default arch list when CMAKE_CUDA_ARCHITECTURES unset)
+        if (GGML_NATIVE AND CUDAToolkit_VERSION VERSION_GREATER_EQUAL "11.6" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.24")
+            set(CMAKE_CUDA_ARCHITECTURES "native")
+        else()
+            if (CUDAToolkit_VERSION VERSION_LESS "13")
+                list(APPEND CMAKE_CUDA_ARCHITECTURES 50-virtual 61-virtual 70-virtual)
+            endif ()
+
+            list(APPEND CMAKE_CUDA_ARCHITECTURES 75-virtual 80-virtual 86-real)
+
+            if (CUDAToolkit_VERSION VERSION_GREATER_EQUAL "11.8")
+                list(APPEND CMAKE_CUDA_ARCHITECTURES 89-real 90-virtual)
+            endif()
+$ grep -n GGML_CUDA_NCCL/GRAPHS/FA ggml/CMakeLists.txt; CMakeLists.txt:172
+206:option(GGML_CUDA_FA                         "ggml: compile ggml FlashAttention CUDA kernels"  ON)
+207:option(GGML_CUDA_FA_ALL_QUANTS              "ggml: compile all quants for FlashAttention"     OFF)
+208:set   (GGML_CUDA_FA_QUANTS "q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3" CACHE STRING
+210:option(GGML_CUDA_GRAPHS                     "ggml: use CUDA graphs (llama.cpp only)"          ${GGML_CUDA_GRAPHS_DEFAULT})
+211:option(GGML_CUDA_NCCL                       "ggml: use NVIDIA Collective Comm. Library"       ON)
+    set(GGML_CUDA_GRAPHS_DEFAULT ON)
+$ sed -n 183,191p ggml/src/ggml-cuda/CMakeLists.txt
+    if (GGML_CUDA_NCCL)
+        find_package(NCCL)
+        if (NCCL_FOUND)
+            add_compile_definitions(GGML_USE_NCCL)
+            target_link_libraries(ggml-cuda PRIVATE NCCL::NCCL)
+        else()
+            message(STATUS "Warning: NCCL not found, performance for multiple CUDA GPUs will be suboptimal")
+        endif()
+    endif()
+$ ls ggml/src/ggml-cuda/*.cu | wc -l; ls ggml/src/ggml-cuda/template-instances | wc -l
+77
+136
