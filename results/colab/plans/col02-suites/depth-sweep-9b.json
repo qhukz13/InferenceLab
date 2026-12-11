@@ -1,0 +1,7 @@
+{
+  "description": "COL-02 E3: long-context cost on the hybrid 9B (FA on, KV f16), single config; run with --abba 2 for a between-run spread.",
+  "common": ["-ngl", "99", "-fa", "1", "-p", "512", "-n", "128", "-d", "0,8192,32768", "-r", "3"],
+  "configs": [
+    {"name": "fa_on_kv_f16", "args": []}
+  ]
+}

@@ -1,0 +1,28 @@
+0.00.226.591 I cmn  common_fit_a: fitting params to device memory ...
+0.00.226.608 I cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.226.695 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.861.482 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.00.861.498 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.00.872.379 I llama_context: n_ctx                 = 262144
+0.00.883.258 I llama_kv_cache:      CUDA0 KV buffer size =     0.00 MiB
+0.00.883.342 I llama_memory_recurrent:      CUDA0 RS buffer size =     0.00 MiB
+0.00.903.671 I sched_reserve:      CUDA0 compute buffer size =   360.02 MiB
+0.00.903.706 I sched_reserve:  CUDA_Host compute buffer size =   288.02 MiB
+0.00.904.182 I common_memory_breakdown_print: | memory breakdown [MiB] | total    free     self   model   context   compute    unaccounted |
+0.00.904.217 I common_memory_breakdown_print: |   - CUDA0 (T4)         | 14912 = 14543 + (13412 =  4810 +    8242 +     360) +      -13043 |
+0.00.904.233 I common_memory_breakdown_print: |   - Host               |                    833 =   545 +       0 +     288                |
+0.01.003.402 I common_params_fit_impl: projected to use 13412 MiB of device memory vs. 14543 MiB of free device memory
+0.01.003.496 I common_params_fit_impl: will leave 1131 >= 1024 MiB of free device memory, no changes needed
+0.01.003.512 I common_fit_params: successfully fit params to free device memory
+0.01.003.533 I common_fit_params: fitting params to free memory took 0.78 seconds
+0.02.015.151 I load_tensors:   CPU_Mapped model buffer size =   545.62 MiB
+0.02.015.168 I load_tensors:        CUDA0 model buffer size =  4810.28 MiB
+0.03.391.011 I llama_context: n_ctx                 = 262144
+0.03.455.758 I llama_kv_cache:      CUDA0 KV buffer size =  8192.00 MiB
+0.03.456.396 I llama_memory_recurrent:      CUDA0 RS buffer size =    50.25 MiB
+0.03.597.515 I sched_reserve:      CUDA0 compute buffer size =   360.02 MiB
+0.03.597.524 I sched_reserve:  CUDA_Host compute buffer size =   288.02 MiB
+0.04.598.016 I common_memory_breakdown_print: | memory breakdown [MiB] | total   free     self   model   context   compute    unaccounted |
+0.04.598.042 I common_memory_breakdown_print: |   - CUDA0 (T4)         | 14912 = 1107 + (13412 =  4810 +    8242 +     360) +         392 |
+0.04.598.043 I common_memory_breakdown_print: |   - Host               |                   833 =   545 +       0 +     288                |
+[ Prompt: 106.9 t/s | Generation: 25.7 t/s ]

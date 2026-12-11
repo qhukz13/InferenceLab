@@ -10,7 +10,7 @@ set -euo pipefail
 LLAMA=/content/llama.cpp
 WORK=/content/inferencelab
 LOG=$WORK/build.log
-TARGETS="llama-cli llama-bench llama-server llama-perplexity llama-gguf-split"
+TARGETS="llama-cli llama-bench llama-server llama-perplexity llama-gguf-split llama-fit-params"
 mkdir -p "$WORK"
 
 if [[ "${1:-}" == "status" ]]; then

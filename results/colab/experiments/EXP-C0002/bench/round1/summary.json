@@ -1,0 +1,50 @@
+[
+  {
+    "config": "fa_on",
+    "test": "pp512",
+    "tps": 997.73,
+    "stddev": 3.34
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128",
+    "tps": 27.46,
+    "stddev": 0.67
+  },
+  {
+    "config": "fa_on",
+    "test": "pp512@d4096",
+    "tps": 922.96,
+    "stddev": 1.95
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128@d4096",
+    "tps": 24.39,
+    "stddev": 0.6
+  },
+  {
+    "config": "fa_off",
+    "test": "pp512",
+    "tps": 917.56,
+    "stddev": 3.68
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128",
+    "tps": 24.07,
+    "stddev": 0.44
+  },
+  {
+    "config": "fa_off",
+    "test": "pp512@d4096",
+    "tps": 802.58,
+    "stddev": 1.81
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128@d4096",
+    "tps": 25.11,
+    "stddev": 0.39
+  }
+]

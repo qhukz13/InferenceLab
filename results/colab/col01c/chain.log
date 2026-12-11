@@ -1,0 +1,121 @@
+downloads done 2026-12-10T21:27:43Z
+##### EXP-C0002 /content/models/Qwen3.5-9B-Q4_K_M.gguf
+=== smoke start 2026-12-10T21:27:43Z
+smoke rc=0 end 2026-12-10T21:28:09Z
+> Answer in one sentence: what is the capital of France, and which river flows through it?
+The capital of France is Paris, and the River Seine flows through it.
+
+[ Prompt: 116.2 t/s | Generation: 30.1 t/s ]
+=== bench start 2026-12-10T21:28:09Z
+
+##### round 1/2: ['fa_on', 'fa_off']
+
+=== fa_on: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 1
+           pp512:   997.73 ± 3.34 t/s
+           tg128:    27.46 ± 0.67 t/s
+     pp512@d4096:   922.96 ± 1.95 t/s
+     tg128@d4096:    24.39 ± 0.60 t/s
+  peak GPU MiB {0: 5925.0}  peak RSS 5732 MiB  wall 41.5s
+
+=== fa_off: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 0
+           pp512:   917.56 ± 3.68 t/s
+           tg128:    24.07 ± 0.44 t/s
+     pp512@d4096:   802.58 ± 1.81 t/s
+     tg128@d4096:    25.11 ± 0.39 t/s
+  peak GPU MiB {0: 6019.0}  peak RSS 5732 MiB  wall 43.9s
+
+##### round 2/2: ['fa_off', 'fa_on']
+
+=== fa_off: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 0
+           pp512:   960.08 ± 2.00 t/s
+           tg128:    26.34 ± 0.36 t/s
+     pp512@d4096:   810.57 ± 3.57 t/s
+     tg128@d4096:    23.74 ± 0.19 t/s
+  peak GPU MiB {0: 6019.0}  peak RSS 5732 MiB  wall 44.0s
+
+=== fa_on: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 1
+           pp512:   956.34 ± 5.27 t/s
+           tg128:    25.13 ± 0.08 t/s
+     pp512@d4096:   915.66 ± 3.75 t/s
+     tg128@d4096:    25.00 ± 0.05 t/s
+  peak GPU MiB {0: 5925.0}  peak RSS 5732 MiB  wall 42.5s
+
+##### aggregate (tps = mean of rounds; stddev = max(within, between))
+         fa_on          pp512:   977.04 ± 29.27  spread 4.2 %  runs [997.73, 956.34]
+         fa_on          tg128:    26.30 ± 1.65  spread 8.9 %  runs [27.46, 25.13]
+         fa_on    pp512@d4096:   919.31 ± 5.16  spread 0.8 %  runs [922.96, 915.66]
+         fa_on    tg128@d4096:    24.70 ± 0.60  spread 2.5 %  runs [24.39, 25.0]
+        fa_off          pp512:   938.82 ± 30.07  spread 4.5 %  runs [917.56, 960.08]
+        fa_off          tg128:    25.20 ± 1.61  spread 9.0 %  runs [24.07, 26.34]
+        fa_off    pp512@d4096:   806.58 ± 5.65  spread 1.0 %  runs [802.58, 810.57]
+        fa_off    tg128@d4096:    24.42 ± 0.97  spread 5.6 %  runs [25.11, 23.74]
+bench rc=0 end 2026-12-10T21:31:01Z
+=== ppl start 2026-12-10T21:31:01Z
+ppl rc=0 end 2026-12-10T21:31:37Z
+0.35.574.677 I Final estimate: PPL = 6.8622 +/- 0.18987
+=== ctx fit(on, default margin) start 2026-12-10T21:31:37Z
+ctx fit rc=0 end 2026-12-10T21:31:42Z
+=== ctx native 262144 fit off start 2026-12-10T21:31:42Z
+ctx native rc=0 end 2026-12-10T21:31:46Z
+EXP_DONE EXP-C0002 2026-12-10T21:31:46Z
+##### EXP-C0003 /content/models/Qwen3-14B-Q4_K_M.gguf
+=== smoke start 2026-12-10T21:31:46Z
+smoke rc=0 end 2026-12-10T21:32:28Z
+> Answer in one sentence: what is the capital of France, and which river flows through it?
+The capital of France is Paris, and the Seine River flows through it.
+
+[ Prompt: 194.9 t/s | Generation: 15.9 t/s ]
+=== bench start 2026-12-10T21:32:28Z
+
+##### round 1/2: ['fa_on', 'fa_off']
+
+=== fa_on: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3-14B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 1
+           pp512:   621.34 ± 2.55 t/s
+           tg128:    14.00 ± 0.56 t/s
+     pp512@d4096:   496.34 ± 1.76 t/s
+     tg128@d4096:    14.90 ± 0.34 t/s
+  peak GPU MiB {0: 9621.0}  peak RSS 8911 MiB  wall 73.8s
+
+=== fa_off: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3-14B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 0
+           pp512:   586.48 ± 2.47 t/s
+           tg128:    14.78 ± 0.62 t/s
+     pp512@d4096:   342.07 ± 0.67 t/s
+     tg128@d4096:    13.35 ± 0.21 t/s
+  peak GPU MiB {0: 9889.0}  peak RSS 8911 MiB  wall 78.3s
+
+##### round 2/2: ['fa_off', 'fa_on']
+
+=== fa_off: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3-14B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 0
+           pp512:   582.98 ± 1.52 t/s
+           tg128:    14.73 ± 0.51 t/s
+     pp512@d4096:   343.70 ± 0.89 t/s
+     tg128@d4096:    13.49 ± 0.19 t/s
+  peak GPU MiB {0: 9889.0}  peak RSS 8911 MiB  wall 78.6s
+
+=== fa_on: /content/llama.cpp/build/bin/llama-bench -m /content/models/Qwen3-14B-Q4_K_M.gguf -o json -ngl 99 -p 512 -n 128 -d 0,4096 -r 3 -fa 1
+           pp512:   628.56 ± 1.98 t/s
+           tg128:    14.65 ± 0.51 t/s
+     pp512@d4096:   495.42 ± 1.65 t/s
+     tg128@d4096:    14.42 ± 0.24 t/s
+  peak GPU MiB {0: 9621.0}  peak RSS 8911 MiB  wall 73.4s
+
+##### aggregate (tps = mean of rounds; stddev = max(within, between))
+         fa_on          pp512:   624.95 ± 5.11  spread 1.2 %  runs [621.34, 628.56]
+         fa_on          tg128:    14.32 ± 0.56  spread 4.5 %  runs [14.0, 14.65]
+         fa_on    pp512@d4096:   495.88 ± 1.76  spread 0.2 %  runs [496.34, 495.42]
+         fa_on    tg128@d4096:    14.66 ± 0.34  spread 3.3 %  runs [14.9, 14.42]
+        fa_off          pp512:   584.73 ± 2.47  spread 0.6 %  runs [586.48, 582.98]
+        fa_off          tg128:    14.75 ± 0.62  spread 0.3 %  runs [14.78, 14.73]
+        fa_off    pp512@d4096:   342.88 ± 1.15  spread 0.5 %  runs [342.07, 343.7]
+        fa_off    tg128@d4096:    13.42 ± 0.21  spread 1.0 %  runs [13.35, 13.49]
+bench rc=0 end 2026-12-10T21:37:32Z
+=== ppl start 2026-12-10T21:37:32Z
+ppl rc=0 end 2026-12-10T21:38:13Z
+0.39.831.000 I Final estimate: PPL = 7.7121 +/- 0.25001
+=== ctx fit(on, default margin) start 2026-12-10T21:38:13Z
+ctx fit rc=0 end 2026-12-10T21:38:19Z
+=== ctx native 40960 fit off start 2026-12-10T21:38:19Z
+ctx native rc=1 end 2026-12-10T21:38:22Z
+EXP_DONE EXP-C0003 2026-12-10T21:38:22Z
+CHAIN_DONE
+2026-12-10T21:38:22Z

@@ -1,0 +1,10 @@
+0.01.324.127 I load_tensors:   CPU_Mapped model buffer size =   417.30 MiB
+0.01.324.129 I load_tensors:        CUDA0 model buffer size =  8161.75 MiB
+0.03.594.091 I llama_context: n_ctx                 = 38912
+0.03.624.598 I llama_kv_cache:      CUDA0 KV buffer size =  6080.00 MiB
+0.03.675.028 I sched_reserve:      CUDA0 compute buffer size =   180.01 MiB
+0.03.675.053 I sched_reserve:  CUDA_Host compute buffer size =    78.02 MiB
+0.04.694.267 I common_memory_breakdown_print: | memory breakdown [MiB] | total   free     self   model   context   compute    unaccounted |
+0.04.694.288 I common_memory_breakdown_print: |   - CUDA0 (T4)         | 14912 =   99 + (14421 =  8161 +    6080 +     180) +         391 |
+0.04.694.289 I common_memory_breakdown_print: |   - Host               |                   495 =   417 +       0 +      78                |
+[ Prompt: 156.2 t/s | Generation: 16.6 t/s ]

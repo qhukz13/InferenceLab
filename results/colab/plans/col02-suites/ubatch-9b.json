@@ -1,0 +1,8 @@
+{
+  "description": "COL-02 E5: prefill ubatch 512 vs 2048 (Qwen3.5-9B, FA on, -b 2048). Run with --abba 2.",
+  "common": ["-ngl", "99", "-fa", "1", "-b", "2048", "-p", "2048", "-n", "0", "-d", "0,8192", "-r", "3"],
+  "configs": [
+    {"name": "ub512",  "args": ["-ub", "512"]},
+    {"name": "ub2048", "args": ["-ub", "2048"]}
+  ]
+}

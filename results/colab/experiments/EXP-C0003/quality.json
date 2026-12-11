@@ -1,0 +1,22 @@
+{
+ "perplexity": {
+  "dataset": "wikitext-2-raw-v1 wiki.test.raw (same file as EXP-C0001; sha256 in ../EXP-C0001/wikitext.sha256)",
+  "ctx": 512,
+  "chunks": 32,
+  "value": 7.7121,
+  "stderr": 0.25001,
+  "config": "-ngl 99 -fa on",
+  "log": "ppl-faon.log",
+  "wall": "0m40.267s",
+  "fa_off": null,
+  "note": "FA off not re-run: EXP-C0001 showed FA on/off equal within noise (8.2554 vs 8.2593); budget kept for the ctx probes"
+ },
+ "tasks": {
+  "suite": "smoke: single deterministic factual prompt (llama-cli -st, temp 0, seed 42, reasoning off)",
+  "passed": 1,
+  "total": 1,
+  "output": "The capital of France is Paris, and the Seine River flows through it.",
+  "log": "smoke.stdout.txt"
+ },
+ "holdout": null
+}
