@@ -27,7 +27,6 @@ ls: cannot access '/usr/local/cuda/lib64': No such file or directory
 # Notes (worker, not raw output)
 # - No GPU: nvidia-smi and /usr/local/cuda are absent. This is the same CPU-only VM seen at 14:44Z (cell CWNMIoIajwL2,
 #   hostname 964c578b7dfa); uptime 7:25 puts its start at ~14:07Z, i.e. it was assigned while the GPU quota was exhausted.
-# - So this does not show whether the quota has reset: the notebook is still attached to the CPU runtime. Switching the
-#   runtime type to T4 GPU is a browser action for the user (Runtime > Change runtime type > T4 GPU > Save).
+# - Orchestrator update: the runtime type was already T4, so this CPU-only VM is a fallback: the GPU quota has NOT reset.
 # - No GPU work done, nothing downloaded. Side evidence for prebuilt-binaries.md: Colab's image is Ubuntu 24.04.5 / glibc 2.39
 #   (CPU runtime; the GPU runtime image was 24.04 per gcc 13.3.0-6ubuntu2~24.04.1 in results/hw/probe-2026-12-10.json).
