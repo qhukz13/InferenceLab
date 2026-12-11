@@ -1,0 +1,6 @@
+# PLE tensor location in ggml-org/Qwen4-35B-A3B-GGUF @ a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11 (Q4_K_M), from GGUF header range reads with tools/gguf_header.parse
+# 2026-12-11T21:02:26Z; abs_off = data_start + tensor offset; data_start = file_bytes - sum(tensor bytes) - min(offset)
+# script: per file, parse(URL), print per_layer_token_embd.weight and token_embd.weight
+1 no tensors 10948032
+2 per_layer_token_embd.weight [128, 160003584] 20 abs_off 302031424 bytes 11520258048 10.73 GiB data_start 8768 file 27989660224
+3 token_embd.weight [2048, 248320] 8 abs_off 2486918048 bytes 540344320 0.5 GiB data_start 48032 file 4897230240

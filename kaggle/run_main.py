@@ -1,17 +1,21 @@
 # InferenceLab Kaggle runner (packed by tools/kaggle_pack.py; CONFIG and FILES are injected above).
 # Stages are bounded; every stage records its status so a partial run still yields results.
 import base64
+import ctypes
 import glob
 import json
 import os
+import re
+import resource
 import shlex
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
-W = Path("/kaggle/working/il")
+W = Path(os.environ.get("IL_W", "/kaggle/working/il"))  # override only for local harness tests
 SRC = Path("/tmp/il/src")
 W.mkdir(parents=True, exist_ok=True)
 SRC.mkdir(parents=True, exist_ok=True)
@@ -28,10 +32,18 @@ def save():
     (W / "manifest.json").write_text(json.dumps(MANIFEST, indent=2))
 
 
+def left_s():
+    return CONFIG.get("max_run_min", 10**6) * 60 - (time.time() - T0)  # noqa: F821
+
+
+def utc():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
 def budget(cap_s, reserve_s=0):
     """Timeout for the next command: capped by what is left of max_run_min (bounds GPU-quota use),
     minus reserve_s kept for later stages (the bench leaves time for perplexity)."""
-    left = CONFIG.get("max_run_min", 10**6) * 60 - (time.time() - T0) - reserve_s  # noqa: F821
+    left = left_s() - reserve_s
     if left < 120:
         raise RuntimeError("max_run_min budget exhausted; stage skipped")
     return int(min(cap_s, left))
@@ -85,6 +97,12 @@ def probe():
 
 @stage("comm_bench")
 def comm():
+    # the driver's own P2P view (EXP-K0001: torch saw no peer access although the 2026-12-10 session had it)
+    for c in ("nvidia-smi topo -m", "nvidia-smi topo -p2p r", "nvidia-smi topo -p2p w"):
+        try:
+            sh(c, log=W / "comm.log", timeout=budget(60))
+        except Exception as e:  # noqa: BLE001
+            print(f"!! {c}: {e}", flush=True)
     sh(f"python {SRC}/tools/gpu_comm_bench.py --out {W}/comm.json", log=W / "comm.log", timeout=budget(300))
     return json.loads((W / "comm.json").read_text()).get("peer_access")
 
@@ -179,13 +197,20 @@ def bench(binp, model):
     return json.loads((W / "bench" / "summary.json").read_text())
 
 
-@stage("perplexity")
-def perplexity(binp, model):
+def ppl_text():
+    hits = list(Path("/tmp/il/data").rglob("wiki.test.raw")) if Path("/tmp/il/data").is_dir() else []
+    if hits:
+        return hits[0]
     from huggingface_hub import hf_hub_download
     ds = CONFIG["ppl_dataset"]  # noqa: F821
     z = hf_hub_download(ds["repo"], ds["file"], repo_type="dataset", revision=ds["revision"], local_dir="/tmp/il/data")
     sh(f"cd /tmp/il/data && unzip -o -q {z}", timeout=budget(120))
-    txt = next(Path("/tmp/il/data").rglob("wiki.test.raw"))
+    return next(Path("/tmp/il/data").rglob("wiki.test.raw"))
+
+
+@stage("perplexity")
+def perplexity(binp, model):
+    txt = ppl_text()
     res = {}
     for sm in CONFIG["ppl_split_modes"]:  # noqa: F821
         cmd = f"{binp}/llama-perplexity -m {model} -f {txt} -c 512 --chunks {CONFIG['ppl_chunks']} -ngl 99 -fa on -sm {sm}"  # noqa: F821
@@ -198,6 +223,209 @@ def perplexity(binp, model):
         final = [l for l in out.splitlines() if "Final estimate" in l]
         res[sm] = {"rc": rc, "final": final[-1] if final else None}
     return res
+
+
+# ---------- page-cache diagnostics (EXP-K0002: config "steps") ----------
+# Each step is one separate llama process. Between steps the model files can be evicted from the
+# page cache (posix_fadvise DONTNEED on our own files only; no global drop_caches on shared hosts).
+# Evidence per step: PLE-range and per-file page-cache residency (mincore) before/after, the
+# process tree's rusage (major faults, block reads, CPU time), and a 1 s /proc sampler (host.csv).
+_libc = ctypes.CDLL(None, use_errno=True)
+_libc.mmap.restype = ctypes.c_void_p
+_libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long]
+_libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+_libc.mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
+PAGE = os.sysconf("SC_PAGE_SIZE")
+
+
+def resident(path, off=0, length=None):
+    """(resident pages, pages) of the page cache for bytes [off, off + length) of a file (mincore)."""
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        size = os.fstat(fd).st_size
+        length = size - off if length is None else min(length, size - off)
+        start = off // PAGE * PAGE
+        ln = off + length - start
+        if ln <= 0:
+            return 0, 0
+        addr = _libc.mmap(None, ln, 1, 1, fd, start)  # PROT_READ, MAP_SHARED
+        if addr is None or addr == ctypes.c_void_p(-1).value:
+            raise OSError(ctypes.get_errno(), "mmap failed")
+        try:
+            n = (ln + PAGE - 1) // PAGE
+            vec = (ctypes.c_ubyte * n)()
+            if _libc.mincore(addr, ln, vec) != 0:
+                raise OSError(ctypes.get_errno(), "mincore failed")
+            return n - bytes(vec).count(0), n
+        finally:
+            _libc.munmap(addr, ln)
+    finally:
+        os.close(fd)
+
+
+MEMINFO_KEYS = ("MemFree", "MemAvailable", "Cached", "Dirty", "Writeback", "Active(file)", "Inactive(file)")
+
+
+def meminfo():
+    out = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        k, v = line.split(":", 1)
+        if k in MEMINFO_KEYS:
+            out[k] = int(v.split()[0]) // 1024  # MiB
+    cg = Path("/sys/fs/cgroup/memory.current")
+    if cg.exists():
+        out["cgroup_current"] = int(cg.read_text()) // 2**20
+    return out
+
+
+def cache_state(files):
+    st = {"t": utc(), "files_resident_gib": {}, "ple_resident_pct": None, "meminfo_mib": meminfo()}
+    for f in files:
+        r, _ = resident(f)
+        st["files_resident_gib"][Path(f).name] = round(r * PAGE / 2**30, 2)
+    ple = CONFIG.get("ple")  # noqa: F821  (location from the GGUF header, results/kaggle/prep/ple-location-*.log)
+    f = next((x for x in files if ple and Path(x).name == ple["file"]), None)
+    if f:
+        r, n = resident(f, ple["offset"], ple["bytes"])
+        st["ple_resident_pct"] = round(100 * r / n, 2) if n else None
+    return st
+
+
+def evict(files):
+    os.sync()
+    for f in files:
+        fd = os.open(f, os.O_RDONLY)
+        try:
+            os.fsync(fd)  # dirty pages can't be dropped
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        finally:
+            os.close(fd)
+
+
+def rusage_children():
+    r = resource.getrusage(resource.RUSAGE_CHILDREN)  # all waited-for descendants (runner -> llama-bench)
+    return {"majflt": r.ru_majflt, "minflt": r.ru_minflt, "inblock": r.ru_inblock,
+            "utime_s": r.ru_utime, "stime_s": r.ru_stime, "nvcsw": r.ru_nvcsw, "nivcsw": r.ru_nivcsw}
+
+
+def delta(a, b):
+    return {k: round(b[k] - a[k], 2) for k in a}
+
+
+class HostSampler(threading.Thread):
+    """1 s samples of /proc counters for the whole diag stage; deltas are computed offline."""
+    COLS = ["t", "step", "mem_free_mib", "cached_mib", "dirty_mib", "writeback_mib", "active_file_mib",
+            "inactive_file_mib", "cgroup_current_mib", "pgmajfault", "pgpgin_kib", "cpu_user", "cpu_system",
+            "cpu_idle", "cpu_iowait", "cpu_steal", "procs_running", "procs_blocked", "disk_reads", "disk_read_sectors"]
+    DISK = re.compile(r"^(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+)$")
+
+    def __init__(self, path, period=1.0):
+        super().__init__(daemon=True)
+        self.path, self.period, self.stop, self.step = path, period, threading.Event(), "-"
+
+    def sample(self):
+        mi = meminfo()
+        vm = dict(line.split() for line in Path("/proc/vmstat").read_text().splitlines())
+        st = {}
+        for line in Path("/proc/stat").read_text().splitlines():
+            f = line.split()
+            if f[0] in ("cpu", "procs_running", "procs_blocked"):
+                st[f[0]] = f[1:]
+        cpu = [int(x) for x in st["cpu"]]
+        reads = sectors = 0
+        for line in Path("/proc/diskstats").read_text().splitlines():
+            f = line.split()
+            if len(f) > 5 and self.DISK.match(f[2]):
+                reads += int(f[3]); sectors += int(f[5])
+        return [round(time.time(), 2), self.step, mi.get("MemFree"), mi.get("Cached"), mi.get("Dirty"),
+                mi.get("Writeback"), mi.get("Active(file)"), mi.get("Inactive(file)"), mi.get("cgroup_current"),
+                vm.get("pgmajfault"), vm.get("pgpgin"), cpu[0] + cpu[1], cpu[2], cpu[3], cpu[4],
+                cpu[7] if len(cpu) > 7 else "", st["procs_running"][0], st["procs_blocked"][0], reads, sectors]
+
+    def run(self):
+        with open(self.path, "w") as fh:
+            fh.write(",".join(self.COLS) + "\n")
+            while not self.stop.is_set():
+                try:
+                    fh.write(",".join(str(x) for x in self.sample()) + "\n"); fh.flush()
+                except Exception as e:  # noqa: BLE001
+                    fh.write(f"# sample error: {e}\n")
+                self.stop.wait(self.period)
+
+
+def diag_bench(binp, model, st, out, suite_path):
+    env = dict(os.environ, **st.get("env", {}))
+    EXP_CMDS.append(" ".join([f"{binp}/llama-bench", "-m", model, "-o", "json", *CONFIG["diag_common"], *st["args"]])  # noqa: F821
+                    + "".join(f"  [env {k}={v}]" for k, v in st.get("env", {}).items()))
+    runner = (f"python {SRC}/benchmarks/run_llama_bench.py --bin {binp} --model {model} --suite {suite_path} "
+              f"--out {out} --only {st['name']} --timeout {st['timeout_s']}")
+    rc, _ = sh(runner, log=out.parent / "runner.log", timeout=budget(st["timeout_s"] + 60), env=env)
+    rec = json.loads((out / f"{st['name']}.json").read_text())
+    mon = rec["monitor"]
+    return {"runner_rc": rc, "bench_status": rec["status"], "process_wall_s": rec["wall_s"],
+            "results": json.loads((out / "summary.json").read_text()),
+            "monitor": {k: mon.get(k) for k in ("peak_gpu_mem_mib", "peak_rss_mib", "median_sm_mhz_busy",
+                                                 "throttle_reasons_busy", "mean_util_pct")}}
+
+
+def diag_ppl(binp, model, st, log):
+    cmd = (f"{binp}/llama-perplexity -m {model} -f {ppl_text()} -c 512 --chunks {st['chunks']} -ngl 99 -fa on "
+           f"-sm {st['sm']} {' '.join(st.get('args', []))}").strip()
+    EXP_CMDS.append(cmd)
+    rc, out = sh(cmd + " 2>&1", log=log, timeout=budget(st["timeout_s"]))
+    spp = re.findall(r"([0-9.]+) seconds per pass", out)
+    fin = re.findall(r"Final estimate: PPL = ([0-9.]+) \+/- ([0-9.]+)", out)
+    return {"rc": rc, "seconds_per_pass": float(spp[-1]) if spp else None,
+            "ppl": float(fin[-1][0]) if fin else None, "ppl_stderr": float(fin[-1][1]) if fin else None}
+
+
+@stage("diag")
+def diag(binp, m):
+    files, model = m["files"], m["path"]
+    d = W / "diag"
+    d.mkdir(parents=True, exist_ok=True)
+    benches = [s for s in CONFIG["steps"] if s["op"] == "bench"]  # noqa: F821
+    suite_path = d / "suite.json"
+    suite_path.write_text(json.dumps({"common": CONFIG["diag_common"],  # noqa: F821
+                                      "configs": [{"name": s["name"], "args": s["args"]} for s in benches]}, indent=2))
+    steps = MANIFEST["diag_steps"] = [{"i": 0, "name": "post_download", "op": "state", "state": cache_state(files)}]
+    sampler = HostSampler(d / "host.csv")
+    sampler.start()
+    try:
+        for i, st in enumerate(CONFIG["steps"], 1):  # noqa: F821
+            rec = {"i": i, "name": st["name"], "op": st["op"], "t_start": utc()}
+            steps.append(rec)
+            left = left_s()
+            if left < st.get("min_left_s", 150):
+                rec["status"] = f"skipped: {int(left)} s left of max_run_min"
+                save()
+                continue
+            sampler.step = st["name"]
+            print(f"\n######## diag {i:02d} {st['name']} ({int(left)} s left)", flush=True)
+            t, ru0 = time.time(), rusage_children()
+            try:
+                rec["before"] = cache_state(files)
+                if st["op"] == "evict":
+                    evict(files)
+                elif st["op"] == "bench":
+                    rec.update(diag_bench(binp, model, st, d / f"{i:02d}_{st['name']}", suite_path))
+                elif st["op"] == "ppl":
+                    rec.update(diag_ppl(binp, model, st, d / f"{i:02d}_{st['name']}.log"))
+                else:
+                    raise ValueError(f"unknown op {st['op']}")
+                rec["status"] = "ok"
+            except Exception as e:  # noqa: BLE001  (one failed step must not drop the rest)
+                rec["status"] = f"error: {e}"
+            rec["after"] = cache_state(files)
+            rec["wall_s"], rec["rusage"] = round(time.time() - t, 1), delta(ru0, rusage_children())
+            rec["t_end"] = utc()
+            sampler.step = "-"
+            save()
+    finally:
+        sampler.stop.set()
+        sampler.join()
+        (d / "steps.json").write_text(json.dumps(steps, indent=2))
+    return [{"name": s["name"], "status": s.get("status")} for s in steps[1:]]
 
 
 def write_metadata(b, m):
@@ -221,9 +449,12 @@ b = binaries()
 m = download() if b else None
 if b and m:
     binp = "/tmp/il/llama/bin"
-    smoke(binp, m["path"])
-    bench(binp, m["path"])
-    perplexity(binp, m["path"])
+    if CONFIG.get("steps"):  # noqa: F821  (diagnostic run: ordered single-process steps, EXP-K0002)
+        diag(binp, m)
+    else:
+        smoke(binp, m["path"])
+        bench(binp, m["path"])
+        perplexity(binp, m["path"])
 try:
     write_metadata(b, m)
 except Exception as e:  # noqa: BLE001  (never lose the final manifest over the record file)

@@ -1,0 +1,53 @@
+{
+  "id": "EXP-K0002",
+  "experiment": "EXP-K0002 (KAG-02a): explain the -sm layer bimodal throughput of EXP-K0001 with page-cache-controlled single-process steps",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "The EXP-K0001 layer bimodality is a page-cache effect, not a split-mode effect. llama-bench draws its synthetic tokens from std::rand() without srand, so every process sees the same token stream; the 10.73 GiB PLE table is read lazily (lazy_mode auto, > 4 GiB) with MADV_RANDOM, and each token gathers 16 rows on 16 random pages. The first process to see a token stream whose PLE rows are not in the page cache pays ~16 random 4 KiB disk reads per token (~7-8 ms/token in EXP-K0001). Predictions: (1) tensor is as slow as layer when its PLE rows are evicted; (2) both are fast when warm; (3) a cold start with -lm none -lzm off (PLE read into RAM at load) is fast after load; (4) n_threads 4 vs 2 changes warm throughput by < 5 %; (5) a cold llama-perplexity run is slow in tensor mode too.",
+  "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "quant": "Q4_K_M",
+    "allow_patterns": ["Qwen4-35B-A3B-Q4_K_M-*.gguf"],
+    "expect_bytes": {
+      "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 10948032,
+      "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 27989660224,
+      "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 4897230240
+    },
+    "need_gib": 33
+  },
+  "ple": {"file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf", "offset": 302031424, "bytes": 11520258048,
+          "source": "results/kaggle/prep/ple-location-2026-12-11.log"},
+  "diag_common": ["-ngl", "99", "-fa", "1", "-p", "512", "-n", "128", "-r", "3"],
+  "steps": [
+    {"op": "evict", "name": "evict_1", "min_left_s": 300},
+    {"op": "bench", "name": "tensor_cold", "args": ["-sm", "tensor", "-t", "2"], "timeout_s": 420, "min_left_s": 300},
+    {"op": "bench", "name": "tensor_warm", "args": ["-sm", "tensor", "-t", "2"], "timeout_s": 240, "min_left_s": 180,
+     "env": {"NCCL_DEBUG": "INFO", "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"}},
+    {"op": "evict", "name": "evict_2", "min_left_s": 300},
+    {"op": "bench", "name": "layer_cold", "args": ["-sm", "layer", "-t", "2"], "timeout_s": 420, "min_left_s": 300},
+    {"op": "bench", "name": "layer_warm_a", "args": ["-sm", "layer", "-t", "2"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "layer_warm_b", "args": ["-sm", "layer", "-t", "2"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "evict", "name": "evict_3", "min_left_s": 360},
+    {"op": "bench", "name": "layer_cold_nolazy", "args": ["-sm", "layer", "-t", "2", "-lm", "none", "-lzm", "off"],
+     "timeout_s": 480, "min_left_s": 360},
+    {"op": "bench", "name": "tensor_t2_a", "args": ["-sm", "tensor", "-t", "2"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "tensor_t4_a", "args": ["-sm", "tensor", "-t", "4"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "tensor_t4_b", "args": ["-sm", "tensor", "-t", "4"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "tensor_t2_b", "args": ["-sm", "tensor", "-t", "2"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "layer_t4_a", "args": ["-sm", "layer", "-t", "4"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "layer_t4_b", "args": ["-sm", "layer", "-t", "4"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "bench", "name": "layer_t2_c", "args": ["-sm", "layer", "-t", "2"], "timeout_s": 240, "min_left_s": 180},
+    {"op": "evict", "name": "evict_4", "min_left_s": 300},
+    {"op": "ppl", "name": "ppl_tensor_cold", "sm": "tensor", "chunks": 8, "args": ["-lv", "4"], "timeout_s": 420, "min_left_s": 300},
+    {"op": "ppl", "name": "ppl_tensor_warm", "sm": "tensor", "chunks": 8, "timeout_s": 240, "min_left_s": 180}
+  ],
+  "context": "llama-bench -p 512 -n 128 at depth 0, -r 3 per process, one process per step (no ABBA rounds; order is the variable); llama-perplexity wikitext-2 -c 512 --chunks 8",
+  "sampling": "llama-bench: n/a (synthetic tokens from std::rand(), same sequence in every process); perplexity: n/a",
+  "reps": 3,
+  "baseline_ref": "EXP-K0001",
+  "changed": "page-cache state of the model files (evicted with posix_fadvise DONTNEED vs warm), process order, split mode layer/tensor, n_threads 2/4, load/lazy mode (-lm none -lzm off); no smoke, no depth-4096 tests",
+  "max_run_min": 27,
+  "download_timeout_s": 900,
+  "ppl_dataset": {"repo": "ggml-org/ci", "revision": "927b3642933080f1b0e811e2f916e14c292992f9", "file": "wikitext-2-raw-v1.zip"}
+}
