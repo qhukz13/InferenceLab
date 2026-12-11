@@ -1,0 +1,49 @@
+{
+  "id": "EXP-K0001",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "Qwen4-35B-A3B Q4_K_M runs fully GPU-resident on 2x T4 with -sm layer (GPU-side weights ~19.4 GiB [E], PLE table stays in host RAM by design). row, tensor and 1 GPU + -ncmoe 18 are measured against layer (pp512, tg128 at depth 0 and 4096, 3 reps); perplexity of tensor equals layer within noise.",
+  "date": "2026-12-11T14:42:06Z",
+  "git_rev": "eb3341ae09fe7120eb56d6628df4631c88262ba2",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_flags": [
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=75",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+      "-DCUDAToolkit_ROOT=/usr/local/cuda",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DGGML_CUDA_NCCL=ON",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so"
+  },
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "quant": "Q4_K_M"
+  },
+  "commands": [
+    "/tmp/il/llama/bin/llama-completion -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -sm layer -fa on -n 48 --temp 0 --seed 42 -no-cnv -p 'Question: What is 17 * 23? Answer with just the number.\nAnswer:'",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm layer",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm row",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm tensor",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm none -mg 0 -ncmoe 18",
+    "python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /tmp/il/src/benchmarks/suites/multi-gpu-split.json --out /kaggle/working/il/bench --timeout 900 --abba 2",
+    "/tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on -sm layer",
+    "/tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on -sm tensor"
+  ],
+  "context": "llama-bench -p 512 -n 128 -d 0,4096 (suite common args), -r 3 per round x 2 ABBA rounds; perplexity -c 512",
+  "sampling": "llama-bench: n/a; smoke: --temp 0 --seed 42",
+  "reps": 3,
+  "baseline_ref": null,
+  "changed": "none (baseline)"
+}

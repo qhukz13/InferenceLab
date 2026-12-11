@@ -1,0 +1,20 @@
+$ python /tmp/il/src/tools/gpu_comm_bench.py --out /kaggle/working/il/comm.json
+Traceback (most recent call last):
+  File "/tmp/il/src/tools/gpu_comm_bench.py", line 77, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/il/src/tools/gpu_comm_bench.py", line 53, in main
+    t_d2h = time_copy(h, src, iters)
+  File "/tmp/il/src/tools/gpu_comm_bench.py", line 22, in time_copy
+    torch.cuda.synchronize(src.device); torch.cuda.synchronize(dst.device)
+                                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/cuda/__init__.py", line 1161, in synchronize
+    with torch.cuda.device(device):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/cuda/__init__.py", line 600, in __init__
+    self.idx = _get_device_index(device, optional=True)
+               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/cuda/_utils.py", line 542, in _get_device_index
+    raise ValueError(f"Expected a cuda device, but got: {device}")
+ValueError: Expected a cuda device, but got: cpu
+

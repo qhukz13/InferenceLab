@@ -39,7 +39,7 @@ Sources: `github.com/Kaggle/docker-python@a2d67146` `Dockerfile.tmpl`; public re
 | CUDA toolkit | **none**: no `nvcc`, no `/usr/local/cuda`, no libcudart/libcublas [V probe] | CUDA 13.0.3: cudart 13.0.96, cuBLAS 13.1.1.3, NCCL 2.28.3 (apt), cuDNN 9.14 [V registry ENV] |
 | NCCL | pip `nvidia-nccl-cu13` 2.32.3 only | apt `libnccl2`/`libnccl-dev` 2.28.3 (found by llama.cpp's `FindNCCL` on default paths) |
 | Host | 4 vCPU AMD EPYC 7B12, 31 GiB RAM, no swap, Ubuntu 24.04, gcc 13.3, cmake 3.31.10 [V probe] | see `profiles/kaggle-dual-t4.json` |
-| Disk | `/kaggle/working` = 20G loop device; `/` and `/tmp` overlay with 2.5T free; no `/kaggle/tmp` [V probe] | not yet measured (the run kernel records it) |
+| Disk | `/kaggle/working` = 20G loop device; `/` and `/tmp` overlay with 2.5T free; no `/kaggle/tmp` [V probe] | same layout: `/tmp` 2.5T free; HF download 217.5 MB/s [V EXP-K0001] |
 | Internet | works (GitHub, PyPI, NVIDIA apt) [V probe]; implies the account passed Kaggle's phone verification for internet | — |
 
 Both images come from the same Kaggle build (git `e1dbc17d`, Colab release `20261027-060057_RC00`).
@@ -47,8 +47,11 @@ Both images come from the same Kaggle build (git `e1dbc17d`, Colab release `2026
 ### Building without GPU quota
 The CPU image has no CUDA toolkit, so the stock build fails at configure ("CUDA Toolkit not found"). `kaggle/configs/build.json` sets `"accelerator": "cpu"` and a `cuda_apt` list: the build kernel installs the **GPU image's exact package versions** (nvcc 13.0.88, cudart 13.0.96, cuBLAS 13.1.1.3, NCCL 2.28.3) from NVIDIA's ubuntu2404 apt repo. The binaries then need the same `libcudart.so.13`/`libcublas*.so.13`/`libnccl.so.2` that the GPU image ships. The run kernel's `llama_binaries` stage checks `ldd` and `llama-bench --version` before the model download, so a mismatch costs minutes, not a full run. To build on the GPU instead, set `"accelerator": "gpu"` (the apt step is skipped when `nvcc` exists).
 
+## Verified by EXP-K0001 (2026-12-11, `results/kaggle/run/20261211-145800Z/`)
+- `kernel_sources` output is mounted at `/kaggle/input/notebooks/<user>/<kernel-slug>/`.
+- The full run (probe → binaries → 30.6 GiB download → smoke → 4 configs × 2 ABBA rounds → 2 perplexity runs) took **12.7 min** of session time.
+- **P2P varies by session:** torch reported no peer access between the two T4s on 2026-12-11, while the user's 2026-12-10 notebook measured 9.89 GB/s P2P. The probe records it every run.
+
 ## Unverified (check on kaggle.com, record here)
 - Weekly GPU quota, max session length (the user can see the quota in account settings).
-- Where `kernel_sources` are mounted (the run kernel searches `/kaggle/input/**` and records `mount_dir`).
-- Free disk on the GPU machine outside `/kaggle/working` (the run kernel checks for ≥33 GiB and aborts cleanly if there isn't enough).
 - Whether `--accelerator` overrides `machine_shape`.

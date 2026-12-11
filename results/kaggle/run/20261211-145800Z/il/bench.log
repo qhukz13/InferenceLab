@@ -1,0 +1,84 @@
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /tmp/il/src/benchmarks/suites/multi-gpu-split.json --out /kaggle/working/il/bench --timeout 900 --abba 2
+
+##### round 1/2: ['layer', 'row', 'tensor', 'single_gpu_cpu_moe']
+
+=== layer: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm layer
+           pp512:   122.05 ± 1.78 t/s
+           tg128:    35.10 ± 1.57 t/s
+     pp512@d4096:   120.60 ± 3.94 t/s
+     tg128@d4096:    35.08 ± 1.32 t/s
+  peak GPU MiB {0: 10629.0, 1: 10589.0}  peak RSS 20838 MiB  wall 98.3s
+
+=== row: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm row
+  exit 1; tail:
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+llama_model_load: error loading model: device CUDA0 does not support split buffers
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+
+  peak GPU MiB {0: 105.0, 1: 105.0}  peak RSS 406 MiB  wall 1.1s
+
+=== tensor: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm tensor
+           pp512:  1282.54 ± 10.96 t/s
+           tg128:    52.41 ± 0.38 t/s
+     pp512@d4096:  1143.14 ± 65.94 t/s
+     tg128@d4096:    50.09 ± 0.23 t/s
+  peak GPU MiB {0: 11233.0, 1: 11233.0}  peak RSS 20843 MiB  wall 33.6s
+
+=== single_gpu_cpu_moe: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm none -mg 0 -ncmoe 18
+           pp512:   318.46 ± 2.63 t/s
+           tg128:    23.76 ± 0.10 t/s
+     pp512@d4096:   325.59 ± 2.42 t/s
+     tg128@d4096:    23.01 ± 0.20 t/s
+  peak GPU MiB {0: 12959.0, 1: 105.0}  peak RSS 12554 MiB  wall 63.7s
+
+##### round 2/2: ['single_gpu_cpu_moe', 'tensor', 'row', 'layer']
+
+=== single_gpu_cpu_moe: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm none -mg 0 -ncmoe 18
+           pp512:   308.56 ± 5.12 t/s
+           tg128:    23.22 ± 0.10 t/s
+     pp512@d4096:   324.40 ± 2.55 t/s
+     tg128@d4096:    23.15 ± 0.23 t/s
+  peak GPU MiB {0: 12959.0, 1: 105.0}  peak RSS 13063 MiB  wall 64.6s
+
+=== tensor: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm tensor
+           pp512:  1224.18 ± 6.24 t/s
+           tg128:    51.04 ± 0.24 t/s
+     pp512@d4096:  1098.40 ± 67.86 t/s
+     tg128@d4096:    48.55 ± 0.24 t/s
+  peak GPU MiB {0: 11233.0, 1: 11233.0}  peak RSS 20843 MiB  wall 33.4s
+
+=== row: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm row
+  exit 1; tail:
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+llama_model_load: error loading model: device CUDA0 does not support split buffers
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+
+  peak GPU MiB {0: 105.0, 1: 105.0}  peak RSS 402 MiB  wall 1.2s
+
+=== layer: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm layer
+           pp512:   864.30 ± 3.32 t/s
+           tg128:    49.56 ± 0.11 t/s
+     pp512@d4096:   820.84 ± 4.87 t/s
+     tg128@d4096:    48.50 ± 0.29 t/s
+  peak GPU MiB {0: 10629.0, 1: 10589.0}  peak RSS 20838 MiB  wall 31.7s
+
+##### aggregate (tps = mean of rounds; stddev = max(within, between))
+         layer          pp512:   493.17 ± 524.85  spread 150.5 %  runs [122.05, 864.3]
+         layer          tg128:    42.33 ± 10.22  spread 34.2 %  runs [35.1, 49.56]
+         layer    pp512@d4096:   470.72 ± 495.14  spread 148.8 %  runs [120.6, 820.84]
+         layer    tg128@d4096:    41.79 ± 9.49  spread 32.1 %  runs [35.08, 48.5]
+        tensor          pp512:  1253.36 ± 41.27  spread 4.7 %  runs [1282.54, 1224.18]
+        tensor          tg128:    51.72 ± 0.97  spread 2.6 %  runs [52.41, 51.04]
+        tensor    pp512@d4096:  1120.77 ± 67.86  spread 4.0 %  runs [1143.14, 1098.4]
+        tensor    tg128@d4096:    49.32 ± 1.09  spread 3.1 %  runs [50.09, 48.55]
+  single_gpu_cpu_moe          pp512:   313.51 ± 7.00  spread 3.2 %  runs [318.46, 308.56]
+  single_gpu_cpu_moe          tg128:    23.49 ± 0.38  spread 2.3 %  runs [23.76, 23.22]
+  single_gpu_cpu_moe    pp512@d4096:   325.00 ± 2.55  spread 0.4 %  runs [325.59, 324.4]
+  single_gpu_cpu_moe    tg128@d4096:    23.08 ± 0.23  spread 0.6 %  runs [23.01, 23.15]
+

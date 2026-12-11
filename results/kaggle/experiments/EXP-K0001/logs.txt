@@ -1,0 +1,86 @@
+# stage status
+{
+ "probe": "ok",
+ "comm_bench": "error: [Errno 2] No such file or directory: '/kaggle/working/il/comm.json'",
+ "llama_binaries": "ok",
+ "download_model": "ok",
+ "smoke": "ok",
+ "bench": "ok",
+ "perplexity": "ok"
+}
+
+# smoke.log (tail)
+0.01.986.633 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+1.26.883.812 W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)
+1.26.883.825 W resolve_fused_ops: direct depthwise conv not supported, set to disabled
+1.27.067.780 I cmn          init: llama threadpool init, n_threads = 2
+1.27.295.627 I 
+1.27.295.698 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+1.27.295.699 I 
+1.27.295.821 I sampler seed: 4294967295
+1.27.295.842 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+1.27.295.849 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+1.27.295.852 I generate: n_ctx = 240128, n_batch = 2048, n_predict = 48, n_keep = 0
+1.27.295.852 I 
+Question: What is 17 * 23? Answer with just the number.
+Answer: 391 [end of text]
+
+
+1.28.068.787 I common_perf_print:    sampling time =       6.93 ms
+1.28.068.796 I common_perf_print:    samplers time =       1.29 ms /    26 tokens
+1.28.068.802 I common_perf_print:        load time =   85217.12 ms
+1.28.068.806 I common_perf_print: prompt eval time =     577.62 ms /    21 tokens (   27.51 ms per token,    36.36 tokens per second)
+1.28.068.808 I common_perf_print:        eval time =     187.84 ms /     4 runs   (   46.96 ms per token,    21.29 tokens per second)
+1.28.068.810 I common_perf_print:       total time =     773.17 ms /    25 tokens
+1.28.068.811 I common_perf_print: unaccounted time =       0.77 ms /   0.1 %      (total - sampling - prompt eval - eval) / (total)
+1.28.068.812 I common_perf_print:    graphs reused =          3
+1.28.068.813 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)
+
+
+# row round1: exit 1 (stderr tail)
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+llama_model_load: error loading model: device CUDA0 does not support split buffers
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+
+# row round2: exit 1 (stderr tail)
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14911 MiB
+llama_model_load: error loading model: device CUDA0 does not support split buffers
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+
+# ppl-layer.log (tail)
+0.06.715.639 W resolve_fused_ops: direct depthwise conv not supported, set to disabled
+0.06.760.459 I cmn          init: llama threadpool init, n_threads = 2
+0.06.943.587 I 
+0.06.943.667 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.06.943.670 I perplexity: tokenizing the input ..
+0.07.163.645 I perplexity: tokenization took 219.967 ms
+0.07.164.032 I perplexity: calculating perplexity over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.19.754.921 I perplexity: 12.59 seconds per pass - ETA 1.67 minutes
+[1]3.7402,[2]4.9158,[3]5.5162,[4]5.5510,[5]5.6570,[6]6.2686,[7]6.5656,[8]7.1281,[9]7.7127,[10]8.0372,[11]7.9983,[12]8.0725,[13]8.3564,[14]7.9092,[15]7.8475,[16]7.8868,[17]7.4827,[18]7.5673,[19]7.4635,[20]7.4503,[21]7.2415,[22]7.1270,[23]6.8975,[24]6.5891,[25]6.4471,[26]6.3127,[27]6.2161,[28]6.1251,[29]6.1421,[30]6.1050,[31]6.0619,[32]6.0929,
+1.41.329.600 I Final estimate: PPL = 6.0929 +/- 0.17465
+
+
+
+# ppl-tensor.log (tail)
+0.07.405.822 W resolve_fused_ops: direct depthwise conv not supported, set to disabled
+0.07.432.938 I cmn          init: llama threadpool init, n_threads = 2
+0.07.721.913 I 
+0.07.722.031 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.07.722.044 I perplexity: tokenizing the input ..
+0.07.938.361 I perplexity: tokenization took 216.307 ms
+0.07.938.750 I perplexity: calculating perplexity over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.11.081.613 I perplexity: 3.14 seconds per pass - ETA 0.42 minutes
+[1]3.8203,[2]4.9519,[3]5.5366,[4]5.5851,[5]5.6649,[6]6.2953,[7]6.6085,[8]7.1645,[9]7.7232,[10]8.0344,[11]8.0041,[12]8.0785,[13]8.3654,[14]7.9175,[15]7.8479,[16]7.8922,[17]7.4832,[18]7.5644,[19]7.4547,[20]7.4240,[21]7.2202,[22]7.1115,[23]6.8735,[24]6.5592,[25]6.4164,[26]6.2844,[27]6.1846,[28]6.1014,[29]6.1231,[30]6.0905,[31]6.0491,[32]6.0822,
+0.30.147.770 I Final estimate: PPL = 6.0822 +/- 0.17388
+
+

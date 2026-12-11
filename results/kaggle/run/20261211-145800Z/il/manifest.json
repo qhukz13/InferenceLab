@@ -1,0 +1,399 @@
+{
+  "config": {
+    "id": "EXP-K0001",
+    "experiment": "EXP-K0001 dual-T4 baseline: Qwen4-35B-A3B Q4_K_M fully GPU-resident, split-mode comparison",
+    "platform_profile": "profiles/kaggle-dual-t4.json",
+    "hypothesis": "Qwen4-35B-A3B Q4_K_M runs fully GPU-resident on 2x T4 with -sm layer (GPU-side weights ~19.4 GiB [E], PLE table stays in host RAM by design). row, tensor and 1 GPU + -ncmoe 18 are measured against layer (pp512, tg128 at depth 0 and 4096, 3 reps); perplexity of tensor equals layer within noise.",
+    "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "model": {
+      "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+      "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+      "quant": "Q4_K_M",
+      "allow_patterns": [
+        "Qwen4-35B-A3B-Q4_K_M-*.gguf"
+      ],
+      "expect_bytes": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 10948032,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 27989660224,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 4897230240
+      },
+      "need_gib": 33
+    },
+    "suite": "multi-gpu-split",
+    "context": "llama-bench -p 512 -n 128 -d 0,4096 (suite common args), -r 3 per round x 2 ABBA rounds; perplexity -c 512",
+    "sampling": "llama-bench: n/a; smoke: --temp 0 --seed 42",
+    "reps": 3,
+    "baseline_ref": null,
+    "changed": "none (baseline)",
+    "max_run_min": 100,
+    "download_timeout_s": 1800,
+    "bench_config_timeout_s": 900,
+    "bench_abba": 2,
+    "bench_timeout_s": 4800,
+    "ppl_reserve_s": 900,
+    "ppl_dataset": {
+      "repo": "ggml-org/ci",
+      "revision": "927b3642933080f1b0e811e2f916e14c292992f9",
+      "file": "wikitext-2-raw-v1.zip"
+    },
+    "ppl_split_modes": [
+      "layer",
+      "tensor"
+    ],
+    "ppl_chunks": 32
+  },
+  "git_rev": "eb3341ae09fe7120eb56d6628df4631c88262ba2",
+  "stages": {
+    "probe": {
+      "status": "ok",
+      "s": 28.5,
+      "result": [
+        {
+          "name": "Tesla T4",
+          "vram_bytes": 15636037632
+        },
+        {
+          "name": "Tesla T4",
+          "vram_bytes": 15636037632
+        }
+      ]
+    },
+    "comm_bench": {
+      "status": "error: [Errno 2] No such file or directory: '/kaggle/working/il/comm.json'",
+      "s": 2.8
+    },
+    "llama_binaries": {
+      "status": "ok",
+      "s": 16.8,
+      "result": {
+        "tarball": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build/llamacpp-sm75-42db93ea2b.tar.gz",
+        "mount_dir": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build",
+        "build_info": {
+          "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+          "image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+          "cpus": 4,
+          "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+          "gpus": "",
+          "toolkit_source": "apt: cuda-nvcc-13-0=13.0.88-1 cuda-crt-13-0=13.0.88-1 libnvvm-13-0=13.0.88-1 libnvptxcompiler-13-0=13.0.88-1 cuda-cudart-13-0=13.0.96-1 cuda-cudart-dev-13-0=13.0.96-1 cuda-driver-dev-13-0=13.0.96-1 cuda-cccl-13-0=13.0.85-1 cuda-culibos-dev-13-0=13.0.85-1 cuda-cuobjdump-13-0=13.0.85-1 cuda-nvml-dev-13-0=13.0.87-1 libcublas-13-0=13.1.1.3-1 libcublas-dev-13-0=13.1.1.3-1 libnccl2=2.28.3-1+cuda13.0 libnccl-dev=2.28.3-1+cuda13.0",
+          "apt_s": 131.2,
+          "cuda_root": "/usr/local/cuda",
+          "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+          "cuda_pkgs": [
+            "cuda-cccl-13-0=13.0.85-1",
+            "cuda-crt-13-0=13.0.88-1",
+            "cuda-cudart-13-0=13.0.96-1",
+            "cuda-cudart-dev-13-0=13.0.96-1",
+            "cuda-driver-dev-13-0=13.0.96-1",
+            "cuda-nvcc-13-0=13.0.88-1",
+            "libcublas-13-0=13.1.1.3-1",
+            "libcublas-dev-13-0=13.1.1.3-1",
+            "libnccl2=2.28.3-1+cuda13.0",
+            "libnccl-dev=2.28.3-1+cuda13.0",
+            "libnvvm-13-0=13.0.88-1"
+          ],
+          "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so",
+          "cmake_flags": [
+            "-DGGML_CUDA=ON",
+            "-DCMAKE_CUDA_ARCHITECTURES=75",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+            "-DCUDAToolkit_ROOT=/usr/local/cuda",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DGGML_NATIVE=OFF",
+            "-DGGML_AVX2=ON",
+            "-DGGML_FMA=ON",
+            "-DGGML_F16C=ON",
+            "-DGGML_CUDA_NCCL=ON",
+            "-DLLAMA_CURL=OFF",
+            "-DLLAMA_BUILD_TESTS=OFF"
+          ],
+          "targets": [
+            "llama-bench",
+            "llama-completion",
+            "llama-cli",
+            "llama-perplexity",
+            "llama-server",
+            "llama-gguf-split",
+            "llama-fit-params"
+          ],
+          "build_s": 3053.2,
+          "total_s": 3200.0,
+          "ldd_llama_bench": [
+            "linux-vdso.so.1 (0x00007ca09611b000)",
+            "\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007ca090888000)",
+            "\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007ca090374000)",
+            "\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007ca09031e000)",
+            "\tlibcudart.so.13 => /usr/local/cuda/lib64/libcudart.so.13 (0x00007ca090000000)",
+            "\tlibcublas.so.13 => /usr/local/cuda/lib64/libcublas.so.13 (0x00007ca08ca00000)",
+            "\tlibcublasLt.so.13 => /usr/local/cuda/lib64/libcublasLt.so.13 (0x00007ca066a00000)",
+            "\tlibcuda.so.1 => not found",
+            "\tlibnccl.so.2 => /lib/x86_64-linux-gnu/libnccl.so.2 (0x00007ca05b4ea000)",
+            "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ca05b26c000)",
+            "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ca08c917000)",
+            "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ca0902ee000)",
+            "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ca05b059000)",
+            "\t/lib64/ld-linux-x86-64.so.2 (0x00007ca09611d000)",
+            "\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007ca0902e7000)",
+            "\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007ca0902e2000)",
+            "\tlibrt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007ca0902dd000)"
+          ],
+          "cuda_elf_archs": [
+            "sm_75"
+          ],
+          "binaries": {
+            "llama-bench": 104221352,
+            "llama-cli": 112924576,
+            "llama-completion": 104072264,
+            "llama-fit-params": 104021560,
+            "llama-gguf-split": 97893864,
+            "llama-perplexity": 104117568,
+            "llama-server": 112756624
+          }
+        },
+        "ldd": [
+          "linux-vdso.so.1 (0x00007aae8020c000)",
+          "\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007aae7a977000)",
+          "\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007aae7a463000)",
+          "\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007aae7a40d000)",
+          "\tlibcudart.so.13 => /usr/local/cuda/lib64/libcudart.so.13 (0x00007aae7a000000)",
+          "\tlibcublas.so.13 => /usr/local/cuda/lib64/libcublas.so.13 (0x00007aae76a00000)",
+          "\tlibcublasLt.so.13 => /usr/local/cuda/lib64/libcublasLt.so.13 (0x00007aae50a00000)",
+          "\tlibcuda.so.1 => /usr/local/nvidia/lib64/libcuda.so.1 (0x00007aae4ac00000)",
+          "\tlibnccl.so.2 => /lib/x86_64-linux-gnu/libnccl.so.2 (0x00007aae3f6ea000)",
+          "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007aae3f46c000)",
+          "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007aae7a322000)",
+          "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007aae7a2f4000)",
+          "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007aae3f259000)",
+          "\t/lib64/ld-linux-x86-64.so.2 (0x00007aae8020e000)",
+          "\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007aae7a2ed000)",
+          "\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007aae7a2e8000)",
+          "\tlibrt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007aae7a2e3000)"
+        ],
+        "version": "version: 1.1.1-dev (build 1, commit 42db93e)\nbuilt with GNU 13.3.0 for Linux x86_64"
+      }
+    },
+    "download_model": {
+      "status": "ok",
+      "s": 151.3,
+      "result": {
+        "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+        "path": "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "files": [
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+        ],
+        "GiB": 30.64,
+        "download_s": 151.3,
+        "MBps": 217.5,
+        "disk": "/tmp",
+        "disk_free_before_gib": 2512.4
+      }
+    },
+    "smoke": {
+      "status": "ok",
+      "s": 93.5,
+      "result": {
+        "rc": 0,
+        "contains_391": true,
+        "tail": "y_allowed_length = 2, dry_penalty_last_n = 64\n\ttop_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000\n\tmirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900\n1.27.295.849 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy \n1.27.295.852 I generate: n_ctx = 240128, n_batch = 2048, n_predict = 48, n_keep = 0\n1.27.295.852 I \nQuestion: What is 17 * 23? Answer with just the number.\nAnswer: 391 [end of text]\n\n\n1.28.068.787 I common_perf_print:    sampling time =       6.93 ms\n1.28.068.796 I common_perf_print:    samplers time =       1.29 ms /    26 tokens\n1.28.068.802 I common_perf_print:        load time =   85217.12 ms\n1.28.068.806 I common_perf_print: prompt eval time =     577.62 ms /    21 tokens (   27.51 ms per token,    36.36 tokens per second)\n1.28.068.808 I common_perf_print:        eval time =     187.84 ms /     4 runs   (   46.96 ms per token,    21.29 tokens per second)\n1.28.068.810 I common_perf_print:       total time =     773.17 ms /    25 tokens\n1.28.068.811 I common_perf_print: unaccounted time =       0.77 ms /   0.1 %      (total - sampling - prompt eval - eval) / (total)\n1.28.068.812 I common_perf_print:    graphs reused =          3\n1.28.068.813 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)\n"
+      }
+    },
+    "bench": {
+      "status": "ok",
+      "s": 328.5,
+      "result": [
+        {
+          "config": "layer",
+          "test": "pp512",
+          "tps": 493.17,
+          "stddev": 524.85,
+          "within_run_sd_max": 3.32,
+          "between_run_sd": 524.85,
+          "spread_pct": 150.5,
+          "runs": [
+            122.05,
+            864.3
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "layer",
+          "test": "tg128",
+          "tps": 42.33,
+          "stddev": 10.22,
+          "within_run_sd_max": 1.57,
+          "between_run_sd": 10.22,
+          "spread_pct": 34.2,
+          "runs": [
+            35.1,
+            49.56
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "layer",
+          "test": "pp512@d4096",
+          "tps": 470.72,
+          "stddev": 495.14,
+          "within_run_sd_max": 4.87,
+          "between_run_sd": 495.14,
+          "spread_pct": 148.8,
+          "runs": [
+            120.6,
+            820.84
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "layer",
+          "test": "tg128@d4096",
+          "tps": 41.79,
+          "stddev": 9.49,
+          "within_run_sd_max": 1.32,
+          "between_run_sd": 9.49,
+          "spread_pct": 32.1,
+          "runs": [
+            35.08,
+            48.5
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "row",
+          "test": "-",
+          "status": "no successful round"
+        },
+        {
+          "config": "tensor",
+          "test": "pp512",
+          "tps": 1253.36,
+          "stddev": 41.27,
+          "within_run_sd_max": 10.96,
+          "between_run_sd": 41.27,
+          "spread_pct": 4.7,
+          "runs": [
+            1282.54,
+            1224.18
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "tensor",
+          "test": "tg128",
+          "tps": 51.72,
+          "stddev": 0.97,
+          "within_run_sd_max": 0.38,
+          "between_run_sd": 0.97,
+          "spread_pct": 2.6,
+          "runs": [
+            52.41,
+            51.04
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "tensor",
+          "test": "pp512@d4096",
+          "tps": 1120.77,
+          "stddev": 67.86,
+          "within_run_sd_max": 67.86,
+          "between_run_sd": 31.64,
+          "spread_pct": 4.0,
+          "runs": [
+            1143.14,
+            1098.4
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "tensor",
+          "test": "tg128@d4096",
+          "tps": 49.32,
+          "stddev": 1.09,
+          "within_run_sd_max": 0.24,
+          "between_run_sd": 1.09,
+          "spread_pct": 3.1,
+          "runs": [
+            50.09,
+            48.55
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "single_gpu_cpu_moe",
+          "test": "pp512",
+          "tps": 313.51,
+          "stddev": 7.0,
+          "within_run_sd_max": 5.12,
+          "between_run_sd": 7.0,
+          "spread_pct": 3.2,
+          "runs": [
+            318.46,
+            308.56
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "single_gpu_cpu_moe",
+          "test": "tg128",
+          "tps": 23.49,
+          "stddev": 0.38,
+          "within_run_sd_max": 0.1,
+          "between_run_sd": 0.38,
+          "spread_pct": 2.3,
+          "runs": [
+            23.76,
+            23.22
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "single_gpu_cpu_moe",
+          "test": "pp512@d4096",
+          "tps": 325.0,
+          "stddev": 2.55,
+          "within_run_sd_max": 2.55,
+          "between_run_sd": 0.84,
+          "spread_pct": 0.4,
+          "runs": [
+            325.59,
+            324.4
+          ],
+          "n_runs": 2
+        },
+        {
+          "config": "single_gpu_cpu_moe",
+          "test": "tg128@d4096",
+          "tps": 23.08,
+          "stddev": 0.23,
+          "within_run_sd_max": 0.23,
+          "between_run_sd": 0.1,
+          "spread_pct": 0.6,
+          "runs": [
+            23.01,
+            23.15
+          ],
+          "n_runs": 2
+        }
+      ]
+    },
+    "perplexity": {
+      "status": "ok",
+      "s": 134.6,
+      "result": {
+        "layer": {
+          "rc": 0,
+          "final": "1.41.329.600 I Final estimate: PPL = 6.0929 +/- 0.17465"
+        },
+        "tensor": {
+          "rc": 0,
+          "final": "0.30.147.770 I Final estimate: PPL = 6.0822 +/- 0.17388"
+        }
+      }
+    }
+  },
+  "started": "2026-12-11T14:42:06Z",
+  "finished": "2026-12-11T14:54:42+0000"
+}

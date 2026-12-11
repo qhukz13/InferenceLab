@@ -1,0 +1,2 @@
+$ IL_OUT=/kaggle/working/il python /tmp/il/src/tools/hw_probe.py > /dev/null
+

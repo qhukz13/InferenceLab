@@ -1,0 +1,87 @@
+{
+  "hostname": "0aea1e72a606",
+  "cwd": "/kaggle/working",
+  "platform": "kaggle",
+  "nvidia_smi_present": true,
+  "kernel": "6.18.55+",
+  "time": "2026-12-11T14:42:06+0000",
+  "cpu": {
+    "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "logical_cpus": 4,
+    "isa": {
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "avx512f": true,
+      "avx512bw": true,
+      "avx512vl": true,
+      "avx512_vnni": false,
+      "avx512_bf16": false,
+      "avx_vnni": false,
+      "amx_tile": false
+    },
+    "lscpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nL1d cache:                               64 KiB (2 instances)\nL2 cache:                                2 MiB (2 instances)\nL3 cache:                                38.5 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3"
+  },
+  "mem": {
+    "MemTotal": "32869296 kB",
+    "MemAvailable": "31682512 kB",
+    "SwapTotal": "0 kB",
+    "HugePages_Total": "0",
+    "cgroup_limit": "32212254720"
+  },
+  "cpu_membw": {
+    "copy_GBps": 10.44,
+    "note": "read+write bytes, numpy copyto, 1 thread"
+  },
+  "gpu": {
+    "nvidia_smi": "name, compute_cap, memory.total [MiB], memory.used [MiB], driver_version, power.limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], pcie.link.gen.max, pcie.link.width.max\nTesla T4, 7.5, 15360 MiB, 0 MiB, 580.178.04, 70.00 W, 1590 MHz, 5001 MHz, 3, 16\nTesla T4, 7.5, 15360 MiB, 0 MiB, 580.178.04, 70.00 W, 1590 MHz, 5001 MHz, 3, 16",
+    "torch": "2.11.0+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "name": "Tesla T4",
+    "cc": "7.5",
+    "vram_bytes": 15636037632,
+    "sm_count": 40,
+    "bf16_supported": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "name": "Tesla T4",
+        "vram_bytes": 15636037632
+      },
+      {
+        "name": "Tesla T4",
+        "vram_bytes": 15636037632
+      }
+    ],
+    "peer_access": {
+      "0->1": false,
+      "1->0": false
+    },
+    "topology": "\u001b[4mGPU0\tGPU1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tPHB\t0-3\t0\t\tN/A\nGPU1\tPHB\t X \t0-3\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks",
+    "bench": {
+      "d2d_GBps": 243.2,
+      "h2d_pinned_GBps": 12.25,
+      "d2h_pinned_GBps": 13.1,
+      "h2d_pageable_GBps": 6.84,
+      "d2h_pageable_GBps": 5.09,
+      "fp16_gemm_4096_TFLOPS": 26.22,
+      "fp16_gemv_8192_effective_GBps": 260.4
+    }
+  },
+  "toolchain": {
+    "nvcc": "/usr/local/cuda/bin/nvcc\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "cmake": "cmake version 3.31.10",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "Python 3.13.16",
+    "triton": "3.6.0",
+    "disk": "Filesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  200K   20G   1% /kaggle/working\noverlay         8.0T  5.6T  2.5T  70% /",
+    "ccache": "none"
+  },
+  "llama_cpp": {
+    "exists": false
+  },
+  "models_cache": "notebooks"
+}
