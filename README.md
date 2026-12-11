@@ -22,7 +22,7 @@ All numbers are llama.cpp `42db93ea2`, `-ngl 99`, flash attention on, measured w
 | 1 GPU + `-ncmoe 18` (experts of 18 layers on CPU) | 314 ± 7 | 23.5 ± 0.4 | 23.1 ± 0.2 | 12.7 GiB (GPU0) | — |
 | `-sm row` | fails at model load (split buffers unsupported at this revision) | | | | |
 
-Tensor split is the fastest stable mode, with no quality loss (perplexity equal within stderr). Layer split was bimodal between rounds (pp512 122 vs 864 t/s) for a reason not yet known; KAG-02a investigates. P2P access was unavailable in this Kaggle session, so GPU-to-GPU traffic went through host memory.
+Tensor split is the fastest stable mode, with no quality loss (perplexity equal within stderr). Layer split was bimodal between rounds (pp512 122 vs 864 t/s). [EXP-K0002](results/kaggle/experiments/EXP-K0002/conclusion.md) traced this to disk: the model's 10.7 GiB per-layer embedding table is read from disk on demand, and under Kaggle's 30 GiB container memory limit its pages get evicted, so a run can become disk-bound (~2,000 random reads/s) in **either** split mode. Loading the table into RAM with `-lm none -lzm off` removed the disk reads (tested on one cold layer-split process, 912 t/s prefill / 49.6 t/s decode; not yet tested with tensor split). Without disk reads, tensor split leads layer by 38–41 % in prefill and ~1.5 % in decode (adjacent runs, not ABBA-paired), so tensor stays the baseline. EXP-K0001's layer round 1 and its perplexity timings were disk-bound and are not representative; its tensor numbers stand. P2P access was unavailable in that session but available in EXP-K0002 (9.89 GB/s), so it varies between Kaggle sessions.
 
 **Colab 1× T4: dense and hybrid models fully on one GPU** ([EXP-C0001](results/colab/experiments/EXP-C0001/conclusion.md), [EXP-C0002](results/colab/experiments/EXP-C0002/conclusion.md), [EXP-C0003](results/colab/experiments/EXP-C0003/conclusion.md))
 
@@ -54,7 +54,7 @@ orchestration/  agent roster and status/telemetry files read by the dashboards
 
 ## Reproduce
 - **Colab:** follow [docs/COLAB_SETUP.md](docs/COLAB_SETUP.md). Run `bash scripts/bootstrap-colab.sh` in the runtime (it builds llama.cpp for sm_75, ~84 min; a [prebuilt sm_75 tarball](https://github.com/qhukz13/InferenceLab/releases/tag/llamacpp-42db93ea2-sm75-cu130-r1) is available but not yet verified on Colab), then `python benchmarks/run_llama_bench.py --bin /content/llama.cpp/build/bin --model <gguf> --suite benchmarks/suites/single-gpu-small.json --out <dir> --abba 2`.
-- **Kaggle:** follow [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md). Run `scripts/kaggle.sh push build`, then `push run`, then `fetch run` (needs the official Kaggle CLI and your own token).
+- **Kaggle:** follow [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md). Run `scripts/kaggle.sh push build`, then `push run`, then `fetch run`. For Qwen4-35B-A3B add `-lm none -lzm off` (see EXP-K0002) (needs the official Kaggle CLI and your own token).
 
 ## How the work is organised
 Three AI agents work together in [Morphy](https://www.appmorphy.com): an orchestrator plus one worker per platform. Each worker has its own git worktree and branch (`morphy/colab-worker`, `morphy/kaggle-worker`). The orchestrator reviews results against the methodology and merges into `main` only what is tested and reviewed. The task board is [handoff/ROADMAP.md](handoff/ROADMAP.md) and the decisions are in [handoff/DECISIONS.md](handoff/DECISIONS.md).
