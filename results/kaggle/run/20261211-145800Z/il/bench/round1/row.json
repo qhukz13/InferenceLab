@@ -1,0 +1,57 @@
+{
+  "name": "row",
+  "cmd": [
+    "/tmp/il/llama/bin/llama-bench",
+    "-m",
+    "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-o",
+    "json",
+    "-ngl",
+    "99",
+    "-fa",
+    "1",
+    "-p",
+    "512",
+    "-n",
+    "128",
+    "-d",
+    "0,4096",
+    "-r",
+    "3",
+    "-sm",
+    "row"
+  ],
+  "status": "exit 1",
+  "wall_s": 1.1,
+  "monitor": {
+    "peak_gpu_mem_mib": {
+      "0": 105.0,
+      "1": 105.0
+    },
+    "peak_gpu_mem_delta_mib": {
+      "0": 105.0,
+      "1": 105.0
+    },
+    "peak_rss_mib": 405.9,
+    "max_power_w": {
+      "0": 40.42,
+      "1": 41.38
+    },
+    "max_temp_c": {
+      "0": 59.0,
+      "1": 69.0
+    },
+    "mean_util_pct": {
+      "0": 1.5,
+      "1": 0.5
+    },
+    "busy_samples": {},
+    "median_sm_mhz_busy": {},
+    "min_sm_mhz_busy": {},
+    "throttle_reasons_busy": {}
+  },
+  "llama_bench": [],
+  "env": {
+    "CUDA_VISIBLE_DEVICES": null
+  }
+}

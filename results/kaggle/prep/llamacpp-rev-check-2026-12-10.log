@@ -1,0 +1,22 @@
+2026-12-10T21:00:42Z
+# source: GitHub REST API via gh, repo ggml-org/llama.cpp
+$ gh api repos/ggml-org/llama.cpp/commits/03ab4fa02a8cedfb6f2ff5b26245df9319179502
+{"date":"2026-12-10T18:26:37Z","msg":"hexagon: add IQ4_XS support (#34280)","parents":["42db93ea2bf0b25015d3daa2013a007dd565610b"],"sha":"03ab4fa02a8cedfb6f2ff5b26245df9319179502"}
+$ gh api repos/ggml-org/llama.cpp/commits/42db93ea2bf0b25015d3daa2013a007dd565610b
+{"date":"2026-12-10T17:23:13Z","msg":"model: add Dspark Spark2.5 support (#34316)","parents":["ab8c2a34c0aa7731a7c7e79892cf18989d0c56ec"],"sha":"42db93ea2bf0b25015d3daa2013a007dd565610b"}
+$ gh api repos/ggml-org/llama.cpp/compare/42db93ea2bf0b25015d3daa2013a007dd565610b...03ab4fa02a8cedfb6f2ff5b26245df9319179502
+{"ahead_by":1,"behind_by":0,"files":["docs/backend/snapdragon/developer.md","ggml/src/ggml-hexagon/ggml-hexagon.cpp","ggml/src/ggml-hexagon/htp-kparams.cpp","ggml/src/ggml-hexagon/htp-repack.cpp","ggml/src/ggml-hexagon/htp-repack.h","ggml/src/ggml-hexagon/htp/hmx-mm-w8a8-kernels.h","ggml/src/ggml-hexagon/htp/htp-ops.h","ggml/src/ggml-hexagon/htp/htp-tensor.h","ggml/src/ggml-hexagon/htp/matmul-hmx-f16.c","ggml/src/ggml-hexagon/htp/matmul-hvx.c","ggml/src/ggml-hexagon/htp/matmul-ops.h"],"merge_base":"42db93ea2bf0b25015d3daa2013a007dd565610b","status":"ahead"}
+$ gh api repos/ggml-org/llama.cpp/contents/src/models/qwen4exp.cpp?ref=03ab4fa02a8cedfb6f2ff5b26245df9319179502
+{"blob_sha":"29950e3ae7bd54c6a16f44547bfdf9ba15f8907b","html_url":"https://github.com/ggml-org/llama.cpp/blob/03ab4fa02a8cedfb6f2ff5b26245df9319179502/src/models/qwen4exp.cpp","path":"src/models/qwen4exp.cpp","size":79888}
+$ gh api repos/ggml-org/llama.cpp/contents/src/models/qwen4exp.cpp?ref=42db93ea2bf0b25015d3daa2013a007dd565610b
+{"blob_sha":"29950e3ae7bd54c6a16f44547bfdf9ba15f8907b","html_url":"https://github.com/ggml-org/llama.cpp/blob/42db93ea2bf0b25015d3daa2013a007dd565610b/src/models/qwen4exp.cpp","path":"src/models/qwen4exp.cpp","size":79888}
+$ grep -n qwen4 src/llama-arch.cpp @ 03ab4fa02a8cedfb6f2ff5b26245df9319179502
+50:    { LLM_ARCH_QWEN4EXP,         "qwen4exp"         },
+1521:        case LLM_ARCH_QWEN4EXP:
+1554:        case LLM_ARCH_QWEN4EXP:
+$ grep -n qwen4 src/llama-arch.cpp @ 42db93ea2bf0b25015d3daa2013a007dd565610b
+50:    { LLM_ARCH_QWEN4EXP,         "qwen4exp"         },
+1521:        case LLM_ARCH_QWEN4EXP:
+1554:        case LLM_ARCH_QWEN4EXP:
+# model GGUF general.architecture (results/models/qwen4-35b-a3b-Q4_K_M-ggml-org.json):
+qwen4exp

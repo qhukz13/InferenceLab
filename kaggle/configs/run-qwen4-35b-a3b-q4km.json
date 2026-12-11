@@ -1,13 +1,34 @@
 {
+  "id": "EXP-K0001",
   "experiment": "EXP-K0001 dual-T4 baseline: Qwen4-35B-A3B Q4_K_M fully GPU-resident, split-mode comparison",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "Qwen4-35B-A3B Q4_K_M runs fully GPU-resident on 2x T4 with -sm layer (GPU-side weights ~19.4 GiB [E], PLE table stays in host RAM by design). row, tensor and 1 GPU + -ncmoe 18 are measured against layer (pp512, tg128 at depth 0 and 4096, 3 reps); perplexity of tensor equals layer within noise.",
+  "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
   "model": {
     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
     "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "quant": "Q4_K_M",
     "allow_patterns": ["Qwen4-35B-A3B-Q4_K_M-*.gguf"],
+    "expect_bytes": {
+      "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 10948032,
+      "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 27989660224,
+      "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 4897230240
+    },
     "need_gib": 33
   },
   "suite": "multi-gpu-split",
-  "bench_timeout_s": 3600,
+  "context": "llama-bench -p 512 -n 128 -d 0,4096 (suite common args), -r 3 per round x 2 ABBA rounds; perplexity -c 512",
+  "sampling": "llama-bench: n/a; smoke: --temp 0 --seed 42",
+  "reps": 3,
+  "baseline_ref": null,
+  "changed": "none (baseline)",
+  "max_run_min": 100,
+  "download_timeout_s": 1800,
+  "bench_config_timeout_s": 900,
+  "bench_abba": 2,
+  "bench_timeout_s": 4800,
+  "ppl_reserve_s": 900,
+  "ppl_dataset": {"repo": "ggml-org/ci", "revision": "927b3642933080f1b0e811e2f916e14c292992f9", "file": "wikitext-2-raw-v1.zip"},
   "ppl_split_modes": ["layer", "tensor"],
   "ppl_chunks": 32
 }

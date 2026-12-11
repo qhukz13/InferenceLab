@@ -1,0 +1,175 @@
+[
+  {
+    "config": "layer",
+    "test": "pp512",
+    "tps": 493.17,
+    "stddev": 524.85,
+    "within_run_sd_max": 3.32,
+    "between_run_sd": 524.85,
+    "spread_pct": 150.5,
+    "runs": [
+      122.05,
+      864.3
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "layer",
+    "test": "tg128",
+    "tps": 42.33,
+    "stddev": 10.22,
+    "within_run_sd_max": 1.57,
+    "between_run_sd": 10.22,
+    "spread_pct": 34.2,
+    "runs": [
+      35.1,
+      49.56
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "layer",
+    "test": "pp512@d4096",
+    "tps": 470.72,
+    "stddev": 495.14,
+    "within_run_sd_max": 4.87,
+    "between_run_sd": 495.14,
+    "spread_pct": 148.8,
+    "runs": [
+      120.6,
+      820.84
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "layer",
+    "test": "tg128@d4096",
+    "tps": 41.79,
+    "stddev": 9.49,
+    "within_run_sd_max": 1.32,
+    "between_run_sd": 9.49,
+    "spread_pct": 32.1,
+    "runs": [
+      35.08,
+      48.5
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "row",
+    "test": "-",
+    "status": "no successful round"
+  },
+  {
+    "config": "tensor",
+    "test": "pp512",
+    "tps": 1253.36,
+    "stddev": 41.27,
+    "within_run_sd_max": 10.96,
+    "between_run_sd": 41.27,
+    "spread_pct": 4.7,
+    "runs": [
+      1282.54,
+      1224.18
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "tensor",
+    "test": "tg128",
+    "tps": 51.72,
+    "stddev": 0.97,
+    "within_run_sd_max": 0.38,
+    "between_run_sd": 0.97,
+    "spread_pct": 2.6,
+    "runs": [
+      52.41,
+      51.04
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "tensor",
+    "test": "pp512@d4096",
+    "tps": 1120.77,
+    "stddev": 67.86,
+    "within_run_sd_max": 67.86,
+    "between_run_sd": 31.64,
+    "spread_pct": 4.0,
+    "runs": [
+      1143.14,
+      1098.4
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "tensor",
+    "test": "tg128@d4096",
+    "tps": 49.32,
+    "stddev": 1.09,
+    "within_run_sd_max": 0.24,
+    "between_run_sd": 1.09,
+    "spread_pct": 3.1,
+    "runs": [
+      50.09,
+      48.55
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "pp512",
+    "tps": 313.51,
+    "stddev": 7.0,
+    "within_run_sd_max": 5.12,
+    "between_run_sd": 7.0,
+    "spread_pct": 3.2,
+    "runs": [
+      318.46,
+      308.56
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "tg128",
+    "tps": 23.49,
+    "stddev": 0.38,
+    "within_run_sd_max": 0.1,
+    "between_run_sd": 0.38,
+    "spread_pct": 2.3,
+    "runs": [
+      23.76,
+      23.22
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "pp512@d4096",
+    "tps": 325.0,
+    "stddev": 2.55,
+    "within_run_sd_max": 2.55,
+    "between_run_sd": 0.84,
+    "spread_pct": 0.4,
+    "runs": [
+      325.59,
+      324.4
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "tg128@d4096",
+    "tps": 23.08,
+    "stddev": 0.23,
+    "within_run_sd_max": 0.23,
+    "between_run_sd": 0.1,
+    "spread_pct": 0.6,
+    "runs": [
+      23.01,
+      23.15
+    ],
+    "n_runs": 2
+  }
+]

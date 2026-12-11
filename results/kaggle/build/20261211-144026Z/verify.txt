@@ -1,0 +1,84 @@
+# Build v2 verification (Kaggle Worker, 2026-12-11T14:41:42Z); tarball downloaded outside the repo (binaries are not committed)
+kernel: inferencelab-llamacpp-build v2, CPU-only (enable_gpu=false), pushed at git 2a3c197; 0 GPU-min
+$ sha256sum llamacpp-sm75-42db93ea2b.tar.gz
+762b2a69b43c98f936e8052d646a2403ee35a2aa47e25c0a4b5271054cd7ed90  llamacpp-sm75-42db93ea2b.tar.gz
+size_bytes 436166541
+$ tar -tzvf (size name)
+0 bin/
+104221352 bin/llama-bench
+104117568 bin/llama-perplexity
+104021560 bin/llama-fit-params
+112924576 bin/llama-cli
+97893864 bin/llama-gguf-split
+112756624 bin/llama-server
+104072264 bin/llama-completion
+3534 build-info.json
+$ readelf -d bin/llama-bench (NEEDED, RUNPATH)
+(NEEDED)             Shared library: [libssl.so.3]
+(NEEDED)             Shared library: [libcrypto.so.3]
+(NEEDED)             Shared library: [libgomp.so.1]
+(NEEDED)             Shared library: [libcudart.so.13]
+(NEEDED)             Shared library: [libcublas.so.13]
+(NEEDED)             Shared library: [libcublasLt.so.13]
+(NEEDED)             Shared library: [libcuda.so.1]
+(NEEDED)             Shared library: [libnccl.so.2]
+(NEEDED)             Shared library: [libstdc++.so.6]
+(NEEDED)             Shared library: [libm.so.6]
+(NEEDED)             Shared library: [libgcc_s.so.1]
+(NEEDED)             Shared library: [libc.so.6]
+(NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+(RUNPATH)            Library runpath: [/usr/local/cuda/lib64:]
+$ readelf -d bin/llama-cli (NEEDED, RUNPATH)
+(NEEDED)             Shared library: [libssl.so.3]
+(NEEDED)             Shared library: [libcrypto.so.3]
+(NEEDED)             Shared library: [libgomp.so.1]
+(NEEDED)             Shared library: [libcudart.so.13]
+(NEEDED)             Shared library: [libcublas.so.13]
+(NEEDED)             Shared library: [libcublasLt.so.13]
+(NEEDED)             Shared library: [libcuda.so.1]
+(NEEDED)             Shared library: [libnccl.so.2]
+(NEEDED)             Shared library: [libstdc++.so.6]
+(NEEDED)             Shared library: [libm.so.6]
+(NEEDED)             Shared library: [libgcc_s.so.1]
+(NEEDED)             Shared library: [libc.so.6]
+(NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+(RUNPATH)            Library runpath: [/usr/local/cuda/lib64:]
+$ readelf -d bin/llama-perplexity (NEEDED, RUNPATH)
+(NEEDED)             Shared library: [libssl.so.3]
+(NEEDED)             Shared library: [libcrypto.so.3]
+(NEEDED)             Shared library: [libgomp.so.1]
+(NEEDED)             Shared library: [libcudart.so.13]
+(NEEDED)             Shared library: [libcublas.so.13]
+(NEEDED)             Shared library: [libcublasLt.so.13]
+(NEEDED)             Shared library: [libcuda.so.1]
+(NEEDED)             Shared library: [libnccl.so.2]
+(NEEDED)             Shared library: [libstdc++.so.6]
+(NEEDED)             Shared library: [libm.so.6]
+(NEEDED)             Shared library: [libgcc_s.so.1]
+(NEEDED)             Shared library: [libc.so.6]
+(NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+(RUNPATH)            Library runpath: [/usr/local/cuda/lib64:]
+$ readelf -d bin/llama-completion (NEEDED, RUNPATH)
+(NEEDED)             Shared library: [libssl.so.3]
+(NEEDED)             Shared library: [libcrypto.so.3]
+(NEEDED)             Shared library: [libgomp.so.1]
+(NEEDED)             Shared library: [libcudart.so.13]
+(NEEDED)             Shared library: [libcublas.so.13]
+(NEEDED)             Shared library: [libcublasLt.so.13]
+(NEEDED)             Shared library: [libcuda.so.1]
+(NEEDED)             Shared library: [libnccl.so.2]
+(NEEDED)             Shared library: [libstdc++.so.6]
+(NEEDED)             Shared library: [libm.so.6]
+(NEEDED)             Shared library: [libgcc_s.so.1]
+(NEEDED)             Shared library: [libc.so.6]
+(NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+(RUNPATH)            Library runpath: [/usr/local/cuda/lib64:]
+# gate (kaggle/EXP-K0001-plan.md 'Before pushing' step 2), from build-info.json:
+PASS rev == 42db93ea2bf0b25015d3daa2013a007dd565610b
+PASS cuda_elf_archs == [sm_75]
+PASS NCCL library present
+PASS ldd: only libcuda.so.1 unresolved
+PASS tarball has llama-bench, llama-cli, llama-perplexity
+unresolved: ['libcuda.so.1 => not found']
+nvcc: Build cuda_13.0.r13.0/compiler.36424714_0
+build_s 3053.2 total_s 3200.0 apt_s 131.2 host Intel(R) Xeon(R) CPU @ 2.20GHz 4 vCPU

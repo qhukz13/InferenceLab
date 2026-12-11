@@ -1,0 +1,196 @@
+{
+  "kind": "kaggle-cpu-toolchain-probe",
+  "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+  "started": "2026-12-10T21:03:09Z",
+  "checks": {
+    "os": {
+      "rc": 0,
+      "out": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\n6.18.55+\n",
+      "s": 0.0
+    },
+    "cpu": {
+      "rc": 0,
+      "out": "4\nCPU(s):                                  4\nModel name:                              AMD EPYC 7B12\nThread(s) per core:                      2\n      4 avx2\n      4 f16c\n      4 fma\n",
+      "s": 0.0
+    },
+    "mem": {
+      "rc": 0,
+      "out": "               total        used        free      shared  buff/cache   available\nMem:              31           0          26           0           4          30\nSwap:              0           0           0\n",
+      "s": 0.0
+    },
+    "disk": {
+      "rc": 1,
+      "out": "df: /kaggle/tmp: No such file or directory\nFilesystem      Size  Used Avail Use% Mounted on\noverlay         8.0T  5.6T  2.5T  70% /\noverlay         8.0T  5.6T  2.5T  70% /\n/dev/loop2       20G  116K   20G   1% /kaggle/working\n",
+      "s": 0.0
+    },
+    "nvidia_smi": {
+      "rc": 0,
+      "out": "/bin/sh: 1: nvidia-smi: not found\n",
+      "s": 0.0
+    },
+    "cuda_dirs": {
+      "rc": 2,
+      "out": "ls: cannot access '/usr/local/cuda*': No such file or directory\nls: cannot access '/usr/lib/cuda': No such file or directory\nls: cannot access '/usr/local/nvidia': No such file or directory\n",
+      "s": 0.0
+    },
+    "nvcc_version": {
+      "rc": 127,
+      "out": "/bin/sh: 1: nvcc: not found\n/bin/sh: 1: /usr/local/cuda/bin/nvcc: not found\n",
+      "s": 0.0
+    },
+    "nvcc_find": {
+      "rc": 0,
+      "out": "",
+      "s": 41.4
+    },
+    "headers": {
+      "rc": 0,
+      "out": "/usr/local/lib/python3.13/dist-packages/tensorflow/include/third_party/gpus/cuda/include/cuda_runtime.h\n/usr/local/lib/python3.13/dist-packages/tensorflow/include/third_party/gpus/cuda/include/cublas_v2.h\n/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_cublas/include/cublas_v2.h\n/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_nccl/include/nccl.h\n/usr/local/lib/python3.13/dist-packages/tensorflow/include/external/cuda_cudart/include/cuda_runtime.h\n/usr/local/lib/python3.13/dist-packages/torch/include/torch/csrc/cuda/nccl.h\n/usr/local/lib/python3.13/dist-packages/nvidia/nccl/include/nccl.h\n",
+      "s": 1.8
+    },
+    "libs": {
+      "rc": 0,
+      "out": "/usr/local/lib/python3.13/dist-packages/nvidia/nccl/lib/libnccl.so.2\n",
+      "s": 2.2
+    },
+    "pip_cuda": {
+      "rc": 0,
+      "out": "nvidia-nccl-cu13                      2.32.3\npytorch-ignite                        0.5.5\npytorch-lightning                     2.6.6\ntorch                                 2.11.0+cpu\ntorchao                               0.10.0\ntorchaudio                            2.11.0+cpu\ntorchcodec                            0.11.0+cpu\ntorchdata                             0.11.0\ntorchinfo                             1.8.0\ntorchmetrics                          1.9.0\ntorchsummary                          1.5.1\ntorchtune                             0.6.1\ntorchvision                           0.26.0+cpu\n",
+      "s": 2.7
+    },
+    "torch": {
+      "rc": 0,
+      "out": "2.11.0+cpu None False\n",
+      "s": 3.9
+    },
+    "toolchain": {
+      "rc": 0,
+      "out": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\ng++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\ncmake version 3.31.10\ngit version 2.43.0\n1.13.2.git.kitware.jobserver-pipe-1\n/bin/sh: 1: ccache: not found\n",
+      "s": 0.4
+    },
+    "apt_nvidia_repo": {
+      "rc": 0,
+      "out": "",
+      "s": 0.0
+    },
+    "apt_cuda_pkgs": {
+      "rc": 0,
+      "out": "libnccl-dev:\n  Installed: (none)\n  Candidate: 2.18.5-1-2\n  Version table:\n     2.18.5-1-2 500\n        500 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages\n",
+      "s": 1.6
+    },
+    "pip_index_nvcc": {
+      "rc": 0,
+      "out": "nvidia-cuda-nvcc (13.5.79)\nAvailable versions: 13.5.79, 13.5.37, 13.4.92, 13.4.59, 13.3.73, 13.3.33, 13.2.86, 13.2.78, 13.2.51, 13.1.115, 13.1.80, 13.0.88, 13.0.48\nnvidia-cuda-nvcc-cu12 (12.9.86)\nAvailable versions: 12.9.86, 12.9.41, 12.8.93, 12.8.61, 12.6.85, 12.6.77, 12.6.68, 12.6.20, 12.5.82, 12.5.40, 12.4.131, 12.4.99, 12.3.107, 12.3.103, 12.3.52, 12.2.140, 12.2.128, 12.2.91, 12.1.105, 12.1.66, 12.0.140, 12.0.76\n",
+      "s": 1.4
+    }
+  },
+  "env": {
+    "PATH": "/opt/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin",
+    "LD_LIBRARY_PATH": null,
+    "LIBRARY_PATH": null,
+    "CPATH": null,
+    "CUDA_HOME": null,
+    "CUDA_PATH": null,
+    "CUDA_VERSION": null,
+    "NVIDIA_VISIBLE_DEVICES": null,
+    "NVIDIA_DRIVER_CAPABILITIES": null,
+    "NCCL_ROOT": null,
+    "KAGGLE_KERNEL_RUN_TYPE": "Batch",
+    "KAGGLE_DOCKER_IMAGE": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+    "GIT_COMMIT": "e1dbc17d22696985bdb211f21528cdaa04c319f5",
+    "BUILD_DATE": "20261117-122508"
+  },
+  "env_names": [
+    "BUILD_DATE",
+    "CLOUDSDK_CONFIG",
+    "CLOUDSDK_PYTHON",
+    "COLAB_FILE_HANDLER_ADDR",
+    "COLAB_HUMAN_READABLE_NODE_LOGS",
+    "COLAB_IMAGE_TYPE",
+    "COLAB_JUPYTER_ALLOW_ORIGIN_PAT",
+    "COLAB_JUPYTER_IP",
+    "COLAB_KERNEL_MANAGER_PROXY_PORT",
+    "COLAB_LANGUAGE_SERVER_PROXY",
+    "COLAB_RELEASE_TAG",
+    "COLAB_WARMUP_DEFAULTS",
+    "DEBIAN_FRONTEND",
+    "ENV",
+    "GIT_COMMIT",
+    "HOME",
+    "HOSTNAME",
+    "KAGGLE_API_V1_TOKEN",
+    "KAGGLE_CONTAINER_NAME",
+    "KAGGLE_DATA_PROXY_PROJECT",
+    "KAGGLE_DATA_PROXY_TOKEN",
+    "KAGGLE_DATA_PROXY_URL",
+    "KAGGLE_DOCKER_IMAGE",
+    "KAGGLE_GCP_ZONE",
+    "KAGGLE_GRPC_DATA_PROXY_URL",
+    "KAGGLE_KERNEL_INTEGRATIONS",
+    "KAGGLE_KERNEL_RUN_TYPE",
+    "KAGGLE_URL_BASE",
+    "KAGGLE_USER_SECRETS_TOKEN",
+    "KMP_LISTEN_PORT",
+    "KMP_TARGET_PORT",
+    "LANG",
+    "LANGUAGE",
+    "LAST_FORCED_REBUILD",
+    "LC_ALL",
+    "MKL_THREADING_LAYER",
+    "PATH",
+    "PWD",
+    "PYTHONPATH",
+    "PYTHONUSERBASE",
+    "PYTHONUTF8",
+    "SHELL",
+    "SHLVL",
+    "TCLLIBPATH",
+    "TESSERACT_PATH",
+    "TF_CPP_MIN_LOG_LEVEL",
+    "TF_FORCE_GPU_ALLOW_GROWTH",
+    "UV_BREAK_SYSTEM_PACKAGES",
+    "UV_BUILD_CONSTRAINT",
+    "UV_CONSTRAINT",
+    "UV_INSTALL_DIR",
+    "UV_SYSTEM_PYTHON",
+    "VM_GCE_METADATA_HOST"
+  ],
+  "sm75_compile": {
+    "rc": null,
+    "out": "skipped: no nvcc"
+  },
+  "llama_fetch": {
+    "rc": 0,
+    "out": "42db93ea2bf0b25015d3daa2013a007dd565610b 2026-12-10T18:23:13+01:00 model: add Dspark Spark2.5 support (#34316)\n",
+    "s": 6.2
+  },
+  "llama_configure": {
+    "rc": 1,
+    "s": 1.8,
+    "flags": [
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=75",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "key_lines": [
+      "-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF",
+      "-- Could not find nvcc, please set CUDAToolkit_ROOT.",
+      "CMake Error at ggml/src/ggml-cuda/CMakeLists.txt:266 (message):",
+      "  CUDA Toolkit not found",
+      "-- Configuring incomplete, errors occurred!"
+    ]
+  },
+  "llama_cmake_cache": {
+    "rc": 0,
+    "out": "CUDAToolkit_NVCC_EXECUTABLE:FILEPATH=CUDAToolkit_NVCC_EXECUTABLE-NOTFOUND\nCUDAToolkit_SENTINEL_FILE:FILEPATH=CUDAToolkit_SENTINEL_FILE-NOTFOUND\n",
+    "s": 0.0
+  },
+  "finished": "2026-12-10T21:04:13Z"
+}

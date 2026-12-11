@@ -1,0 +1,516 @@
+{
+  "suite": "multi-gpu-split",
+  "abba_rounds": 2,
+  "stddev_rule": "summary stddev = max(within-run sd, between-run sd) (METHODOLOGY 'Run order and power caps')",
+  "summary": [
+    {
+      "config": "layer",
+      "test": "pp512",
+      "tps": 493.17,
+      "stddev": 524.85,
+      "within_run_sd_max": 3.32,
+      "between_run_sd": 524.85,
+      "spread_pct": 150.5,
+      "runs": [
+        122.05,
+        864.3
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "layer",
+      "test": "tg128",
+      "tps": 42.33,
+      "stddev": 10.22,
+      "within_run_sd_max": 1.57,
+      "between_run_sd": 10.22,
+      "spread_pct": 34.2,
+      "runs": [
+        35.1,
+        49.56
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "layer",
+      "test": "pp512@d4096",
+      "tps": 470.72,
+      "stddev": 495.14,
+      "within_run_sd_max": 4.87,
+      "between_run_sd": 495.14,
+      "spread_pct": 148.8,
+      "runs": [
+        120.6,
+        820.84
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "layer",
+      "test": "tg128@d4096",
+      "tps": 41.79,
+      "stddev": 9.49,
+      "within_run_sd_max": 1.32,
+      "between_run_sd": 9.49,
+      "spread_pct": 32.1,
+      "runs": [
+        35.08,
+        48.5
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "row",
+      "test": "-",
+      "status": "no successful round"
+    },
+    {
+      "config": "tensor",
+      "test": "pp512",
+      "tps": 1253.36,
+      "stddev": 41.27,
+      "within_run_sd_max": 10.96,
+      "between_run_sd": 41.27,
+      "spread_pct": 4.7,
+      "runs": [
+        1282.54,
+        1224.18
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "tensor",
+      "test": "tg128",
+      "tps": 51.72,
+      "stddev": 0.97,
+      "within_run_sd_max": 0.38,
+      "between_run_sd": 0.97,
+      "spread_pct": 2.6,
+      "runs": [
+        52.41,
+        51.04
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "tensor",
+      "test": "pp512@d4096",
+      "tps": 1120.77,
+      "stddev": 67.86,
+      "within_run_sd_max": 67.86,
+      "between_run_sd": 31.64,
+      "spread_pct": 4.0,
+      "runs": [
+        1143.14,
+        1098.4
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "tensor",
+      "test": "tg128@d4096",
+      "tps": 49.32,
+      "stddev": 1.09,
+      "within_run_sd_max": 0.24,
+      "between_run_sd": 1.09,
+      "spread_pct": 3.1,
+      "runs": [
+        50.09,
+        48.55
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "single_gpu_cpu_moe",
+      "test": "pp512",
+      "tps": 313.51,
+      "stddev": 7.0,
+      "within_run_sd_max": 5.12,
+      "between_run_sd": 7.0,
+      "spread_pct": 3.2,
+      "runs": [
+        318.46,
+        308.56
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "single_gpu_cpu_moe",
+      "test": "tg128",
+      "tps": 23.49,
+      "stddev": 0.38,
+      "within_run_sd_max": 0.1,
+      "between_run_sd": 0.38,
+      "spread_pct": 2.3,
+      "runs": [
+        23.76,
+        23.22
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "single_gpu_cpu_moe",
+      "test": "pp512@d4096",
+      "tps": 325.0,
+      "stddev": 2.55,
+      "within_run_sd_max": 2.55,
+      "between_run_sd": 0.84,
+      "spread_pct": 0.4,
+      "runs": [
+        325.59,
+        324.4
+      ],
+      "n_runs": 2
+    },
+    {
+      "config": "single_gpu_cpu_moe",
+      "test": "tg128@d4096",
+      "tps": 23.08,
+      "stddev": 0.23,
+      "within_run_sd_max": 0.23,
+      "between_run_sd": 0.1,
+      "spread_pct": 0.6,
+      "runs": [
+        23.01,
+        23.15
+      ],
+      "n_runs": 2
+    }
+  ],
+  "configs": {
+    "layer": [
+      {
+        "round": "round1",
+        "status": "ok",
+        "wall_s": 98.3,
+        "peak_gpu_mem_mib": {
+          "0": 10629.0,
+          "1": 10589.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 10629.0,
+          "1": 10589.0
+        },
+        "peak_rss_mib": 20838.1,
+        "median_sm_mhz_busy": {
+          "0": 1335.0,
+          "1": 1537.5
+        },
+        "min_sm_mhz_busy": {
+          "0": 765.0,
+          "1": 1065.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 6,
+            "0x0000000000000000": 5
+          },
+          "1": {
+            "0x0000000000000004": 6,
+            "0x0000000000000000": 2
+          }
+        },
+        "max_power_w": {
+          "0": 70.04,
+          "1": 70.89
+        },
+        "max_temp_c": {
+          "0": 59.0,
+          "1": 69.0
+        },
+        "mean_util_pct": {
+          "0": 14.7,
+          "1": 13.5
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm layer",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round1/layer.json"
+      },
+      {
+        "round": "round2",
+        "status": "ok",
+        "wall_s": 31.7,
+        "peak_gpu_mem_mib": {
+          "0": 10629.0,
+          "1": 10589.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 10629.0,
+          "1": 10589.0
+        },
+        "peak_rss_mib": 20838.3,
+        "median_sm_mhz_busy": {
+          "1": 1470.0,
+          "0": 1477.5
+        },
+        "min_sm_mhz_busy": {
+          "1": 945.0,
+          "0": 855.0
+        },
+        "throttle_reasons_busy": {
+          "1": {
+            "0x0000000000000004": 30,
+            "0x0000000000000000": 3
+          },
+          "0": {
+            "0x0000000000000004": 11,
+            "0x0000000000000000": 1
+          }
+        },
+        "max_power_w": {
+          "0": 81.94,
+          "1": 84.38
+        },
+        "max_temp_c": {
+          "0": 80.0,
+          "1": 80.0
+        },
+        "mean_util_pct": {
+          "0": 44.4,
+          "1": 42.8
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm layer",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round2/layer.json"
+      }
+    ],
+    "row": [
+      {
+        "round": "round1",
+        "status": "exit 1",
+        "wall_s": 1.1,
+        "peak_gpu_mem_mib": {
+          "0": 105.0,
+          "1": 105.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 105.0,
+          "1": 105.0
+        },
+        "peak_rss_mib": 405.9,
+        "median_sm_mhz_busy": {},
+        "min_sm_mhz_busy": {},
+        "throttle_reasons_busy": {},
+        "max_power_w": {
+          "0": 40.42,
+          "1": 41.38
+        },
+        "max_temp_c": {
+          "0": 59.0,
+          "1": 69.0
+        },
+        "mean_util_pct": {
+          "0": 1.5,
+          "1": 0.5
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm row",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round1/row.json"
+      },
+      {
+        "round": "round2",
+        "status": "exit 1",
+        "wall_s": 1.2,
+        "peak_gpu_mem_mib": {
+          "0": 105.0,
+          "1": 105.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 105.0,
+          "1": 105.0
+        },
+        "peak_rss_mib": 402.3,
+        "median_sm_mhz_busy": {},
+        "min_sm_mhz_busy": {},
+        "throttle_reasons_busy": {},
+        "max_power_w": {
+          "0": 48.98,
+          "1": 45.76
+        },
+        "max_temp_c": {
+          "0": 79.0,
+          "1": 81.0
+        },
+        "mean_util_pct": {
+          "0": 2.0,
+          "1": 4.3
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm row",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round2/row.json"
+      }
+    ],
+    "single_gpu_cpu_moe": [
+      {
+        "round": "round1",
+        "status": "ok",
+        "wall_s": 63.7,
+        "peak_gpu_mem_mib": {
+          "0": 12959.0,
+          "1": 105.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 12959.0,
+          "1": 105.0
+        },
+        "peak_rss_mib": 12553.6,
+        "median_sm_mhz_busy": {
+          "0": 1545.0
+        },
+        "min_sm_mhz_busy": {
+          "0": 900.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 30,
+            "0x0000000000000000": 9
+          }
+        },
+        "max_power_w": {
+          "0": 83.46,
+          "1": 46.35
+        },
+        "max_temp_c": {
+          "0": 81.0,
+          "1": 77.0
+        },
+        "mean_util_pct": {
+          "0": 50.2,
+          "1": 0.0
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm none -mg 0 -ncmoe 18",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round1/single_gpu_cpu_moe.json"
+      },
+      {
+        "round": "round2",
+        "status": "ok",
+        "wall_s": 64.6,
+        "peak_gpu_mem_mib": {
+          "0": 12959.0,
+          "1": 105.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 12959.0,
+          "1": 105.0
+        },
+        "peak_rss_mib": 13062.6,
+        "median_sm_mhz_busy": {
+          "0": 1567.5
+        },
+        "min_sm_mhz_busy": {
+          "0": 810.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 32,
+            "0x0000000000000000": 12
+          }
+        },
+        "max_power_w": {
+          "0": 98.58,
+          "1": 31.39
+        },
+        "max_temp_c": {
+          "0": 80.0,
+          "1": 73.0
+        },
+        "mean_util_pct": {
+          "0": 50.2,
+          "1": 0.0
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm none -mg 0 -ncmoe 18",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round2/single_gpu_cpu_moe.json"
+      }
+    ],
+    "tensor": [
+      {
+        "round": "round1",
+        "status": "ok",
+        "wall_s": 33.6,
+        "peak_gpu_mem_mib": {
+          "0": 11233.0,
+          "1": 11233.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 11233.0,
+          "1": 11233.0
+        },
+        "peak_rss_mib": 20842.8,
+        "median_sm_mhz_busy": {
+          "0": 1395.0,
+          "1": 1320.0
+        },
+        "min_sm_mhz_busy": {
+          "0": 1080.0,
+          "1": 1035.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 39,
+            "0x0000000000000000": 1
+          },
+          "1": {
+            "0x0000000000000004": 38
+          }
+        },
+        "max_power_w": {
+          "0": 73.09,
+          "1": 75.97
+        },
+        "max_temp_c": {
+          "0": 69.0,
+          "1": 78.0
+        },
+        "mean_util_pct": {
+          "0": 66.8,
+          "1": 65.1
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm tensor",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round1/tensor.json"
+      },
+      {
+        "round": "round2",
+        "status": "ok",
+        "wall_s": 33.4,
+        "peak_gpu_mem_mib": {
+          "0": 11233.0,
+          "1": 11233.0
+        },
+        "peak_gpu_mem_delta_mib": {
+          "0": 11233.0,
+          "1": 11233.0
+        },
+        "peak_rss_mib": 20843.1,
+        "median_sm_mhz_busy": {
+          "0": 1275.0,
+          "1": 1290.0
+        },
+        "min_sm_mhz_busy": {
+          "0": 975.0,
+          "1": 975.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 38,
+            "0x0000000000000000": 2
+          },
+          "1": {
+            "0x0000000000000004": 38,
+            "0x0000000000000000": 1
+          }
+        },
+        "max_power_w": {
+          "0": 80.03,
+          "1": 81.89
+        },
+        "max_temp_c": {
+          "0": 80.0,
+          "1": 82.0
+        },
+        "mean_util_pct": {
+          "0": 68.2,
+          "1": 67.1
+        },
+        "cmd": "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -d 0,4096 -r 3 -sm tensor",
+        "raw": "results/kaggle/run/20261211-145800Z/il/bench/round2/tensor.json"
+      }
+    ]
+  },
+  "raw": "results/kaggle/run/20261211-145800Z/il/bench"
+}

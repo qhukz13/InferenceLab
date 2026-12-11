@@ -13,3 +13,5 @@ __pycache__/
 *.token
 *.tar.gz
 results/**/*.gguf
+# Kaggle build-kernel logs/JSON are evidence (tarballs stay ignored via *.tar.gz)
+!results/kaggle/build/

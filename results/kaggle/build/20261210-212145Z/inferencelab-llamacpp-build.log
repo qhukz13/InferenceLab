@@ -1,0 +1,24 @@
+[{"stream_name":"stdout","time":1.289080157,"data":"$ cd /tmp \u0026\u0026 curl -fsSLO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb \u0026\u0026 dpkg -i cuda-keyring_1.1-1_all.deb \u003e /kaggle/working/apt.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":3.156123881,"data":"$ apt-get update \u003e\u003e /kaggle/working/apt.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":9.128092746,"data":"$ apt-get install -y --no-install-recommends cuda-nvcc-13-0=13.0.88-1 cuda-crt-13-0=13.0.88-1 libnvvm-13-0=13.0.88-1 libnvptxcompiler-13-0=13.0.88-1 cuda-cudart-13-0=13.0.96-1 cuda-cudart-dev-13-0=13.0.96-1 cuda-driver-dev-13-0=13.0.96-1 cuda-cccl-13-0=13.0.85-1 cuda-culibos-dev-13-0=13.0.85-1 cuda-cuobjdump-13-0=13.0.85-1 libcublas-13-0=13.1.1.3-1 libcublas-dev-13-0=13.1.1.3-1 libnccl2=2.28.3-1+cuda13.0 libnccl-dev=2.28.3-1+cuda13.0 \u003e\u003e /kaggle/working/apt.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":56.394566873,"data":"$ mkdir -p /tmp/il/llama.cpp \u0026\u0026 cd /tmp/il/llama.cpp \u0026\u0026 git init -q \u0026\u0026 (git remote add origin https://github.com/ggml-org/llama.cpp || true) \u0026\u0026 git fetch -q --depth 1 origin 42db93ea2bf0b25015d3daa2013a007dd565610b \u0026\u0026 git checkout -q FETCH_HEAD\n"}
+,{"stream_name":"stdout","time":66.91687124,"data":"$ cd /tmp/il/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCUDAToolkit_ROOT=/usr/local/cuda -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_CUDA_NCCL=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \u003e /kaggle/working/cmake-configure.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":76.168283066,"data":"$ cd /tmp/il/llama.cpp \u0026\u0026 cmake --build build -j4 --target llama-bench llama-completion llama-cli llama-perplexity llama-server llama-gguf-split llama-fit-params \u003e /kaggle/working/build.log 2\u003e\u00261\n"}
+,{"stream_name":"stderr","time":317.739907911,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":317.742244835,"data":"  File \"/kaggle/src/script.py\", line 69, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":317.742283267,"data":"    sh(f\"cd {T} \u0026\u0026 cmake --build build -j{os.cpu_count()} --target {targets} \u003e {W}/build.log 2\u003e\u00261\")\n"}
+,{"stream_name":"stderr","time":317.742290119,"data":"    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":317.742295407,"data":"  File \"/kaggle/src/script.py\", line 29, in sh\n"}
+,{"stream_name":"stderr","time":317.742300783,"data":"    return subprocess.run(cmd, shell=True, check=check)\n"}
+,{"stream_name":"stderr","time":317.74230575,"data":"           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":317.742310398,"data":"  File \"/usr/lib/python3.13/subprocess.py\", line 578, in run\n"}
+,{"stream_name":"stderr","time":317.742315678,"data":"    raise CalledProcessError(retcode, process.args,\n"}
+,{"stream_name":"stderr","time":317.74232064,"data":"                             output=stdout, stderr=stderr)\n"}
+,{"stream_name":"stderr","time":317.742327412,"data":"subprocess.CalledProcessError: Command 'cd /tmp/il/llama.cpp \u0026\u0026 cmake --build build -j4 --target llama-bench llama-completion llama-cli llama-perplexity llama-server llama-gguf-split llama-fit-params \u003e /kaggle/working/build.log 2\u003e\u00261' returned non-zero exit status 2.\n"}
+,{"stream_name":"stderr","time":321.043213504,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":321.043257467,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":321.495743363,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":321.495791703,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":324.074579663,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":325.583098635,"data":"[NbConvertApp] Writing 296457 bytes to __results__.html\n"}
+]

@@ -14,7 +14,8 @@ CLI: `uvx --with six kaggle` (v2.2.5). The `--with six` works around a missing d
 ## Pipeline
 | Kernel | What it does | Cost |
 |---|---|---|
-| `inferencelab-llamacpp-build` | Clones llama.cpp at the pinned rev (`kaggle/configs/build.json`), builds CUDA sm_75 statically (bench, completion, cli, perplexity, server, gguf-split, fit-params), saves `llamacpp-sm75-<rev>.tar.gz` | once per llama.cpp rev; est. 30–45 min |
+| `inferencelab-llamacpp-build` | Clones llama.cpp at the pinned rev (`kaggle/configs/build.json`), builds CUDA sm_75 statically (bench, completion, cli, perplexity, server, gguf-split, fit-params), saves `llamacpp-sm75-<rev>.tar.gz` | once per llama.cpp rev; runs **CPU-only** by default (0 GPU-min, see "Building without GPU quota") |
+| `inferencelab-cpu-toolchain-probe` | CPU-only diagnostics: toolchain, CUDA/NCCL presence, llama.cpp cmake configure | 0 GPU-min, ~1 min |
 | `inferencelab-run` | Attaches the build output via `kernel_sources` and runs: `hw_probe` → `gpu_comm_bench` → HF download to local disk (**not** `/kaggle/working`) → smoke test → `run_llama_bench` suite → `llama-perplexity` per split mode → `il/manifest.json` | est. 30–40 min |
 
 ```bash
@@ -29,7 +30,28 @@ scripts/kaggle.sh fetch run       # -> results/kaggle/run/<timestamp>/ (json/log
 - Script kernels are a single file, so the tools are embedded (base64) and unpacked to `/tmp/il/src` at runtime.
 - Every stage records its status in `manifest.json`, so a partial run still produces results.
 
+## Kernel images (verified 2026-12-10)
+Sources: `github.com/Kaggle/docker-python@a2d67146` `Dockerfile.tmpl`; public registry configs of `gcr.io/kaggle-{gpu-,}images/python:latest` (`results/kaggle/prep/kaggle-images-2026-12-10.log`); CPU probe kernel (`results/kaggle/probe-cpu/20261210-210506Z/`).
+
+| | CPU kernel (`enable_gpu: false`) | GPU kernel (`NvidiaTeslaT4`) |
+|---|---|---|
+| Image | `gcr.io/kaggle-images/python@sha256:7de5e149…` (Colab `cpu-runtime` base) | `gcr.io/kaggle-gpu-images/python@sha256:fc720c15…` (Colab `runtime` base) |
+| CUDA toolkit | **none**: no `nvcc`, no `/usr/local/cuda`, no libcudart/libcublas [V probe] | CUDA 13.0.3: cudart 13.0.96, cuBLAS 13.1.1.3, NCCL 2.28.3 (apt), cuDNN 9.14 [V registry ENV] |
+| NCCL | pip `nvidia-nccl-cu13` 2.32.3 only | apt `libnccl2`/`libnccl-dev` 2.28.3 (found by llama.cpp's `FindNCCL` on default paths) |
+| Host | 4 vCPU AMD EPYC 7B12, 31 GiB RAM, no swap, Ubuntu 24.04, gcc 13.3, cmake 3.31.10 [V probe] | see `profiles/kaggle-dual-t4.json` |
+| Disk | `/kaggle/working` = 20G loop device; `/` and `/tmp` overlay with 2.5T free; no `/kaggle/tmp` [V probe] | same layout: `/tmp` 2.5T free; HF download 217.5 MB/s [V EXP-K0001] |
+| Internet | works (GitHub, PyPI, NVIDIA apt) [V probe]; implies the account passed Kaggle's phone verification for internet | — |
+
+Both images come from the same Kaggle build (git `e1dbc17d`, Colab release `20261027-060057_RC00`).
+
+### Building without GPU quota
+The CPU image has no CUDA toolkit, so the stock build fails at configure ("CUDA Toolkit not found"). `kaggle/configs/build.json` sets `"accelerator": "cpu"` and a `cuda_apt` list: the build kernel installs the **GPU image's exact package versions** (nvcc 13.0.88, cudart 13.0.96, cuBLAS 13.1.1.3, NCCL 2.28.3) from NVIDIA's ubuntu2404 apt repo. The binaries then need the same `libcudart.so.13`/`libcublas*.so.13`/`libnccl.so.2` that the GPU image ships. The run kernel's `llama_binaries` stage checks `ldd` and `llama-bench --version` before the model download, so a mismatch costs minutes, not a full run. To build on the GPU instead, set `"accelerator": "gpu"` (the apt step is skipped when `nvcc` exists).
+
+## Verified by EXP-K0001 (2026-12-11, `results/kaggle/run/20261211-145800Z/`)
+- `kernel_sources` output is mounted at `/kaggle/input/notebooks/<user>/<kernel-slug>/`.
+- The full run (probe → binaries → 30.6 GiB download → smoke → 4 configs × 2 ABBA rounds → 2 perplexity runs) took **12.7 min** of session time.
+- **P2P varies by session:** torch reported no peer access between the two T4s on 2026-12-11, while the user's 2026-12-10 notebook measured 9.89 GB/s P2P. The probe records it every run.
+
 ## Unverified (check on kaggle.com, record here)
-- Weekly GPU quota, max session length, `/kaggle/working` size limit, local disk size (the run kernel checks for ≥33 GiB free outside `/kaggle/working` and aborts cleanly if there isn't enough).
-- Where `kernel_sources` are mounted (the run kernel searches `/kaggle/input/**`).
+- Weekly GPU quota, max session length (the user can see the quota in account settings).
 - Whether `--accelerator` overrides `machine_shape`.

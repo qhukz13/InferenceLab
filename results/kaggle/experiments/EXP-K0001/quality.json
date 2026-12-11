@@ -1,0 +1,37 @@
+{
+  "perplexity": {
+    "dataset": "wikitext-2-raw-v1 wiki.test.raw (ggml-org/ci @ 927b36429 wikitext-2-raw-v1.zip)",
+    "ctx": 512,
+    "chunks": 32,
+    "value": 6.0929,
+    "stderr": 0.17465,
+    "config": "-ngl 99 -fa on -sm layer",
+    "log": "results/kaggle/run/20261211-145800Z/il/ppl-layer.log",
+    "by_split_mode": {
+      "layer": {
+        "value": 6.0929,
+        "stderr": 0.17465,
+        "rc": 0,
+        "status": "ok",
+        "config": "-ngl 99 -fa on -sm layer",
+        "log": "results/kaggle/run/20261211-145800Z/il/ppl-layer.log"
+      },
+      "tensor": {
+        "value": 6.0822,
+        "stderr": 0.17388,
+        "rc": 0,
+        "status": "ok",
+        "config": "-ngl 99 -fa on -sm tensor",
+        "log": "results/kaggle/run/20261211-145800Z/il/ppl-tensor.log"
+      }
+    }
+  },
+  "tasks": {
+    "suite": "smoke: 17*23 with llama-completion -sm layer, temp 0, seed 42 (expects '391')",
+    "passed": 1,
+    "total": 1,
+    "rc": 0,
+    "log": "results/kaggle/run/20261211-145800Z/il/smoke.log"
+  },
+  "holdout": null
+}

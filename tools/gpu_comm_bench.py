@@ -16,14 +16,21 @@ import torch
 SIZES = [4 << 10, 32 << 10, 256 << 10, 2 << 20, 16 << 20, 64 << 20, 256 << 20]
 
 
+def sync(*tensors):
+    # only CUDA devices: one side of a host-staged copy is a pinned CPU tensor
+    # (synchronize(cpu) raised "Expected a cuda device" in EXP-K0001)
+    for d in {t.device for t in tensors if t.is_cuda}:
+        torch.cuda.synchronize(d)
+
+
 def time_copy(dst, src, iters):
     for _ in range(5):
         dst.copy_(src, non_blocking=True)
-    torch.cuda.synchronize(src.device); torch.cuda.synchronize(dst.device)
+    sync(src, dst)
     t = time.perf_counter()
     for _ in range(iters):
         dst.copy_(src, non_blocking=True)
-    torch.cuda.synchronize(src.device); torch.cuda.synchronize(dst.device)
+    sync(src, dst)
     return (time.perf_counter() - t) / iters
 
 
@@ -52,6 +59,7 @@ def main():
                 h = torch.empty(sz, dtype=torch.uint8, pin_memory=True)
                 t_d2h = time_copy(h, src, iters)
                 t_h2d = time_copy(dst, h, iters)
+                # "p2p" = direct device-to-device copy; without peer access the driver stages it through the host
                 rows.append({"bytes": sz, "p2p_us": round(t_p2p * 1e6, 1),
                              "p2p_GBps": round(sz / t_p2p / 1e9, 2),
                              "host_staged_us": round((t_d2h + t_h2d) * 1e6, 1),

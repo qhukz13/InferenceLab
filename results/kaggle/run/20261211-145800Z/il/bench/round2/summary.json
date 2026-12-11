@@ -1,0 +1,79 @@
+[
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "pp512",
+    "tps": 308.56,
+    "stddev": 5.12
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "tg128",
+    "tps": 23.22,
+    "stddev": 0.1
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "pp512@d4096",
+    "tps": 324.4,
+    "stddev": 2.55
+  },
+  {
+    "config": "single_gpu_cpu_moe",
+    "test": "tg128@d4096",
+    "tps": 23.15,
+    "stddev": 0.23
+  },
+  {
+    "config": "tensor",
+    "test": "pp512",
+    "tps": 1224.18,
+    "stddev": 6.24
+  },
+  {
+    "config": "tensor",
+    "test": "tg128",
+    "tps": 51.04,
+    "stddev": 0.24
+  },
+  {
+    "config": "tensor",
+    "test": "pp512@d4096",
+    "tps": 1098.4,
+    "stddev": 67.86
+  },
+  {
+    "config": "tensor",
+    "test": "tg128@d4096",
+    "tps": 48.55,
+    "stddev": 0.24
+  },
+  {
+    "config": "row",
+    "test": "-",
+    "status": "exit 1"
+  },
+  {
+    "config": "layer",
+    "test": "pp512",
+    "tps": 864.3,
+    "stddev": 3.32
+  },
+  {
+    "config": "layer",
+    "test": "tg128",
+    "tps": 49.56,
+    "stddev": 0.11
+  },
+  {
+    "config": "layer",
+    "test": "pp512@d4096",
+    "tps": 820.84,
+    "stddev": 4.87
+  },
+  {
+    "config": "layer",
+    "test": "tg128@d4096",
+    "tps": 48.5,
+    "stddev": 0.29
+  }
+]
