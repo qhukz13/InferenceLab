@@ -1,4 +1,5 @@
-{"agent":"Colab Worker","track":"colab","task":"COL-01c","state":"working",
- "summary":"EXP-C0001 committed (779fda5), main merged (feb8f66). COL-01c: downloading Tier B Qwen3.5-9B Q4_K_M (lmstudio-community; no ggml-org/Qwen official GGUF exists) and Tier C Qwen3-14B Q4_K_M (ggml-org)",
- "blockers":[],"next":"EXP-C0002 (9B) and EXP-C0003 (14B): smoke, single-gpu-small --abba 2, PPL, max context",
- "last_commit":"feb8f66","updated":"2026-12-10T21:24:10Z"}
+{"agent":"Colab Worker","track":"colab","task":"COL-01c","state":"review",
+ "summary":"COL-01c done: EXP-C0002 (Qwen3.5-9B, lmstudio-community) and EXP-C0003 (Qwen3-14B, ggml-org) recorded and committed (88341b3), main merged (d2ce0ae). 10.8 GPU-min. Colab T4 runtime since recycled (now CPU-only, nothing lost).",
+ "blockers":["Next GPU batch needs a fresh T4 runtime plus a llama.cpp rebuild (~84 min, COL-01a log) and model re-downloads; rebuild needs user approval"],
+ "next":"Orchestrator review of EXP-C0002/EXP-C0003. Then COL-02: long-context depth sweep (16k-64k) and KV q8_0 vs f16 (14B native 40960 ctx [E]), once a GPU runtime + rebuild is approved",
+ "last_commit":"d2ce0ae","updated":"2026-12-11T14:46:00Z"}
