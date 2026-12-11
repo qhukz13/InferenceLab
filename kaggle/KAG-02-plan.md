@@ -53,6 +53,23 @@ _Status: plan only, nothing here has run. It needs the orchestrator's review and
 
 E3 and E4 share the default processes: the order is A, B(P2P), B(P2P), A, C(graphs off). Total ≈ 6 + 6 + 8.5 + 10 + 2.5 = **33 [E] → over budget.** E4 is the last step and is dropped first by `min_left_s`. The expected executed set is E1–E3 (≈ 30 GPU-min, hard ceiling ≈ 30).
 
+**As approved and pushed (config `kaggle/configs/run-kag02b.json`, `max_run_min` 27).** All steps are `-sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2`, one process each:
+1. `gate_f16` (`-ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3`) is the first measured step and the I/O gate. The run computes disk reads/s per llama-bench test window from `diag/host.csv`; a window runs from the test's `test_time` to the next test's. Every tg window must be ≤ 100 reads/s, or every later step is skipped. pp windows are recorded but not gated, because with `-lm none` the first test of a process starts ~1 s before the load's last sequential reads (EXP-K0002 step 9). This step also serves as E2's f16 process and as E3/E4's first default process (d0 tests).
+2. `p2p_b1`, 3. `p2p_b2`: `NCCL_P2P_LEVEL=SYS`, skipped if torch shows no peer access.
+4. `default_a2`.
+5. `ubatch` (E1).
+6. `kv_q8` (E2 B).
+7. `ppl_q8` (32 chunks).
+8. `graphs_off` (E4).
+
+Re-estimate: depth-8192 state is cached across reps and tests (`llama-bench.cpp:2434-2462`), so a process costs ≈ 110 s load + its tests. That gives ≈ 4 min before the diag steps + ≈ 19 min of steps ≈ **23 GPU-min [E]**, so E4 probably fits.
+
+**Run 1 (2026-12-11, ≤ 6.5 GPU-min) became EXP-K0003: the gate failed by its rule, so steps 2–8 were skipped.**
+- The failing window was the last test of the process (tg128@d8192). Its end estimate ran ~2 s past llama-bench's exit and caught 2239 reads/s after decoding had ended.
+- Inside the timed reps there were 0–3 reads/s.
+- The gate now uses inner windows: host intervals inside `[test_time + 1 s, test_time + sum(samples)]`, at least 3 per tg test.
+- If a re-run is approved, the IDs shift: E1 ubatch → EXP-K0004, E2 KV q8_0 → EXP-K0005, E3 P2P → EXP-K0006, E4 graphs → EXP-K0007.
+
 ### KAG-02c: llama-server + MTP (one run kernel, `max_run_min` 27) ≈ 26 GPU-min [E]
 Needs `kaggle/server_bench.py` (to write, 0 GPU-min). It:
 - starts `llama-server` (`-lm none -lzm off -sm tensor`);

@@ -1,0 +1,172 @@
+$ nvidia-smi topo -m
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	0-3	0		N/A
+GPU1	PHB	 X 	0-3	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+$ nvidia-smi topo -p2p r
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	NS	
+ GPU1	NS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+
+$ nvidia-smi topo -p2p w
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	NS	
+ GPU1	NS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+
+$ python /tmp/il/src/tools/gpu_comm_bench.py --out /kaggle/working/il/comm.json
+{
+  "device_count": 2,
+  "torch": "2.11.0+cu130",
+  "devices": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "peer_access": {
+    "0->1": false,
+    "1->0": false
+  },
+  "pairs": [
+    {
+      "src": 0,
+      "dst": 1,
+      "rows": [
+        {
+          "bytes": 4096,
+          "p2p_us": 20.7,
+          "p2p_GBps": 0.2,
+          "host_staged_us": 12.4,
+          "host_staged_GBps": 0.33
+        },
+        {
+          "bytes": 32768,
+          "p2p_us": 29.5,
+          "p2p_GBps": 1.11,
+          "host_staged_us": 11.2,
+          "host_staged_GBps": 2.93
+        },
+        {
+          "bytes": 262144,
+          "p2p_us": 67.4,
+          "p2p_GBps": 3.89,
+          "host_staged_us": 45.8,
+          "host_staged_GBps": 5.72
+        },
+        {
+          "bytes": 2097152,
+          "p2p_us": 278.5,
+          "p2p_GBps": 7.53,
+          "host_staged_us": 333.8,
+          "host_staged_GBps": 6.28
+        },
+        {
+          "bytes": 16777216,
+          "p2p_us": 1551.0,
+          "p2p_GBps": 10.82,
+          "host_staged_us": 2640.3,
+          "host_staged_GBps": 6.35
+        },
+        {
+          "bytes": 67108864,
+          "p2p_us": 5871.1,
+          "p2p_GBps": 11.43,
+          "host_staged_us": 10556.3,
+          "host_staged_GBps": 6.36
+        },
+        {
+          "bytes": 268435456,
+          "p2p_us": 23094.8,
+          "p2p_GBps": 11.62,
+          "host_staged_us": 42196.2,
+          "host_staged_GBps": 6.36
+        }
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 0,
+      "rows": [
+        {
+          "bytes": 4096,
+          "p2p_us": 21.0,
+          "p2p_GBps": 0.2,
+          "host_staged_us": 12.7,
+          "host_staged_GBps": 0.32
+        },
+        {
+          "bytes": 32768,
+          "p2p_us": 29.2,
+          "p2p_GBps": 1.12,
+          "host_staged_us": 12.5,
+          "host_staged_GBps": 2.63
+        },
+        {
+          "bytes": 262144,
+          "p2p_us": 62.4,
+          "p2p_GBps": 4.2,
+          "host_staged_us": 44.7,
+          "host_staged_GBps": 5.86
+        },
+        {
+          "bytes": 2097152,
+          "p2p_us": 270.6,
+          "p2p_GBps": 7.75,
+          "host_staged_us": 332.7,
+          "host_staged_GBps": 6.3
+        },
+        {
+          "bytes": 16777216,
+          "p2p_us": 1530.3,
+          "p2p_GBps": 10.96,
+          "host_staged_us": 2637.5,
+          "host_staged_GBps": 6.36
+        },
+        {
+          "bytes": 67108864,
+          "p2p_us": 5847.6,
+          "p2p_GBps": 11.48,
+          "host_staged_us": 10536.2,
+          "host_staged_GBps": 6.37
+        },
+        {
+          "bytes": 268435456,
+          "p2p_us": 23108.5,
+          "p2p_GBps": 11.62,
+          "host_staged_us": 42176.6,
+          "host_staged_GBps": 6.36
+        }
+      ]
+    }
+  ],
+  "launch_floor_us": 42.4
+}
+

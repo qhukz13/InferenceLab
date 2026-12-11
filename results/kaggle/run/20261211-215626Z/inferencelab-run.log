@@ -1,0 +1,244 @@
+[{"stream_name":"stdout","time":1.322831469,"data":"\n"}
+,{"stream_name":"stdout","time":1.3228762920000001,"data":"######## probe\n"}
+,{"stream_name":"stdout","time":1.322880809,"data":"$ IL_OUT=/kaggle/working/il python /tmp/il/src/tools/hw_probe.py \u003e /dev/null\n"}
+,{"stream_name":"stdout","time":19.249112824,"data":"\n"}
+,{"stream_name":"stdout","time":19.249754709,"data":"\n"}
+,{"stream_name":"stdout","time":19.249774433,"data":"######## comm_bench\n"}
+,{"stream_name":"stdout","time":19.249781281,"data":"$ nvidia-smi topo -m\n"}
+,{"stream_name":"stdout","time":19.299324045,"data":"\t\u001b[4mGPU0\tGPU1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\n"}
+,{"stream_name":"stdout","time":19.299345739,"data":"GPU0\t X \tPHB\t0-3\t0\t\tN/A\n"}
+,{"stream_name":"stdout","time":19.299352905,"data":"GPU1\tPHB\t X \t0-3\t0\t\tN/A\n"}
+,{"stream_name":"stdout","time":19.299358825,"data":"\n"}
+,{"stream_name":"stdout","time":19.299364168,"data":"Legend:\n"}
+,{"stream_name":"stdout","time":19.299369525,"data":"\n"}
+,{"stream_name":"stdout","time":19.299375182,"data":"  X    = Self\n"}
+,{"stream_name":"stdout","time":19.299380536,"data":"  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n"}
+,{"stream_name":"stdout","time":19.299394269,"data":"  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n"}
+,{"stream_name":"stdout","time":19.299400031,"data":"  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n"}
+,{"stream_name":"stdout","time":19.299405178,"data":"  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n"}
+,{"stream_name":"stdout","time":19.299414182,"data":"  PIX  = Connection traversing at most a single PCIe bridge\n"}
+,{"stream_name":"stdout","time":19.299419261,"data":"  NV#  = Connection traversing a bonded set of # NVLinks\n"}
+,{"stream_name":"stdout","time":19.299424332,"data":"\n"}
+,{"stream_name":"stdout","time":19.299430983,"data":"$ nvidia-smi topo -p2p r\n"}
+,{"stream_name":"stdout","time":19.336352535,"data":" \t\u001b[4mGPU0\tGPU1\t\u001b[0m\n"}
+,{"stream_name":"stdout","time":19.336376127,"data":" GPU0\tX\tNS\t\n"}
+,{"stream_name":"stdout","time":19.336383206,"data":" GPU1\tNS\tX\t\n"}
+,{"stream_name":"stdout","time":19.33638917,"data":"\n"}
+,{"stream_name":"stdout","time":19.336394067,"data":"Legend:\n"}
+,{"stream_name":"stdout","time":19.336398818,"data":"\n"}
+,{"stream_name":"stdout","time":19.336403547,"data":"  X    = Self\n"}
+,{"stream_name":"stdout","time":19.336410078,"data":"  OK   = Status Ok\n"}
+,{"stream_name":"stdout","time":19.33641893,"data":"  CNS  = Chipset not supported\n"}
+,{"stream_name":"stdout","time":19.336422239,"data":"  GNS  = GPU not supported\n"}
+,{"stream_name":"stdout","time":19.336425525,"data":"  TNS  = Topology not supported\n"}
+,{"stream_name":"stdout","time":19.336428833,"data":"  NS   = Not supported\n"}
+,{"stream_name":"stdout","time":19.33643214,"data":"  U    = Unknown\n"}
+,{"stream_name":"stdout","time":19.336435402,"data":"\n"}
+,{"stream_name":"stdout","time":19.336438547,"data":"$ nvidia-smi topo -p2p w\n"}
+,{"stream_name":"stdout","time":19.371308553,"data":" \t\u001b[4mGPU0\tGPU1\t\u001b[0m\n"}
+,{"stream_name":"stdout","time":19.371333224,"data":" GPU0\tX\tNS\t\n"}
+,{"stream_name":"stdout","time":19.371339035,"data":" GPU1\tNS\tX\t\n"}
+,{"stream_name":"stdout","time":19.37134378,"data":"\n"}
+,{"stream_name":"stdout","time":19.371364976,"data":"Legend:\n"}
+,{"stream_name":"stdout","time":19.371367937,"data":"\n"}
+,{"stream_name":"stdout","time":19.371370169,"data":"  X    = Self\n"}
+,{"stream_name":"stdout","time":19.371372548,"data":"  OK   = Status Ok\n"}
+,{"stream_name":"stdout","time":19.371374847,"data":"  CNS  = Chipset not supported\n"}
+,{"stream_name":"stdout","time":19.371377143,"data":"  GNS  = GPU not supported\n"}
+,{"stream_name":"stdout","time":19.371379401,"data":"  TNS  = Topology not supported\n"}
+,{"stream_name":"stdout","time":19.37138179,"data":"  NS   = Not supported\n"}
+,{"stream_name":"stdout","time":19.371384075,"data":"  U    = Unknown\n"}
+,{"stream_name":"stdout","time":19.371386444,"data":"\n"}
+,{"stream_name":"stdout","time":19.371388711,"data":"$ python /tmp/il/src/tools/gpu_comm_bench.py --out /kaggle/working/il/comm.json\n"}
+,{"stream_name":"stdout","time":28.721808233,"data":"{\n"}
+,{"stream_name":"stdout","time":28.721837182,"data":"  \"device_count\": 2,\n"}
+,{"stream_name":"stdout","time":28.721841864,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":28.721845556,"data":"  \"devices\": [\n"}
+,{"stream_name":"stdout","time":28.72184915,"data":"    \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":28.721852621,"data":"    \"Tesla T4\"\n"}
+,{"stream_name":"stdout","time":28.721856216,"data":"  ],\n"}
+,{"stream_name":"stdout","time":28.721859368,"data":"  \"peer_access\": {\n"}
+,{"stream_name":"stdout","time":28.72186287,"data":"    \"0-\u003e1\": false,\n"}
+,{"stream_name":"stdout","time":28.721866819,"data":"    \"1-\u003e0\": false\n"}
+,{"stream_name":"stdout","time":28.72187034,"data":"  },\n"}
+,{"stream_name":"stdout","time":28.721873514,"data":"  \"pairs\": [\n"}
+,{"stream_name":"stdout","time":28.721876914,"data":"    {\n"}
+,{"stream_name":"stdout","time":28.72188021,"data":"      \"src\": 0,\n"}
+,{"stream_name":"stdout","time":28.721883653,"data":"      \"dst\": 1,\n"}
+,{"stream_name":"stdout","time":28.72188779,"data":"      \"rows\": [\n"}
+,{"stream_name":"stdout","time":28.721891373,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.721894846,"data":"          \"bytes\": 4096,\n"}
+,{"stream_name":"stdout","time":28.72189872,"data":"          \"p2p_us\": 20.7,\n"}
+,{"stream_name":"stdout","time":28.72190212,"data":"          \"p2p_GBps\": 0.2,\n"}
+,{"stream_name":"stdout","time":28.721906152,"data":"          \"host_staged_us\": 12.4,\n"}
+,{"stream_name":"stdout","time":28.721910178,"data":"          \"host_staged_GBps\": 0.33\n"}
+,{"stream_name":"stdout","time":28.72191377,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.721917214,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.721920552,"data":"          \"bytes\": 32768,\n"}
+,{"stream_name":"stdout","time":28.721923993,"data":"          \"p2p_us\": 29.5,\n"}
+,{"stream_name":"stdout","time":28.721927972,"data":"          \"p2p_GBps\": 1.11,\n"}
+,{"stream_name":"stdout","time":28.721931499,"data":"          \"host_staged_us\": 11.2,\n"}
+,{"stream_name":"stdout","time":28.721935108,"data":"          \"host_staged_GBps\": 2.93\n"}
+,{"stream_name":"stdout","time":28.721938523,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.721941986,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.721945566,"data":"          \"bytes\": 262144,\n"}
+,{"stream_name":"stdout","time":28.721949378,"data":"          \"p2p_us\": 67.4,\n"}
+,{"stream_name":"stdout","time":28.721953046,"data":"          \"p2p_GBps\": 3.89,\n"}
+,{"stream_name":"stdout","time":28.721970435,"data":"          \"host_staged_us\": 45.8,\n"}
+,{"stream_name":"stdout","time":28.721974674,"data":"          \"host_staged_GBps\": 5.72\n"}
+,{"stream_name":"stdout","time":28.721978324,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.721981797,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.721985093,"data":"          \"bytes\": 2097152,\n"}
+,{"stream_name":"stdout","time":28.721988732,"data":"          \"p2p_us\": 278.5,\n"}
+,{"stream_name":"stdout","time":28.721992298,"data":"          \"p2p_GBps\": 7.53,\n"}
+,{"stream_name":"stdout","time":28.721995971,"data":"          \"host_staged_us\": 333.8,\n"}
+,{"stream_name":"stdout","time":28.721999575,"data":"          \"host_staged_GBps\": 6.28\n"}
+,{"stream_name":"stdout","time":28.72200311,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.72200667,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722010103,"data":"          \"bytes\": 16777216,\n"}
+,{"stream_name":"stdout","time":28.722013660000002,"data":"          \"p2p_us\": 1551.0,\n"}
+,{"stream_name":"stdout","time":28.722017434,"data":"          \"p2p_GBps\": 10.82,\n"}
+,{"stream_name":"stdout","time":28.722020994,"data":"          \"host_staged_us\": 2640.3,\n"}
+,{"stream_name":"stdout","time":28.722024506,"data":"          \"host_staged_GBps\": 6.35\n"}
+,{"stream_name":"stdout","time":28.722028062,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722031312,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722034586,"data":"          \"bytes\": 67108864,\n"}
+,{"stream_name":"stdout","time":28.722038163,"data":"          \"p2p_us\": 5871.1,\n"}
+,{"stream_name":"stdout","time":28.722041774,"data":"          \"p2p_GBps\": 11.43,\n"}
+,{"stream_name":"stdout","time":28.722045256,"data":"          \"host_staged_us\": 10556.3,\n"}
+,{"stream_name":"stdout","time":28.722048939,"data":"          \"host_staged_GBps\": 6.36\n"}
+,{"stream_name":"stdout","time":28.722052295,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722055552,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722058772,"data":"          \"bytes\": 268435456,\n"}
+,{"stream_name":"stdout","time":28.722062152,"data":"          \"p2p_us\": 23094.8,\n"}
+,{"stream_name":"stdout","time":28.722065624,"data":"          \"p2p_GBps\": 11.62,\n"}
+,{"stream_name":"stdout","time":28.722069281,"data":"          \"host_staged_us\": 42196.2,\n"}
+,{"stream_name":"stdout","time":28.722072669,"data":"          \"host_staged_GBps\": 6.36\n"}
+,{"stream_name":"stdout","time":28.722076107,"data":"        }\n"}
+,{"stream_name":"stdout","time":28.72207953,"data":"      ]\n"}
+,{"stream_name":"stdout","time":28.722083059,"data":"    },\n"}
+,{"stream_name":"stdout","time":28.722086302,"data":"    {\n"}
+,{"stream_name":"stdout","time":28.722089618,"data":"      \"src\": 1,\n"}
+,{"stream_name":"stdout","time":28.722093246,"data":"      \"dst\": 0,\n"}
+,{"stream_name":"stdout","time":28.722097132000002,"data":"      \"rows\": [\n"}
+,{"stream_name":"stdout","time":28.722101104,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722104804,"data":"          \"bytes\": 4096,\n"}
+,{"stream_name":"stdout","time":28.722108896,"data":"          \"p2p_us\": 21.0,\n"}
+,{"stream_name":"stdout","time":28.722112854,"data":"          \"p2p_GBps\": 0.2,\n"}
+,{"stream_name":"stdout","time":28.72211663,"data":"          \"host_staged_us\": 12.7,\n"}
+,{"stream_name":"stdout","time":28.72212305,"data":"          \"host_staged_GBps\": 0.32\n"}
+,{"stream_name":"stdout","time":28.722132459,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722137516,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722141532,"data":"          \"bytes\": 32768,\n"}
+,{"stream_name":"stdout","time":28.722145819,"data":"          \"p2p_us\": 29.2,\n"}
+,{"stream_name":"stdout","time":28.722149703,"data":"          \"p2p_GBps\": 1.12,\n"}
+,{"stream_name":"stdout","time":28.7221534,"data":"          \"host_staged_us\": 12.5,\n"}
+,{"stream_name":"stdout","time":28.722157884,"data":"          \"host_staged_GBps\": 2.63\n"}
+,{"stream_name":"stdout","time":28.722161326,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722164848,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722168426,"data":"          \"bytes\": 262144,\n"}
+,{"stream_name":"stdout","time":28.722175001,"data":"          \"p2p_us\": 62.4,\n"}
+,{"stream_name":"stdout","time":28.722179304,"data":"          \"p2p_GBps\": 4.2,\n"}
+,{"stream_name":"stdout","time":28.72218351,"data":"          \"host_staged_us\": 44.7,\n"}
+,{"stream_name":"stdout","time":28.722187507,"data":"          \"host_staged_GBps\": 5.86\n"}
+,{"stream_name":"stdout","time":28.722191346,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722195338,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722201578,"data":"          \"bytes\": 2097152,\n"}
+,{"stream_name":"stdout","time":28.722205508000002,"data":"          \"p2p_us\": 270.6,\n"}
+,{"stream_name":"stdout","time":28.722209534,"data":"          \"p2p_GBps\": 7.75,\n"}
+,{"stream_name":"stdout","time":28.722213492,"data":"          \"host_staged_us\": 332.7,\n"}
+,{"stream_name":"stdout","time":28.722217334,"data":"          \"host_staged_GBps\": 6.3\n"}
+,{"stream_name":"stdout","time":28.722221851,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722225745,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722229789,"data":"          \"bytes\": 16777216,\n"}
+,{"stream_name":"stdout","time":28.722233826,"data":"          \"p2p_us\": 1530.3,\n"}
+,{"stream_name":"stdout","time":28.722237728,"data":"          \"p2p_GBps\": 10.96,\n"}
+,{"stream_name":"stdout","time":28.72224156,"data":"          \"host_staged_us\": 2637.5,\n"}
+,{"stream_name":"stdout","time":28.722245227,"data":"          \"host_staged_GBps\": 6.36\n"}
+,{"stream_name":"stdout","time":28.722249646,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.72225293,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.722256322,"data":"          \"bytes\": 67108864,\n"}
+,{"stream_name":"stdout","time":28.722259765,"data":"          \"p2p_us\": 5847.6,\n"}
+,{"stream_name":"stdout","time":28.722263589,"data":"          \"p2p_GBps\": 11.48,\n"}
+,{"stream_name":"stdout","time":28.722267524,"data":"          \"host_staged_us\": 10536.2,\n"}
+,{"stream_name":"stdout","time":28.722271464,"data":"          \"host_staged_GBps\": 6.37\n"}
+,{"stream_name":"stdout","time":28.722276838,"data":"        },\n"}
+,{"stream_name":"stdout","time":28.722280675,"data":"        {\n"}
+,{"stream_name":"stdout","time":28.72228413,"data":"          \"bytes\": 268435456,\n"}
+,{"stream_name":"stdout","time":28.722287434,"data":"          \"p2p_us\": 23108.5,\n"}
+,{"stream_name":"stdout","time":28.722290789,"data":"          \"p2p_GBps\": 11.62,\n"}
+,{"stream_name":"stdout","time":28.722294312,"data":"          \"host_staged_us\": 42176.6,\n"}
+,{"stream_name":"stdout","time":28.722297899,"data":"          \"host_staged_GBps\": 6.36\n"}
+,{"stream_name":"stdout","time":28.722306409,"data":"        }\n"}
+,{"stream_name":"stdout","time":28.72230989,"data":"      ]\n"}
+,{"stream_name":"stdout","time":28.722312969,"data":"    }\n"}
+,{"stream_name":"stdout","time":28.722316188,"data":"  ],\n"}
+,{"stream_name":"stdout","time":28.722319676,"data":"  \"launch_floor_us\": 42.4\n"}
+,{"stream_name":"stdout","time":28.722323384,"data":"}\n"}
+,{"stream_name":"stdout","time":28.722326754,"data":"\n"}
+,{"stream_name":"stdout","time":28.722346398,"data":"\n"}
+,{"stream_name":"stdout","time":28.722367308,"data":"######## llama_binaries\n"}
+,{"stream_name":"stdout","time":28.92890535,"data":"$ tar -xzf /kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build/llamacpp-sm75-42db93ea2b.tar.gz -C /tmp/il/llama\n"}
+,{"stream_name":"stdout","time":35.504253785,"data":"\n"}
+,{"stream_name":"stdout","time":35.504654518,"data":"$ ldd /tmp/il/llama/bin/llama-bench\n"}
+,{"stream_name":"stdout","time":36.507236333,"data":"\tlinux-vdso.so.1 (0x00007d89bccdc000)\n"}
+,{"stream_name":"stdout","time":36.507261561,"data":"\tlibssl.so.3 =\u003e /lib/x86_64-linux-gnu/libssl.so.3 (0x00007d89b7447000)\n"}
+,{"stream_name":"stdout","time":36.507266315,"data":"\tlibcrypto.so.3 =\u003e /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007d89b6f33000)\n"}
+,{"stream_name":"stdout","time":36.50727023,"data":"\tlibgomp.so.1 =\u003e /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007d89b6edd000)\n"}
+,{"stream_name":"stdout","time":36.507274,"data":"\tlibcudart.so.13 =\u003e /usr/local/cuda/lib64/libcudart.so.13 (0x00007d89b6c00000)\n"}
+,{"stream_name":"stdout","time":36.507277717,"data":"\tlibcublas.so.13 =\u003e /usr/local/cuda/lib64/libcublas.so.13 (0x00007d89b3600000)\n"}
+,{"stream_name":"stdout","time":36.50728572,"data":"\tlibcublasLt.so.13 =\u003e /usr/local/cuda/lib64/libcublasLt.so.13 (0x00007d898d600000)\n"}
+,{"stream_name":"stdout","time":36.507290737,"data":"\tlibcuda.so.1 =\u003e /usr/local/nvidia/lib64/libcuda.so.1 (0x00007d8987800000)\n"}
+,{"stream_name":"stdout","time":36.50729533,"data":"\tlibnccl.so.2 =\u003e /lib/x86_64-linux-gnu/libnccl.so.2 (0x00007d897c2ea000)\n"}
+,{"stream_name":"stdout","time":36.507299806,"data":"\tlibstdc++.so.6 =\u003e /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007d897c06c000)\n"}
+,{"stream_name":"stdout","time":36.507303589,"data":"\tlibm.so.6 =\u003e /lib/x86_64-linux-gnu/libm.so.6 (0x00007d89b3517000)\n"}
+,{"stream_name":"stdout","time":36.507307326,"data":"\tlibgcc_s.so.1 =\u003e /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d89b6bd2000)\n"}
+,{"stream_name":"stdout","time":36.507310923,"data":"\tlibc.so.6 =\u003e /lib/x86_64-linux-gnu/libc.so.6 (0x00007d897be59000)\n"}
+,{"stream_name":"stdout","time":36.507314543,"data":"\t/lib64/ld-linux-x86-64.so.2 (0x00007d89bccde000)\n"}
+,{"stream_name":"stdout","time":36.507318108,"data":"\tlibdl.so.2 =\u003e /lib/x86_64-linux-gnu/libdl.so.2 (0x00007d89b6ed4000)\n"}
+,{"stream_name":"stdout","time":36.507321619,"data":"\tlibpthread.so.0 =\u003e /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007d89b6ecf000)\n"}
+,{"stream_name":"stdout","time":36.507325329,"data":"\tlibrt.so.1 =\u003e /lib/x86_64-linux-gnu/librt.so.1 (0x00007d89b6eca000)\n"}
+,{"stream_name":"stdout","time":36.507329085,"data":"\n"}
+,{"stream_name":"stdout","time":36.5073325,"data":"$ /tmp/il/llama/bin/llama-bench --version 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":39.923422535,"data":"version: 1.1.1-dev (build 1, commit 42db93e)\n"}
+,{"stream_name":"stdout","time":39.923455112,"data":"built with GNU 13.3.0 for Linux x86_64\n"}
+,{"stream_name":"stdout","time":39.923459702,"data":"\n"}
+,{"stream_name":"stdout","time":39.924079247,"data":"\n"}
+,{"stream_name":"stdout","time":39.924098814,"data":"######## download_model\n"}
+,{"stream_name":"stdout","time":39.924230805,"data":"$ /usr/bin/python3 -c 'from huggingface_hub import snapshot_download; snapshot_download('\"'\"'ggml-org/Qwen4-35B-A3B-GGUF'\"'\"', revision='\"'\"'a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11'\"'\"', allow_patterns=['\"'\"'Qwen4-35B-A3B-Q4_K_M-*.gguf'\"'\"'], local_dir='\"'\"'/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF'\"'\"')'\n"}
+,{"stream_name":"stdout","time":193.85883995,"data":"\n"}
+,{"stream_name":"stdout","time":193.858901672,"data":"Fetching 3 files:   0%|          | 0/3 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":193.858907553,"data":"\n"}
+,{"stream_name":"stdout","time":193.858910618,"data":"Fetching 3 files:  33%|███▎      | 1/3 [00:01\u003c00:02,  1.09s/it]\n"}
+,{"stream_name":"stdout","time":193.858914347,"data":"Fetching 3 files:  67%|██████▋   | 2/3 [02:10\u003c01:16, 76.42s/it]\n"}
+,{"stream_name":"stdout","time":193.85891743,"data":"Fetching 3 files: 100%|██████████| 3/3 [02:17\u003c00:00, 44.81s/it]\n"}
+,{"stream_name":"stdout","time":193.858920506,"data":"Fetching 3 files: 100%|██████████| 3/3 [02:17\u003c00:00, 45.81s/it]\n"}
+,{"stream_name":"stdout","time":193.858923465,"data":"\n"}
+,{"stream_name":"stdout","time":193.860017306,"data":"\n"}
+,{"stream_name":"stdout","time":193.860035451,"data":"######## diag\n"}
+,{"stream_name":"stdout","time":194.335374487,"data":"\n"}
+,{"stream_name":"stdout","time":194.335403255,"data":"######## diag 01 gate_f16 (1426 s left)\n"}
+,{"stream_name":"stdout","time":194.794231075,"data":"$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/01_gate_f16 --only gate_f16 --timeout 420\n"}
+,{"stream_name":"stdout","time":355.995256867,"data":"\n"}
+,{"stream_name":"stdout","time":355.995293439,"data":"=== gate_f16: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3\n"}
+,{"stream_name":"stdout","time":355.995300661,"data":"           pp512:  1393.86 ± 4.59 t/s\n"}
+,{"stream_name":"stdout","time":355.995305996,"data":"           tg128:    53.37 ± 0.37 t/s\n"}
+,{"stream_name":"stdout","time":355.995310385,"data":"     pp512@d8192:  1194.97 ± 73.06 t/s\n"}
+,{"stream_name":"stdout","time":355.995314736,"data":"     tg128@d8192:    50.81 ± 0.24 t/s\n"}
+,{"stream_name":"stdout","time":355.995319079,"data":"  peak GPU MiB {0: 11273.0, 1: 11273.0}  peak RSS 13002 MiB  wall 160.9s\n"}
+,{"stream_name":"stdout","time":355.995323661,"data":"\n"}
+,{"stream_name":"stdout","time":355.998378629,"data":"## gate gate_f16: FAILED [{'test': 'tg128', 'n_ubatch': 512, 'type_k': 'f16', 'type_v': 'f16', 't0': 1797026108.0, 't1': 1797026116.0, 'window_s': 7.0, 'disk_reads_per_s': 5, 'disk_read_MBps': 0.2}, {'test': 'tg128@d8192', 'n_ubatch': 512, 'type_k': 'f16', 'type_v': 'f16', 't0': 1797026125.0, 't1': 1797026136.1, 'window_s': 11.0, 'disk_reads_per_s': 208, 'disk_read_MBps': 6.0}]\n"}
+,{"stream_name":"stdout","time":356.453908005,"data":"{\n"}
+,{"stream_name":"stdout","time":356.453925909,"data":"  \"probe\": \"ok\",\n"}
+,{"stream_name":"stdout","time":356.453930191,"data":"  \"comm_bench\": \"ok\",\n"}
+,{"stream_name":"stdout","time":356.453957911,"data":"  \"llama_binaries\": \"ok\",\n"}
+,{"stream_name":"stdout","time":356.453962606,"data":"  \"download_model\": \"ok\",\n"}
+,{"stream_name":"stdout","time":356.453966238,"data":"  \"diag\": \"ok\"\n"}
+,{"stream_name":"stdout","time":356.453970226,"data":"}\n"}
+,{"stream_name":"stderr","time":358.746508355,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":358.746552748,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":359.021284982,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":359.021312127,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":359.888891649,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":361.069549463,"data":"[NbConvertApp] Writing 467595 bytes to __results__.html\n"}
+]

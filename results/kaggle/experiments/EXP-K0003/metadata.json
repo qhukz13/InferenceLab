@@ -1,0 +1,72 @@
+{
+  "id": "EXP-K0003",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "KAG-02b first measured step (I/O gate): a -sm tensor llama-bench process with -lm none -lzm off (PLE table read into anonymous RAM at load) is I/O-free while decoding: every tg window <= 100 disk reads/s (host sampler, /proc/diskstats). If not, the rest of KAG-02b (P2P, ubatch, KV q8_0 + PPL, graphs off) is skipped.",
+  "date": "2026-12-11T21:49:41Z",
+  "git_rev": "4ea1e308722092c67c9efa40da686e3813465196",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_flags": [
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=75",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+      "-DCUDAToolkit_ROOT=/usr/local/cuda",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DGGML_CUDA_NCCL=ON",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so"
+  },
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "quant": "Q4_K_M"
+  },
+  "commands": [
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]"
+  ],
+  "context": "all llama-bench steps: -sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2, one process per step; gate_f16/kv_q8: -p 512 -n 128 -d 0,8192 -r 3; p2p_*/graphs_off: -p 512 -n 128 -d 0 -r 3; ubatch: -ub 512,2048,2048,512 -b 2048 -p 2048 -n 0 -d 0,8192 -r 3 (in-process ABBA, model reused); llama-perplexity wikitext-2 -c 512 --chunks 32 -sm tensor -ctk q8_0 -ctv q8_0",
+  "sampling": "llama-bench: n/a (synthetic tokens from unseeded std::rand(), same sequence in every process); perplexity: n/a",
+  "reps": 3,
+  "baseline_ref": "EXP-K0001",
+  "changed": "vs EXP-K0002 tensor runs: -lm none -lzm off with -sm tensor (EXP-K0002 showed it only for -sm layer), depth 0 and 8192, KV f16 explicit; one process",
+  "run_id": "KAG-02b",
+  "runtime": {
+    "kernel": "inferencelab-run (Kaggle batch, NvidiaTeslaT4 = 2x T4), diag mode",
+    "started": "2026-12-11T21:49:41Z",
+    "finished": "2026-12-11T21:55:37Z",
+    "stage_status": {
+      "probe": "ok",
+      "comm_bench": "ok",
+      "llama_binaries": "ok",
+      "download_model": "ok",
+      "diag": "ok"
+    },
+    "stage_s": {
+      "probe": 17.9,
+      "comm_bench": 9.5,
+      "llama_binaries": 11.2,
+      "download_model": 153.9,
+      "diag": 162.6
+    },
+    "build_tarball_mount_dir": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build",
+    "llama_bench_version": "version: 1.1.1-dev (build 1, commit 42db93e)\nbuilt with GNU 13.3.0 for Linux x86_64",
+    "download": {
+      "GiB": 30.64,
+      "download_s": 153.9,
+      "MBps": 213.7,
+      "disk": "/tmp",
+      "disk_free_before_gib": 2512.4
+    },
+    "raw": "results/kaggle/run/20261211-215626Z/il"
+  }
+}

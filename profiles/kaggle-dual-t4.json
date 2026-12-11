@@ -141,6 +141,27 @@
         "random_4k_read_per_s": "~2000-2600 (during PLE-bound llama.cpp phases, diag/host.csv)"
       },
       "page_cache": "cgroup memory.current stayed at 28-30 GiB during loads; non-model page cache fell from ~17 to ~9 GiB over the run"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "results/kaggle/run/20261211-215626Z/il/{probe.json,comm.json,comm.log,diag/host.csv,diag/nccl.301.log}",
+      "kind": "batch kernel (NvidiaTeslaT4), KAG-02b run 1 (EXP-K0003)",
+      "driver": "580.178.04",
+      "peer_access": {
+        "0->1": false,
+        "1->0": false
+      },
+      "nvidia_smi_topo_p2p": {
+        "read": "NS",
+        "write": "NS"
+      },
+      "topology": "PHB",
+      "nccl_transport": "SHM/direct/direct on all channels (-sm tensor AllReduce)",
+      "disk": {
+        "model_download_MBps": 213.7,
+        "sequential_read_MBps": "~252 (flat during the -lm none model load: 31.9 GB in 132 s, diag/host.csv)"
+      },
+      "note": "P2P access differs between sessions on the same machine shape: True in EXP-K0002 (21:08Z), False here (21:50Z)"
     }
   ]
 }
