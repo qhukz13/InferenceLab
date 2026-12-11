@@ -1,0 +1,26 @@
+[
+  {
+    "config": "k2_q8",
+    "test": "pp512",
+    "tps": 1288.7,
+    "stddev": 10.24
+  },
+  {
+    "config": "k2_q8",
+    "test": "tg128",
+    "tps": 51.23,
+    "stddev": 0.26
+  },
+  {
+    "config": "k2_q8",
+    "test": "pp512@d8192",
+    "tps": 1113.33,
+    "stddev": 63.4
+  },
+  {
+    "config": "k2_q8",
+    "test": "tg128@d8192",
+    "tps": 48.23,
+    "stddev": 0.17
+  }
+]

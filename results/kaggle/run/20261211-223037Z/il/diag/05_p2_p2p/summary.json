@@ -1,0 +1,14 @@
+[
+  {
+    "config": "p2_p2p",
+    "test": "pp512",
+    "tps": 1301.48,
+    "stddev": 5.89
+  },
+  {
+    "config": "p2_p2p",
+    "test": "tg128",
+    "tps": 52.63,
+    "stddev": 0.31
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "id": "KAG-02b-r2",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "Gate: a -sm tensor -lm none -lzm off process is I/O-free while decoding (inner tg windows <= 100 reads/s). E2 (EXP-K0005): q8_0 KV changes pp512/tg128 at d0 and d8192 by < 2x sd (A1 K1 K2 A2) and PPL (32 chunks) by less than its stderr vs EXP-K0001 tensor f16 6.0822 +/- 0.1739. E3 (EXP-K0006): with peer access, NCCL_P2P_LEVEL=SYS makes NCCL use P2P and speeds up pp512 by > 2x sd (A1 P1 P2 A2); tg128 within noise. E1 (EXP-K0004): -ub 2048 raises pp2048 at d0 and d8192 vs -ub 512 by > 2x sd (in-process 512,2048,2048,512).",
+  "date": "2026-12-11T22:08:34Z",
+  "git_rev": "feb6f21863f1c3be25d25b70f99821ee2a4a3c85",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_flags": [
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=75",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+      "-DCUDAToolkit_ROOT=/usr/local/cuda",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DGGML_CUDA_NCCL=ON",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so"
+  },
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "quant": "Q4_K_M"
+  },
+  "commands": [
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -p 512 -n 128 -d 0 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]  [env NCCL_P2P_LEVEL=SYS]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk q8_0 -ctv q8_0 -p 512 -n 128 -d 0,8192 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk q8_0 -ctv q8_0 -p 512 -n 128 -d 0,8192 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -p 512 -n 128 -d 0 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]  [env NCCL_P2P_LEVEL=SYS]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2 -ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]",
+    "/tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on -sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2"
+  ],
+  "context": "all llama-bench steps: -sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2, one process per step, NCCL_DEBUG=INFO to a file; a*_f16/k*_q8: -p 512 -n 128 -d 0,8192 -r 3 with -ctk/-ctv f16 or q8_0; p*_p2p: -p 512 -n 128 -d 0 -r 3 with NCCL_P2P_LEVEL=SYS (only with peer access); order A1 P1 K1 K2 P2 A2 (nested ABBA); ubatch: -ub 512,2048,2048,512 -b 2048 -p 2048 -n 0 -d 0,8192 -r 3 (in-process ABBA, model reused); llama-perplexity wikitext-2 -c 512 --chunks 32 -sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2",
+  "sampling": "llama-bench: n/a (synthetic tokens from unseeded std::rand(), same sequence in every process); perplexity: n/a",
+  "reps": 3,
+  "baseline_ref": "EXP-K0001",
+  "changed": "KV cache type f16 vs q8_0 (E2), NCCL_P2P_LEVEL=SYS (E3), n_ubatch 512 vs 2048 (E1); all with -lm none -lzm off; vs run 1 (EXP-K0003): inner-window gate, nested ABBA order, no graphs-off step, max_run_min 23"
+}

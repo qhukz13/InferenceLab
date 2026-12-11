@@ -1,0 +1,15 @@
+$ /tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on -sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2 2>&1
+0.00.210.458 W common_fit_params: failed to fit params to free device memory: llama_params_fit is not implemented for SPLIT_MODE_TENSOR, abort
+2.11.808.763 W resolve_fused_ops: layer 1 is assigned to device Meta() but direct depthwise conv is assigned to device CPU (usually due to missing support)
+2.11.808.773 W resolve_fused_ops: direct depthwise conv not supported, set to disabled
+2.11.836.274 I cmn          init: llama threadpool init, n_threads = 2
+2.12.225.393 I 
+2.12.226.212 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+2.12.226.226 I perplexity: tokenizing the input ..
+2.12.441.240 I perplexity: tokenization took 215.006 ms
+2.12.441.641 I perplexity: calculating perplexity over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+2.15.199.998 I perplexity: 2.76 seconds per pass - ETA 0.37 minutes
+[1]3.7676,[2]4.9427,[3]5.5649,[4]5.6283,[5]5.7178,[6]6.3127,[7]6.6216,[8]7.1768,[9]7.7600,[10]8.0766,[11]8.0419,[12]8.1269,[13]8.4118,[14]7.9542,[15]7.8818,[16]7.9322,[17]7.5217,[18]7.6131,[19]7.5002,[20]7.4768,[21]7.2711,[22]7.1598,[23]6.9094,[24]6.5953,[25]6.4515,[26]6.3144,[27]6.2158,[28]6.1237,[29]6.1401,[30]6.1034,[31]6.0613,[32]6.0960,
+2.33.800.147 I Final estimate: PPL = 6.0960 +/- 0.17464
+
+

@@ -1,0 +1,206 @@
+# stage status
+{
+ "probe": "ok",
+ "comm_bench": "ok",
+ "llama_binaries": "ok",
+ "download_model": "ok",
+ "diag": "ok"
+}
+
+# diag step status
+01 a1_f16: ok
+02 p1_p2p: ok
+05 p2_p2p: ok
+06 a2_f16: ok
+
+# nccl.1507.log (transport lines)
+e60bc20091f8:1507:1507 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:1507:1962 [1] NCCL INFO ncclCommInitAll comm 0x564425adbb10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa0639f5873acec77 - Init START
+e60bc20091f8:1507:1961 [0] NCCL INFO ncclCommInitAll comm 0x5644248c5e20 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa0639f5873acec77 - Init START
+e60bc20091f8:1507:1961 [0] NCCL INFO comm 0x5644248c5e20 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:1507:1962 [1] NCCL INFO comm 0x564425adbb10 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:1507:1961 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:1507:1961 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:1507:1962 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:1507:1961 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:1507:1962 [1] NCCL INFO ncclCommInitAll comm 0x564425adbb10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa0639f5873acec77 - Init COMPLETE
+e60bc20091f8:1507:1961 [0] NCCL INFO ncclCommInitAll comm 0x5644248c5e20 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa0639f5873acec77 - Init COMPLETE
+e60bc20091f8:1507:1971 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:1507:1972 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:1507:1971 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:1507:1972 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:1507:1507 [0] NCCL INFO comm 0x5644248c5e20 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:1507:1507 [1] NCCL INFO comm 0x564425adbb10 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:1507:1982 [0] NCCL INFO ncclCommInitAll comm 0x564431fac780 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x10d15c87323074fd - Init START
+e60bc20091f8:1507:1983 [1] NCCL INFO ncclCommInitAll comm 0x564425adbb10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x10d15c87323074fd - Init START
+e60bc20091f8:1507:1983 [1] NCCL INFO comm 0x564425adbb10 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:1507:1982 [0] NCCL INFO comm 0x564431fac780 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:1507:1982 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:1507:1982 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:1507:1982 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:1507:1983 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:1507:1983 [1] NCCL INFO ncclCommInitAll comm 0x564425adbb10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x10d15c87323074fd - Init COMPLETE
+e60bc20091f8:1507:1982 [0] NCCL INFO ncclCommInitAll comm 0x564431fac780 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x10d15c87323074fd - Init COMPLETE
+e60bc20091f8:1507:1988 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:1507:1989 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:1507:1989 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+
+# nccl.2115.log (transport lines)
+e60bc20091f8:2115:2115 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:2115:2568 [1] NCCL INFO ncclCommInitAll comm 0x55a08a3c5b00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x36929371d73ee79d - Init START
+e60bc20091f8:2115:2567 [0] NCCL INFO ncclCommInitAll comm 0x55a0891afe10 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x36929371d73ee79d - Init START
+e60bc20091f8:2115:2567 [0] NCCL INFO comm 0x55a0891afe10 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:2115:2568 [1] NCCL INFO comm 0x55a08a3c5b00 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:2115:2567 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:2115:2568 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2115:2567 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2115:2567 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:2115:2567 [0] NCCL INFO ncclCommInitAll comm 0x55a0891afe10 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x36929371d73ee79d - Init COMPLETE
+e60bc20091f8:2115:2568 [1] NCCL INFO ncclCommInitAll comm 0x55a08a3c5b00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x36929371d73ee79d - Init COMPLETE
+e60bc20091f8:2115:2579 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:2115:2579 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:2115:2580 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:2115:2580 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:2115:2115 [0] NCCL INFO comm 0x55a0891afe10 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:2115:2115 [1] NCCL INFO comm 0x55a08a3c5b00 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:2115:2590 [0] NCCL INFO ncclCommInitAll comm 0x55a096896420 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x42a7a57019814865 - Init START
+e60bc20091f8:2115:2591 [1] NCCL INFO ncclCommInitAll comm 0x55a08a3c5b00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x42a7a57019814865 - Init START
+e60bc20091f8:2115:2590 [0] NCCL INFO comm 0x55a096896420 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:2115:2590 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:2115:2590 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2115:2590 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:2115:2591 [1] NCCL INFO comm 0x55a08a3c5b00 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:2115:2591 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2115:2591 [1] NCCL INFO ncclCommInitAll comm 0x55a08a3c5b00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x42a7a57019814865 - Init COMPLETE
+e60bc20091f8:2115:2590 [0] NCCL INFO ncclCommInitAll comm 0x55a096896420 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x42a7a57019814865 - Init COMPLETE
+e60bc20091f8:2115:2596 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:2115:2596 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:2115:2597 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+
+# nccl.2723.log (transport lines)
+e60bc20091f8:2723:2723 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:2723:3175 [0] NCCL INFO ncclCommInitAll comm 0x5cea306759e0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x204cb78d0756553c - Init START
+e60bc20091f8:2723:3176 [1] NCCL INFO ncclCommInitAll comm 0x5cea31892970 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x204cb78d0756553c - Init START
+e60bc20091f8:2723:3175 [0] NCCL INFO NCCL_P2P_LEVEL set by environment to SYS
+e60bc20091f8:2723:3176 [1] NCCL INFO NCCL_P2P_LEVEL set by environment to SYS
+e60bc20091f8:2723:3175 [0] NCCL INFO comm 0x5cea306759e0 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:2723:3176 [1] NCCL INFO comm 0x5cea31892970 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:2723:3175 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:2723:3175 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2723:3176 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2723:3175 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 1
+e60bc20091f8:2723:3176 [1] NCCL INFO ncclCommInitAll comm 0x5cea31892970 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x204cb78d0756553c - Init COMPLETE
+e60bc20091f8:2723:3175 [0] NCCL INFO ncclCommInitAll comm 0x5cea306759e0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x204cb78d0756553c - Init COMPLETE
+e60bc20091f8:2723:3187 [1] NCCL INFO Channel 00/0 : 1[1] -> 0[0] via P2P/direct pointer
+e60bc20091f8:2723:3188 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[1] via P2P/direct pointer
+e60bc20091f8:2723:3187 [1] NCCL INFO Channel 01/0 : 1[1] -> 0[0] via P2P/direct pointer
+e60bc20091f8:2723:3188 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[1] via P2P/direct pointer
+e60bc20091f8:2723:2723 [0] NCCL INFO comm 0x5cea306759e0 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:2723:2723 [1] NCCL INFO comm 0x5cea31892970 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:2723:3198 [0] NCCL INFO ncclCommInitAll comm 0x5cea3d97dcd0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa16f7b8376b18d11 - Init START
+e60bc20091f8:2723:3199 [1] NCCL INFO ncclCommInitAll comm 0x5cea5038b780 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa16f7b8376b18d11 - Init START
+e60bc20091f8:2723:3198 [0] NCCL INFO comm 0x5cea3d97dcd0 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:2723:3199 [1] NCCL INFO comm 0x5cea5038b780 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:2723:3198 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:2723:3198 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2723:3198 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 1
+e60bc20091f8:2723:3199 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:2723:3199 [1] NCCL INFO ncclCommInitAll comm 0x5cea5038b780 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa16f7b8376b18d11 - Init COMPLETE
+e60bc20091f8:2723:3198 [0] NCCL INFO ncclCommInitAll comm 0x5cea3d97dcd0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa16f7b8376b18d11 - Init COMPLETE
+e60bc20091f8:2723:3204 [1] NCCL INFO Channel 00/0 : 1[1] -> 0[0] via P2P/direct pointer
+
+# nccl.3245.log (transport lines)
+e60bc20091f8:3245:3245 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:3245:3698 [1] NCCL INFO ncclCommInitAll comm 0x5694a0c57b10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xe3b61d804489c348 - Init START
+e60bc20091f8:3245:3697 [0] NCCL INFO ncclCommInitAll comm 0x56949fa41e20 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xe3b61d804489c348 - Init START
+e60bc20091f8:3245:3698 [1] NCCL INFO comm 0x5694a0c57b10 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:3245:3697 [0] NCCL INFO comm 0x56949fa41e20 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:3245:3697 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:3245:3698 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:3245:3697 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:3245:3697 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:3245:3697 [0] NCCL INFO ncclCommInitAll comm 0x56949fa41e20 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xe3b61d804489c348 - Init COMPLETE
+e60bc20091f8:3245:3698 [1] NCCL INFO ncclCommInitAll comm 0x5694a0c57b10 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xe3b61d804489c348 - Init COMPLETE
+e60bc20091f8:3245:3709 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:3245:3709 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:3245:3710 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:3245:3710 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:3245:3245 [0] NCCL INFO comm 0x56949fa41e20 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:3245:3245 [1] NCCL INFO comm 0x5694a0c57b10 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:3245:3720 [0] NCCL INFO ncclCommInitAll comm 0x5694acd49c40 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xc24c59692063023e - Init START
+e60bc20091f8:3245:3721 [1] NCCL INFO ncclCommInitAll comm 0x5694bf7576a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xc24c59692063023e - Init START
+e60bc20091f8:3245:3720 [0] NCCL INFO comm 0x5694acd49c40 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:3245:3721 [1] NCCL INFO comm 0x5694bf7576a0 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:3245:3721 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:3245:3720 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:3245:3720 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:3245:3720 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:3245:3721 [1] NCCL INFO ncclCommInitAll comm 0x5694bf7576a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xc24c59692063023e - Init COMPLETE
+e60bc20091f8:3245:3720 [0] NCCL INFO ncclCommInitAll comm 0x5694acd49c40 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xc24c59692063023e - Init COMPLETE
+e60bc20091f8:3245:3726 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:3245:3726 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:3245:3727 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+
+# nccl.387.log (transport lines)
+e60bc20091f8:387:387 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:387:835 [0] NCCL INFO ncclCommInitAll comm 0x5955d5d85e10 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xe0b336afc4781342 - Init START
+e60bc20091f8:387:836 [1] NCCL INFO ncclCommInitAll comm 0x5955d6f9bb00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xe0b336afc4781342 - Init START
+e60bc20091f8:387:836 [1] NCCL INFO comm 0x5955d6f9bb00 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:387:835 [0] NCCL INFO comm 0x5955d5d85e10 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:387:835 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:387:836 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:387:835 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:387:835 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:387:836 [1] NCCL INFO ncclCommInitAll comm 0x5955d6f9bb00 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xe0b336afc4781342 - Init COMPLETE
+e60bc20091f8:387:835 [0] NCCL INFO ncclCommInitAll comm 0x5955d5d85e10 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xe0b336afc4781342 - Init COMPLETE
+e60bc20091f8:387:845 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:387:845 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:387:846 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:387:846 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:387:387 [0] NCCL INFO comm 0x5955d5d85e10 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:387:387 [1] NCCL INFO comm 0x5955d6f9bb00 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:387:856 [0] NCCL INFO ncclCommInitAll comm 0x5955e308dc40 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x2a547687234a0aa9 - Init START
+e60bc20091f8:387:857 [1] NCCL INFO ncclCommInitAll comm 0x5955f5a9b6a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x2a547687234a0aa9 - Init START
+e60bc20091f8:387:856 [0] NCCL INFO comm 0x5955e308dc40 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:387:856 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:387:857 [1] NCCL INFO comm 0x5955f5a9b6a0 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:387:857 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:387:856 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:387:856 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+e60bc20091f8:387:857 [1] NCCL INFO ncclCommInitAll comm 0x5955f5a9b6a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0x2a547687234a0aa9 - Init COMPLETE
+e60bc20091f8:387:856 [0] NCCL INFO ncclCommInitAll comm 0x5955e308dc40 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0x2a547687234a0aa9 - Init COMPLETE
+e60bc20091f8:387:863 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+e60bc20091f8:387:862 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+e60bc20091f8:387:863 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+
+# nccl.985.log (transport lines)
+e60bc20091f8:985:985 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+e60bc20091f8:985:1437 [0] NCCL INFO ncclCommInitAll comm 0x5bfcc27b2ac0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xf6c02d52f3b5e092 - Init START
+e60bc20091f8:985:1438 [1] NCCL INFO ncclCommInitAll comm 0x5bfcc39c87a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xf6c02d52f3b5e092 - Init START
+e60bc20091f8:985:1437 [0] NCCL INFO NCCL_P2P_LEVEL set by environment to SYS
+e60bc20091f8:985:1438 [1] NCCL INFO NCCL_P2P_LEVEL set by environment to SYS
+e60bc20091f8:985:1438 [1] NCCL INFO comm 0x5bfcc39c87a0 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:985:1437 [0] NCCL INFO comm 0x5bfcc27b2ac0 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:985:1437 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:985:1438 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:985:1437 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:985:1437 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 1
+e60bc20091f8:985:1438 [1] NCCL INFO ncclCommInitAll comm 0x5bfcc39c87a0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xf6c02d52f3b5e092 - Init COMPLETE
+e60bc20091f8:985:1437 [0] NCCL INFO ncclCommInitAll comm 0x5bfcc27b2ac0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xf6c02d52f3b5e092 - Init COMPLETE
+e60bc20091f8:985:1449 [1] NCCL INFO Channel 00/0 : 1[1] -> 0[0] via P2P/direct pointer
+e60bc20091f8:985:1449 [1] NCCL INFO Channel 01/0 : 1[1] -> 0[0] via P2P/direct pointer
+e60bc20091f8:985:1450 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[1] via P2P/direct pointer
+e60bc20091f8:985:1450 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[1] via P2P/direct pointer
+e60bc20091f8:985:985 [0] NCCL INFO comm 0x5bfcc27b2ac0 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+e60bc20091f8:985:985 [1] NCCL INFO comm 0x5bfcc39c87a0 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+e60bc20091f8:985:1460 [0] NCCL INFO ncclCommInitAll comm 0x5bfccfaba560 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xef8e48e6ea49851e - Init START
+e60bc20091f8:985:1461 [1] NCCL INFO ncclCommInitAll comm 0x5bfce24c8110 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xef8e48e6ea49851e - Init START
+e60bc20091f8:985:1460 [0] NCCL INFO comm 0x5bfccfaba560 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+e60bc20091f8:985:1460 [0] NCCL INFO Channel 00/02 : 0 1
+e60bc20091f8:985:1460 [0] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:985:1461 [1] NCCL INFO comm 0x5bfce24c8110 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+e60bc20091f8:985:1461 [1] NCCL INFO P2P Chunksize set to 131072
+e60bc20091f8:985:1460 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 1
+e60bc20091f8:985:1461 [1] NCCL INFO ncclCommInitAll comm 0x5bfce24c8110 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xef8e48e6ea49851e - Init COMPLETE
+e60bc20091f8:985:1460 [0] NCCL INFO ncclCommInitAll comm 0x5bfccfaba560 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xef8e48e6ea49851e - Init COMPLETE
+e60bc20091f8:985:1466 [1] NCCL INFO Channel 00/0 : 1[1] -> 0[0] via P2P/direct pointer

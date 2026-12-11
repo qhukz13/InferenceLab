@@ -83,6 +83,13 @@ def process_abba(name, A, B):
             out["tests"][t] = compare(ra, rb)
     out["io"] = io_ok(*A, *B)
     out["clock"] = clocks_ok(*A, *B)
+    # supplementary [E]: t/s per GHz of the process's mean busy SM clock (both GPUs), same ABBA test on scaled values
+    if all(p["clock_mean_mhz"] for p in A + B):
+        out["per_ghz"] = {}
+        for t in out["tests"]:
+            get = lambda p: next(((x["tps"] / p["clock_mean_mhz"] * 1000, x["sd"] / p["clock_mean_mhz"] * 1000)  # noqa: E731
+                                  for x in p["tests"] if x["test"] == t))
+            out["per_ghz"][t] = compare([get(p) for p in A], [get(p) for p in B])
     out["vram_peak_mib"] = {p["name"]: p["peak_gpu_mem_mib"] for p in A + B}
     return out
 
@@ -157,7 +164,7 @@ def main():
     for k in ("E2_kv_q8", "E3_p2p", "E1_ubatch"):
         r = res[k]
         print(k, r.get("status"), r.get("io", {}).get("ok"), r.get("clock"))
-        for t, c in (r.get("tests") or {}).items():
+        for t, c in list((r.get("tests") or {}).items()) + [(f"{t} /GHz", c) for t, c in (r.get("per_ghz") or {}).items()]:
             if "A" in c:
                 print(f"  {t:>14}: A {c['A']['mean']:8.2f} (sd {c['A']['sd']:.2f})  B {c['B']['mean']:8.2f} (sd {c['B']['sd']:.2f})"
                       f"  delta {c['delta']:+8.2f} ({c['delta_pct']:+.2f} %)  2sd {c['two_sd']:.2f}  sig {c['significant']}")

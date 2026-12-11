@@ -1,0 +1,26 @@
+{
+  "perplexity": {
+    "dataset": "wikitext-2-raw-v1 wiki.test.raw (ggml-org/ci @ 927b36429 wikitext-2-raw-v1.zip)",
+    "ctx": 512,
+    "chunks": 32,
+    "value": 6.096,
+    "stderr": 0.17464,
+    "config": "-sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2",
+    "log": "results/kaggle/run/20261211-223037Z/il/diag/07_ppl_q8.log",
+    "by_step": {
+      "ppl_q8": {
+        "args": "-sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2",
+        "seconds_per_pass": 2.76,
+        "ppl": 6.096,
+        "ppl_stderr": 0.17464,
+        "rc": 0,
+        "status": "ok",
+        "raw": "results/kaggle/run/20261211-223037Z/il/diag/07_ppl_q8.log",
+        "ple_resident_pct_before": 66.41
+      }
+    },
+    "note": "32 chunks, -c 512, q8_0 KV, -sm tensor -lm none -lzm off -t 2; reference EXP-K0001 tensor f16 6.0822 +/- 0.17388 (same dataset/ctx/chunks); paired per-chunk comparison in analysis.json"
+  },
+  "tasks": null,
+  "holdout": null
+}
