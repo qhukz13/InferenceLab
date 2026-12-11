@@ -1,8 +1,8 @@
 {
-  "id": "KAG-02b",
-  "experiment": "KAG-02b: tensor-split llama-bench knobs on 2x T4 with the PLE table in RAM (-lm none -lzm off): I/O gate, NCCL P2P (EXP-K0005), ubatch (EXP-K0003), KV q8_0 + PPL (EXP-K0004), CUDA graphs off (EXP-K0006)",
+  "id": "KAG-02b-r2",
+  "experiment": "KAG-02b re-run (EXP-K0004..K0006): tensor-split llama-bench knobs on 2x T4 with the PLE table in RAM (-lm none -lzm off) behind the inner-window I/O gate; nested ABBA A1 P1 K1 K2 P2 A2 for KV q8_0 (E2) and NCCL P2P (E3), then PPL q8_0, then the in-process ubatch ABBA (E1); E4 graphs off dropped (no ABBA in budget)",
   "platform_profile": "profiles/kaggle-dual-t4.json",
-  "hypothesis": "Gate: with -lm none -lzm off a -sm tensor process is I/O-free (<= 100 disk reads/s in every tg window). E3 (EXP-K0005): NCCL_P2P_LEVEL=SYS makes NCCL use P2P for the tensor AllReduce when the session has peer access and speeds up pp512 by > 2x sd; tg128 within noise. E1 (EXP-K0003): -ub 2048 raises pp2048 at d0 and d8192 vs -ub 512 by > 2x sd (in-process ABBA). E2 (EXP-K0004): q8_0 KV changes PPL (32 chunks) by less than its stderr vs EXP-K0001 tensor 6.0822 +/- 0.1739 and pp512/tg128 at d8192 by < 2x sd. E4 (EXP-K0006): GGML_CUDA_DISABLE_GRAPHS=1 lowers tg128 at d0.",
+  "hypothesis": "Gate: a -sm tensor -lm none -lzm off process is I/O-free while decoding (inner tg windows <= 100 reads/s). E2 (EXP-K0005): q8_0 KV changes pp512/tg128 at d0 and d8192 by < 2x sd (A1 K1 K2 A2) and PPL (32 chunks) by less than its stderr vs EXP-K0001 tensor f16 6.0822 +/- 0.1739. E3 (EXP-K0006): with peer access, NCCL_P2P_LEVEL=SYS makes NCCL use P2P and speeds up pp512 by > 2x sd (A1 P1 P2 A2); tg128 within noise. E1 (EXP-K0004): -ub 2048 raises pp2048 at d0 and d8192 vs -ub 512 by > 2x sd (in-process 512,2048,2048,512).",
   "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
   "model": {
     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
@@ -41,7 +41,7 @@
   "steps": [
     {
       "op": "bench",
-      "name": "gate_f16",
+      "name": "a1_f16",
       "args": [
         "-ctk",
         "f16",
@@ -67,11 +67,11 @@
         "max_reads_per_s": 100
       },
       "timeout_s": 420,
-      "min_left_s": 240
+      "min_left_s": 200
     },
     {
       "op": "bench",
-      "name": "p2p_b1",
+      "name": "p1_p2p",
       "args": [
         "-p",
         "512",
@@ -89,73 +89,11 @@
       },
       "require_peer_access": true,
       "timeout_s": 300,
-      "min_left_s": 200
+      "min_left_s": 850
     },
     {
       "op": "bench",
-      "name": "p2p_b2",
-      "args": [
-        "-p",
-        "512",
-        "-n",
-        "128",
-        "-d",
-        "0",
-        "-r",
-        "3"
-      ],
-      "env": {
-        "NCCL_DEBUG": "INFO",
-        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
-        "NCCL_P2P_LEVEL": "SYS"
-      },
-      "require_peer_access": true,
-      "timeout_s": 300,
-      "min_left_s": 200
-    },
-    {
-      "op": "bench",
-      "name": "default_a2",
-      "args": [
-        "-p",
-        "512",
-        "-n",
-        "128",
-        "-d",
-        "0",
-        "-r",
-        "3"
-      ],
-      "env": {
-        "NCCL_DEBUG": "INFO",
-        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
-      },
-      "timeout_s": 300,
-      "min_left_s": 200
-    },
-    {
-      "op": "bench",
-      "name": "ubatch",
-      "args": [
-        "-ub",
-        "512,2048,2048,512",
-        "-b",
-        "2048",
-        "-p",
-        "2048",
-        "-n",
-        "0",
-        "-d",
-        "0,8192",
-        "-r",
-        "3"
-      ],
-      "timeout_s": 480,
-      "min_left_s": 300
-    },
-    {
-      "op": "bench",
-      "name": "kv_q8",
+      "name": "k1_q8",
       "args": [
         "-ctk",
         "q8_0",
@@ -170,8 +108,82 @@
         "-r",
         "3"
       ],
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+      },
       "timeout_s": 420,
-      "min_left_s": 240
+      "min_left_s": 700
+    },
+    {
+      "op": "bench",
+      "name": "k2_q8",
+      "args": [
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-p",
+        "512",
+        "-n",
+        "128",
+        "-d",
+        "0,8192",
+        "-r",
+        "3"
+      ],
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+      },
+      "timeout_s": 420,
+      "min_left_s": 520
+    },
+    {
+      "op": "bench",
+      "name": "p2_p2p",
+      "args": [
+        "-p",
+        "512",
+        "-n",
+        "128",
+        "-d",
+        "0",
+        "-r",
+        "3"
+      ],
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+        "NCCL_P2P_LEVEL": "SYS"
+      },
+      "require_peer_access": true,
+      "timeout_s": 300,
+      "min_left_s": 340
+    },
+    {
+      "op": "bench",
+      "name": "a2_f16",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-p",
+        "512",
+        "-n",
+        "128",
+        "-d",
+        "0,8192",
+        "-r",
+        "3"
+      ],
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+      },
+      "timeout_s": 420,
+      "min_left_s": 190
     },
     {
       "op": "ppl",
@@ -191,36 +203,39 @@
         "2"
       ],
       "timeout_s": 480,
-      "min_left_s": 270
+      "min_left_s": 200
     },
     {
       "op": "bench",
-      "name": "graphs_off",
+      "name": "ubatch",
       "args": [
+        "-ub",
+        "512,2048,2048,512",
+        "-b",
+        "2048",
         "-p",
-        "512",
+        "2048",
         "-n",
-        "128",
-        "-d",
         "0",
+        "-d",
+        "0,8192",
         "-r",
         "3"
       ],
       "env": {
         "NCCL_DEBUG": "INFO",
-        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
-        "GGML_CUDA_DISABLE_GRAPHS": "1"
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
       },
-      "timeout_s": 300,
-      "min_left_s": 200
+      "timeout_s": 480,
+      "min_left_s": 230
     }
   ],
-  "context": "all llama-bench steps: -sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2, one process per step; gate_f16/kv_q8: -p 512 -n 128 -d 0,8192 -r 3; p2p_*/graphs_off: -p 512 -n 128 -d 0 -r 3; ubatch: -ub 512,2048,2048,512 -b 2048 -p 2048 -n 0 -d 0,8192 -r 3 (in-process ABBA, model reused); llama-perplexity wikitext-2 -c 512 --chunks 32 -sm tensor -ctk q8_0 -ctv q8_0",
+  "context": "all llama-bench steps: -sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2, one process per step, NCCL_DEBUG=INFO to a file; a*_f16/k*_q8: -p 512 -n 128 -d 0,8192 -r 3 with -ctk/-ctv f16 or q8_0; p*_p2p: -p 512 -n 128 -d 0 -r 3 with NCCL_P2P_LEVEL=SYS (only with peer access); order A1 P1 K1 K2 P2 A2 (nested ABBA); ubatch: -ub 512,2048,2048,512 -b 2048 -p 2048 -n 0 -d 0,8192 -r 3 (in-process ABBA, model reused); llama-perplexity wikitext-2 -c 512 --chunks 32 -sm tensor -ctk q8_0 -ctv q8_0 -lm none -lzm off -t 2",
   "sampling": "llama-bench: n/a (synthetic tokens from unseeded std::rand(), same sequence in every process); perplexity: n/a",
   "reps": 3,
   "baseline_ref": "EXP-K0001",
-  "changed": "NCCL_P2P_LEVEL=SYS (E3), n_ubatch 512 vs 2048 (E1), KV cache type f16 vs q8_0 (E2), GGML_CUDA_DISABLE_GRAPHS=1 (E4); all with the PLE table in RAM (-lm none -lzm off), which EXP-K0002 showed only for -sm layer",
-  "max_run_min": 27,
+  "changed": "KV cache type f16 vs q8_0 (E2), NCCL_P2P_LEVEL=SYS (E3), n_ubatch 512 vs 2048 (E1); all with -lm none -lzm off; vs run 1 (EXP-K0003): inner-window gate, nested ABBA order, no graphs-off step, max_run_min 23",
+  "max_run_min": 23,
   "download_timeout_s": 900,
   "ppl_dataset": {
     "repo": "ggml-org/ci",

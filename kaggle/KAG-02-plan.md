@@ -70,6 +70,16 @@ Re-estimate: depth-8192 state is cached across reps and tests (`llama-bench.cpp:
 - The gate now uses inner windows: host intervals inside `[test_time + 1 s, test_time + sum(samples)]`, at least 3 per tg test.
 - If a re-run is approved, the IDs shift: E1 ubatch → EXP-K0004, E2 KV q8_0 → EXP-K0005, E3 P2P → EXP-K0006, E4 graphs → EXP-K0007.
 
+**Run 2 (approved 2026-12-11, `max_run_min` 23 so that 6.5 + run 2 stays ≤ 30 GPU-min; results count only with ABBA, per D-16).**
+- **Order:** A1 `a1_f16` (gate) → P1 `p1_p2p` → K1 `k1_q8` → K2 `k2_q8` → P2 `p2_p2p` → A2 `a2_f16` → `ppl_q8` → `ubatch`.
+  - This nests two ABBAs: E2 (A1 K1 K2 A2) and E3 (A1 P1 P2 A2). Both are symmetric around the middle.
+  - E1 (ubatch) is ABBA inside its own process.
+- **E4 (graphs off) is dropped.** An ABBA would need two more processes (≈ 290 s), which don't fit.
+- **Budget [E]:** measured ≈ 194 s before the steps (EXP-K0003); a `-lm none` process takes 145–165 s.
+  - Without peer access the P steps are skipped and everything else fits (≈ 1220 s of 1380 s).
+  - With peer access, `min_left_s` skips `ubatch` (the last step). PPL comes before ubatch so that E2 is complete.
+  - The `min_left_s` values form a chain: a step only starts if the rest of its ABBA block can still finish.
+
 ### KAG-02c: llama-server + MTP (one run kernel, `max_run_min` 27) ≈ 26 GPU-min [E]
 Needs `kaggle/server_bench.py` (to write, 0 GPU-min). It:
 - starts `llama-server` (`-lm none -lzm off -sm tensor`);
