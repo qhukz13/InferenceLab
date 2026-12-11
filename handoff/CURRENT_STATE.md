@@ -43,6 +43,8 @@ Legend: **[V]** verified by a command or file in this repo · **[U]** user-repor
 
 4. **AI quota (2026-12-10 ~19:16 UTC, from Morphy's `plan-usage.json`)** [V]: Antigravity weekly Gemini 100 % used (resets 2026-12-14 13:02 UTC) and Claude/GPT 100 % (resets 2026-12-11 15:52 UTC), so it is **unusable now**. Codex (Plus) weekly 79 % used (resets 2026-12-12 19:32 UTC). Claude Pro 31 % session / 35 % week.
 
+5. **Colab GPU quota exhausted** (user-reported 2026-12-11) [U]. No Colab GPU work until it resets; the reset time isn't published by Google. Don't work around it (no other accounts). The Colab Worker continues with 0-GPU work: records, COL-01d desk study, RES-01b, COL-02 plan.
+
 ## Colab runtime facts (from Session A, see `handoff/COLAB_SESSION_HANDOFF.md` for cell ids and quirks)
 - Same VM as the probe (`0a4d16134391`) at 19:11 UTC; 1 physical core; 12.67 GiB RAM (~10.5 usable), no swap; 109 GB disk free.
 - `/content/models/Qwen3.5-4B-Q4_K_M.gguf` (ggml-org, `main`, unpinned revision, 3 032 091 584 B = HF size).

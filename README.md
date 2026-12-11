@@ -4,7 +4,7 @@ Hardware-specific LLM inference research: measuring how much speed and usable mo
 
 | Platform | Hardware | Goal | Status |
 |---|---|---|---|
-| Google Colab | 1× Tesla T4 (sm_75, 15 GB), 1 CPU core, ~10.5 GiB RAM | the fastest single-GPU setup and the largest practical model | baseline measured |
+| Google Colab | 1× Tesla T4 (sm_75, 15 GB), 1 CPU core, ~10.5 GiB RAM | the fastest single-GPU setup and the largest practical model | baseline measured; GPU quota currently exhausted |
 | Kaggle | 2× Tesla T4, PCIe (no NVLink) | **Qwen4-35B-A3B (MoE) in Q4, fully GPU-resident**, then multi-GPU tuning | first GPU run approved |
 | Home desktop | Xeon E5-2670, 32 GB RAM, GTX 1050 Ti 4 GB (sm_61) | low-VRAM CPU/GPU hybrid MoE inference | later |
 
