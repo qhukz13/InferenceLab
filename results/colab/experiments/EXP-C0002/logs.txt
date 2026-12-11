@@ -1,0 +1,68 @@
+EXP-C0002 logs (stderr tails and smoke-test output). Raw files are next to this one. Each was copied from
+/content/inferencelab/exp/EXP-C0002 through colab-mcp cell output and its md5 checked against the runtime copy. The
+per-config bench JSONs and gpu.csv files were dumped in compact form and rebuilt byte-exactly locally (md5 match).
+Experiment driver: results/colab/col01c/run_exp.sh, console log results/colab/col01c/chain.log.
+
+== Runtime md5 list (cell MiLiZJQt5bPH, 2026-12-10 ~21:39Z): md5 size path [status in this repo] ==
+28a69ad2da2c61083bd88bed2ec499ae    5234 ./bench/round1/fa_off.gpu.csv  [committed, md5 match]
+3e99bcfe4a127421874b0bdb31d88278    6448 ./bench/round1/fa_off.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round1/fa_off.stderr.log  [committed, md5 match]
+f53929c96b8dedc6caef7f0450580699    4979 ./bench/round1/fa_on.gpu.csv  [committed, md5 match]
+446d66b88ba464fa34055b01b2d15db2    6479 ./bench/round1/fa_on.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round1/fa_on.stderr.log  [committed, md5 match]
+b823482ebdddf18a8d3c60914995b169     753 ./bench/round1/summary.json  [committed, md5 match]
+ae8a643ab4d4c64ae2026eef8bca5a4f    5227 ./bench/round2/fa_off.gpu.csv  [committed, md5 match]
+f6ed4f448ad451a7f86ef1affeaa8786    6479 ./bench/round2/fa_off.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round2/fa_off.stderr.log  [committed, md5 match]
+e0a94955157d040e6caa1c918743dc71    5042 ./bench/round2/fa_on.gpu.csv  [committed, md5 match]
+56162b4efd72dc10c1d9617e9b9ce5f2    6481 ./bench/round2/fa_on.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round2/fa_on.stderr.log  [committed, md5 match]
+72318a3aaf83a136e2d43ddde8f3326c     752 ./bench/round2/summary.json  [committed, md5 match]
+4553ca189877ed4021c346159b3dc920    1920 ./bench/summary.json  [committed, md5 match]
+93d224e143e92668873c851ad193db39  256213 ./ctx-fit.log  [not committed (size); see excerpt]
+6d51e8a66c4897c9bd81c678ab31b383  257281 ./ctx-fit.stdout.txt  [not committed (size); see excerpt]
+86d1caf82d3e0df345ff19780a0eb1b2  145294 ./ctx-native.log  [not committed (size); see excerpt]
+3a79630e651dc6bdd9e689c1aec50d04  146332 ./ctx-native.stdout.txt  [not committed (size); see excerpt]
+c4d75c85582102bc7040e71069a5c88a   43323 ./gpu_all.csv  [not committed (size); see excerpt]
+99356f91b0be565542ac37765e2b7bb7    1123 ./ppl-faon.log  [committed, md5 match]
+d41d8cd98f00b204e9800998ecf8427e       0 ./smoke.stderr.txt  [committed, md5 match]
+594b406acbc605486398eaaa658013fa    1608 ./smoke.stdout.txt  [committed, md5 match]
+98456b195ac100f98071727b6dc9edb4      43 ./smoke.time.txt  [committed, md5 match]
+f4b5e1a3e5f3f84d2845be90c42638da      21 ./start  [committed, md5 match]
+
+== Excerpts (made on the runtime, cell QzANN8yM54oe; files committed here) ==
+ctx-<probe>.excerpt.txt = grep -a -E 'common_params_fit|common_fit|fit_impl|llama_context: n_ctx  |model buffer size|KV buffer size|RS buffer size|compute buffer size|memory_breakdown|failed|error|out of memory' ctx-<probe>.log | grep -v -E 'D ~llama_context'
+                          plus grep -a -E 'Prompt: .* Generation:|server exited|Error:' ctx-<probe>.stdout.txt
+gpu_all.ctx-window.csv  = header + rows of gpu_all.csv with time-of-day 21:31:37..21:31:47 (the two ctx probes)
+f0f19e3516cb6364ba970be489b12056 ctx-fit.excerpt.txt  [runtime md5 match]
+f4ba4a3709844b7bfdd7f77faeba7eb6 ctx-native.excerpt.txt  [runtime md5 match]
+8c0d7575fd4c6962060f917b59fdcc2c gpu_all.ctx-window.csv  [runtime md5 match]
+
+== Model identity (results/colab/col01c/dl.log) ==
+x-repo-commit: 1379f25c6b505a3fc737bd7818cb09389cf807c1
+x-linked-size: 5627044256
+x-linked-etag: "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
+cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13  Qwen3.5-9B-Q4_K_M.gguf   (download 21:23:56Z..21:24:48Z)
+
+== Smoke test (llama-cli, exit 0, real 0m26.398s incl. first load of the 5.6 GB file; stderr empty) ==
+> Answer in one sentence: what is the capital of France, and which river flows through it?
+The capital of France is Paris, and the River Seine flows through it.
+
+[ Prompt: 116.2 t/s | Generation: 30.1 t/s ]
+(single 64-token-max run, not a benchmark number; full stdout incl. spinner/banner in smoke.stdout.txt)
+
+== llama-bench stderr (identical in all 4 config runs, md5 3cdb33f7...) ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14912 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14912 MiB
+
+== Perplexity tail (ppl-faon.log) ==
+perplexity: calculating perplexity over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+Final estimate: PPL = 6.8622 +/- 0.18987   (real 0m36.149s)
+
+== Context probes (llama-cli -fa on, KV f16; excerpts committed) ==
+ctx-fit    (-fit on, default 1024 MiB margin, -c from model = 262144): "will leave 1131 >= 1024 MiB of free device memory, no changes needed"
+           CUDA0 14912 = 1107 free + (13412 self = 4810 model + 8242 context + 360 compute) + 392 unaccounted; KV 8192.00 MiB, RS 50.25 MiB
+           [ Prompt: 106.9 t/s | Generation: 25.7 t/s ]  rc=0
+ctx-native (-c 262144 -fit off): same allocation (KV 8192.00 MiB, RS 50.25 MiB, compute 360.02 MiB, 1107 MiB free)
+           [ Prompt: 105.3 t/s | Generation: 25.7 t/s ]  rc=0
+gpu_all.ctx-window.csv: peak memory.used 13805 MiB during the probes.

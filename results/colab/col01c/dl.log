@@ -1,0 +1,15 @@
+=== Qwen3.5-9B-Q4_K_M.gguf start 2026-12-10T21:23:56Z
+x-repo-commit: 1379f25c6b505a3fc737bd7818cb09389cf807c1
+x-linked-size: 5627044256
+x-linked-etag: "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
+dl rc=0 end 2026-12-10T21:24:48Z
+-rw-r--r-- 1 root root 5627044256 Dec 10 21:24 Qwen3.5-9B-Q4_K_M.gguf
+cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13  Qwen3.5-9B-Q4_K_M.gguf
+=== Qwen3-14B-Q4_K_M.gguf start 2026-12-10T21:25:16Z
+x-repo-commit: af3732ec4e23a1dfff21a0479cd3545ace763e38
+x-linked-size: 9001753376
+x-linked-etag: "5ff1fe7a07aebc8d090682d01b17cf268a1b4680c6477050ce75a600aecb9efb"
+dl rc=0 end 2026-12-10T21:26:59Z
+-rw-r--r-- 1 root root 9001753376 Dec 10 21:26 Qwen3-14B-Q4_K_M.gguf
+5ff1fe7a07aebc8d090682d01b17cf268a1b4680c6477050ce75a600aecb9efb  Qwen3-14B-Q4_K_M.gguf
+DL_DONE

@@ -1,0 +1,49 @@
+{
+  "id": "EXP-C0002",
+  "platform_profile": "colab-t4",
+  "task": "COL-01c (Tier B)",
+  "hypothesis": "Tier B: Qwen3.5-9B Q4_K_M runs fully resident on one Colab T4 with llama.cpp 42db93ea2; record pp512/tg128 at depth 0 and 4096 with FA on/off (single-gpu-small, ABBA x2, per-config clock logging), peak VRAM, the fixed-chunk perplexity reference and the largest context that allocates.",
+  "date": "2026-12-10",
+  "git_rev": "feb8f66",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_number": 13178,
+    "build_flags": "GGML_CUDA=ON CMAKE_CUDA_ARCHITECTURES=75 CMAKE_BUILD_TYPE=Release GGML_NATIVE=ON BUILD_SHARED_LIBS=ON GGML_CUDA_FA=ON GGML_CUDA_FA_ALL_QUANTS=OFF GGML_CUDA_GRAPHS=ON LLAMA_CURL=OFF; nvcc 13.0.88, gcc 13.3.0",
+    "build_log": "results/colab/col01a-build-verify-2026-12-10T2059Z.txt"
+  },
+  "model": {
+    "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
+    "revision": "1379f25c6b505a3fc737bd7818cb09389cf807c1",
+    "file": "Qwen3.5-9B-Q4_K_M.gguf",
+    "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+    "size_bytes": 5627044256,
+    "quant": "Q4_K_M",
+    "imatrix": false,
+    "llama_bench_model_type": "qwen35 9B Q4_K - Medium",
+    "llama_bench_model_size": 5616076800,
+    "n_params": 8953803264,
+    "arch_note": "hybrid: 32 blocks, full attention every 4th block (8 attention layers, 4 KV heads x 256), the rest gated delta net (recurrent state); native context 262144",
+    "identity_check": "downloaded from the pinned revision URL; local sha256 equals the HF LFS x-linked-etag (results/colab/col01c/dl.log)",
+    "substitution": "The brief asked for ggml-org. https://huggingface.co/api/models/ggml-org/Qwen3.5-9B-GGUF and .../Qwen/Qwen3.5-9B-GGUF both returned HTTP 401 on 2026-12-10 (no public repo). lmstudio-community was chosen because its Q4_K_M is a plain quant like the ggml-org 4B in EXP-C0001: neither GGUF header has quantize.imatrix keys (unsloth's 9B does)."
+  },
+  "commands": [
+    "cd /content/models && curl -sSL --retry 3 -o Qwen3.5-9B-Q4_K_M.gguf.part https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/1379f25c6b505a3fc737bd7818cb09389cf807c1/Qwen3.5-9B-Q4_K_M.gguf && mv Qwen3.5-9B-Q4_K_M.gguf.part Qwen3.5-9B-Q4_K_M.gguf && sha256sum Qwen3.5-9B-Q4_K_M.gguf  # results/colab/col01c/dl.sh",
+    "timeout 1800 nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,power.draw,temperature.gpu,utilization.gpu,memory.used,clocks_throttle_reasons.active --format=csv -lms 500 > exp/EXP-C0002/gpu_all.csv  # background for the whole experiment",
+    "timeout 300 /content/llama.cpp/build/bin/llama-cli -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -ngl 99 -st -rea off --temp 0 --seed 42 -n 64 -p \"Answer in one sentence: what is the capital of France, and which river flows through it?\" < /dev/null",
+    "cd /content/inferencelab && python benchmarks/run_llama_bench.py --bin /content/llama.cpp/build/bin --model /content/models/Qwen3.5-9B-Q4_K_M.gguf --suite benchmarks/suites/single-gpu-small.json --out exp/EXP-C0002/bench --abba 2 --timeout 900",
+    "timeout 900 /content/llama.cpp/build/bin/llama-perplexity -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -f /content/inferencelab/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 32 -ngl 99 -fa on",
+    "timeout 300 /content/llama.cpp/build/bin/llama-cli -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -ngl 99 -fa on -st -rea off --temp 0 -n 16 -p \"Say hi.\" -v --log-file exp/EXP-C0002/ctx-fit.log < /dev/null  # -fit on (default), margin 1024 MiB, -c from model",
+    "timeout 300 /content/llama.cpp/build/bin/llama-cli -m /content/models/Qwen3.5-9B-Q4_K_M.gguf -ngl 99 -fa on -c 262144 -fit off -st -rea off --temp 0 -n 16 -p \"Say hi.\" -v --log-file exp/EXP-C0002/ctx-native.log < /dev/null"
+  ],
+  "scripts": ["results/colab/col01c/run_exp.sh (invoked as: bash col01c/run_exp.sh EXP-C0002 /content/models/Qwen3.5-9B-Q4_K_M.gguf 262144)", "results/colab/col01c/chain.sh", "results/colab/col01c/dl.sh"],
+  "harness": {"run_llama_bench.py_md5": "32afd39040e43b9057aa7ff4232b0e6a", "single-gpu-small.json_md5": "f79ece9bf3607e6d8929953e2a560a71", "note": "md5 of the /content copies equal the repo files at git_rev (runner checked 2026-12-10T21:24:35Z; suite unchanged since 2362d60, checked in EXP-C0001)"},
+  "context": "llama-bench: -p 512 -n 128 -d 0,4096, n_batch 2048, n_ubatch 512, KV f16/f16, n_threads 1, -ngl 99 (all layers on GPU). Perplexity: wikitext-2-raw wiki.test.raw, -c 512, 32 chunks, FA on (same as EXP-C0001). Max-context probes: llama-cli -fa on, KV f16.",
+  "sampling": "smoke: --temp 0 --seed 42, reasoning off, single turn; bench/perplexity: n/a",
+  "reps": "llama-bench -r 3 per test; runner --abba 2 (round 1: fa_on, fa_off; round 2: fa_off, fa_on)",
+  "baseline_ref": "EXP-C0001",
+  "baseline_ref_note": "Same platform, build, harness and suite; different model (4B vs 9B), so per the methodology it is not an equal-workload comparison. Cross-model numbers in conclusion.md are context only.",
+  "changed": "config: -fa 1 vs -fa 0 within this record; model: Qwen3.5-4B (EXP-C0001) -> Qwen3.5-9B",
+  "runtime": {"host": "0a4d16134391", "gpu": "Tesla T4 15360 MiB (llama.cpp sees 14912 MiB), driver 580.82.07", "cpu": "Intel Xeon @ 2.00GHz, 1 core / 2 threads", "hw_probe": "not re-run: same VM and boot as results/hw/probe-2026-12-10.json (uptime 3:18 at 2026-12-10T21:22:03Z)"},
+  "gpu_time": {"experiment": ["2026-12-10T21:27:43Z", "2026-12-10T21:31:46Z"], "minutes": 4.05, "source": "start file and results/colab/col01c/chain.log"}
+}

@@ -1,0 +1,370 @@
+{
+ "source": "run_llama_bench.py --abba 2 output: per-round per-config JSON (llama-bench -r 3, sd within one process), per-config <cfg>.gpu.csv (0.5 s nvidia-smi samples), per-round summary.json and the aggregate bench/summary.json (tps = mean of rounds, stddev = max(within-run sd, between-run sd)). Per-test clock windows and clock-normalized t/s come from analysis.py -> analysis.json.",
+ "files": [
+  "bench/round1/fa_off.gpu.csv",
+  "bench/round1/fa_off.json",
+  "bench/round1/fa_on.gpu.csv",
+  "bench/round1/fa_on.json",
+  "bench/round1/summary.json",
+  "bench/round2/fa_off.gpu.csv",
+  "bench/round2/fa_off.json",
+  "bench/round2/fa_on.gpu.csv",
+  "bench/round2/fa_on.json",
+  "bench/round2/summary.json",
+  "bench/summary.json"
+ ],
+ "rounds": [
+  {
+   "id": "round1",
+   "order": [
+    "fa_on",
+    "fa_off"
+   ],
+   "summary": [
+    {
+     "config": "fa_on",
+     "test": "pp512",
+     "tps": 621.34,
+     "stddev": 2.55
+    },
+    {
+     "config": "fa_on",
+     "test": "tg128",
+     "tps": 14.0,
+     "stddev": 0.56
+    },
+    {
+     "config": "fa_on",
+     "test": "pp512@d4096",
+     "tps": 496.34,
+     "stddev": 1.76
+    },
+    {
+     "config": "fa_on",
+     "test": "tg128@d4096",
+     "tps": 14.9,
+     "stddev": 0.34
+    },
+    {
+     "config": "fa_off",
+     "test": "pp512",
+     "tps": 586.48,
+     "stddev": 2.47
+    },
+    {
+     "config": "fa_off",
+     "test": "tg128",
+     "tps": 14.78,
+     "stddev": 0.62
+    },
+    {
+     "config": "fa_off",
+     "test": "pp512@d4096",
+     "tps": 342.07,
+     "stddev": 0.67
+    },
+    {
+     "config": "fa_off",
+     "test": "tg128@d4096",
+     "tps": 13.35,
+     "stddev": 0.21
+    }
+   ],
+   "monitor": {
+    "fa_on": {
+     "status": "ok",
+     "wall_s": 73.8,
+     "first_test_time": "2026-12-10T21:32:32Z",
+     "peak_gpu_mem_mib": 9621.0,
+     "peak_gpu_mem_delta_mib": 9354.0,
+     "peak_rss_mib": 8911.3,
+     "max_power_w": 77.69,
+     "max_temp_c": 81.0,
+     "mean_util_pct": 94.1,
+     "busy_samples": 125,
+     "median_sm_mhz_busy": 525.0,
+     "min_sm_mhz_busy": 420.0,
+     "throttle_reasons_busy": {
+      "0x0000000000000000": 2,
+      "0x0000000000000004": 123
+     }
+    },
+    "fa_off": {
+     "status": "ok",
+     "wall_s": 78.3,
+     "first_test_time": "2026-12-10T21:33:45Z",
+     "peak_gpu_mem_mib": 9889.0,
+     "peak_gpu_mem_delta_mib": 9622.0,
+     "peak_rss_mib": 8911.4,
+     "max_power_w": 107.36,
+     "max_temp_c": 80.0,
+     "mean_util_pct": 95.0,
+     "busy_samples": 134,
+     "median_sm_mhz_busy": 555.0,
+     "min_sm_mhz_busy": 465.0,
+     "throttle_reasons_busy": {
+      "0x0000000000000000": 2,
+      "0x0000000000000004": 132
+     }
+    }
+   }
+  },
+  {
+   "id": "round2",
+   "order": [
+    "fa_off",
+    "fa_on"
+   ],
+   "summary": [
+    {
+     "config": "fa_off",
+     "test": "pp512",
+     "tps": 582.98,
+     "stddev": 1.52
+    },
+    {
+     "config": "fa_off",
+     "test": "tg128",
+     "tps": 14.73,
+     "stddev": 0.51
+    },
+    {
+     "config": "fa_off",
+     "test": "pp512@d4096",
+     "tps": 343.7,
+     "stddev": 0.89
+    },
+    {
+     "config": "fa_off",
+     "test": "tg128@d4096",
+     "tps": 13.49,
+     "stddev": 0.19
+    },
+    {
+     "config": "fa_on",
+     "test": "pp512",
+     "tps": 628.56,
+     "stddev": 1.98
+    },
+    {
+     "config": "fa_on",
+     "test": "tg128",
+     "tps": 14.65,
+     "stddev": 0.51
+    },
+    {
+     "config": "fa_on",
+     "test": "pp512@d4096",
+     "tps": 495.42,
+     "stddev": 1.65
+    },
+    {
+     "config": "fa_on",
+     "test": "tg128@d4096",
+     "tps": 14.42,
+     "stddev": 0.24
+    }
+   ],
+   "monitor": {
+    "fa_off": {
+     "status": "ok",
+     "wall_s": 78.6,
+     "first_test_time": "2026-12-10T21:35:04Z",
+     "peak_gpu_mem_mib": 9889.0,
+     "peak_gpu_mem_delta_mib": 9622.0,
+     "peak_rss_mib": 8911.3,
+     "max_power_w": 94.55,
+     "max_temp_c": 79.0,
+     "mean_util_pct": 94.6,
+     "busy_samples": 134,
+     "median_sm_mhz_busy": 555.0,
+     "min_sm_mhz_busy": 480.0,
+     "throttle_reasons_busy": {
+      "0x0000000000000000": 2,
+      "0x0000000000000004": 132
+     }
+    },
+    "fa_on": {
+     "status": "ok",
+     "wall_s": 73.4,
+     "first_test_time": "2026-12-10T21:36:23Z",
+     "peak_gpu_mem_mib": 9621.0,
+     "peak_gpu_mem_delta_mib": 9354.0,
+     "peak_rss_mib": 8911.2,
+     "max_power_w": 83.57,
+     "max_temp_c": 80.0,
+     "mean_util_pct": 94.5,
+     "busy_samples": 125,
+     "median_sm_mhz_busy": 510.0,
+     "min_sm_mhz_busy": 450.0,
+     "throttle_reasons_busy": {
+      "0x0000000000000000": 4,
+      "0x0000000000000004": 121
+     }
+    }
+   }
+  }
+ ],
+ "aggregate": [
+  {
+   "config": "fa_on",
+   "test": "pp512",
+   "tps": 624.95,
+   "stddev": 5.11,
+   "within_run_sd_max": 2.55,
+   "between_run_sd": 5.11,
+   "spread_pct": 1.2,
+   "runs": [
+    621.34,
+    628.56
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_on",
+   "test": "tg128",
+   "tps": 14.32,
+   "stddev": 0.56,
+   "within_run_sd_max": 0.56,
+   "between_run_sd": 0.46,
+   "spread_pct": 4.5,
+   "runs": [
+    14.0,
+    14.65
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_on",
+   "test": "pp512@d4096",
+   "tps": 495.88,
+   "stddev": 1.76,
+   "within_run_sd_max": 1.76,
+   "between_run_sd": 0.65,
+   "spread_pct": 0.2,
+   "runs": [
+    496.34,
+    495.42
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_on",
+   "test": "tg128@d4096",
+   "tps": 14.66,
+   "stddev": 0.34,
+   "within_run_sd_max": 0.34,
+   "between_run_sd": 0.34,
+   "spread_pct": 3.3,
+   "runs": [
+    14.9,
+    14.42
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_off",
+   "test": "pp512",
+   "tps": 584.73,
+   "stddev": 2.47,
+   "within_run_sd_max": 2.47,
+   "between_run_sd": 2.47,
+   "spread_pct": 0.6,
+   "runs": [
+    586.48,
+    582.98
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_off",
+   "test": "tg128",
+   "tps": 14.75,
+   "stddev": 0.62,
+   "within_run_sd_max": 0.62,
+   "between_run_sd": 0.04,
+   "spread_pct": 0.3,
+   "runs": [
+    14.78,
+    14.73
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_off",
+   "test": "pp512@d4096",
+   "tps": 342.88,
+   "stddev": 1.15,
+   "within_run_sd_max": 0.89,
+   "between_run_sd": 1.15,
+   "spread_pct": 0.5,
+   "runs": [
+    342.07,
+    343.7
+   ],
+   "n_runs": 2
+  },
+  {
+   "config": "fa_off",
+   "test": "tg128@d4096",
+   "tps": 13.42,
+   "stddev": 0.21,
+   "within_run_sd_max": 0.21,
+   "between_run_sd": 0.1,
+   "spread_pct": 1.0,
+   "runs": [
+    13.35,
+    13.49
+   ],
+   "n_runs": 2
+  }
+ ],
+ "median_sm_mhz_per_test_window": {
+  "pp512": {
+   "fa_on": {
+    "round1": 1080.0,
+    "round2": 1095.0
+   },
+   "fa_off": {
+    "round1": 1095.0,
+    "round2": 1080.0
+   }
+  },
+  "tg128": {
+   "fa_on": {
+    "round1": 465.0,
+    "round2": 495.0
+   },
+   "fa_off": {
+    "round1": 525.0,
+    "round2": 525.0
+   }
+  },
+  "pp512@d4096": {
+   "fa_on": {
+    "round1": 1035.0,
+    "round2": 1050.0
+   },
+   "fa_off": {
+    "round1": 997.5,
+    "round2": 1020.0
+   }
+  },
+  "tg128@d4096": {
+   "fa_on": {
+    "round1": 525.0,
+    "round2": 510.0
+   },
+   "fa_off": {
+    "round1": 540.0,
+    "round2": 555.0
+   }
+  }
+ },
+ "status": {
+  "round1/fa_on": "ok",
+  "round1/fa_off": "ok",
+  "round2/fa_off": "ok",
+  "round2/fa_on": "ok"
+ }
+}

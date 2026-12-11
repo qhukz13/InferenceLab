@@ -1,0 +1,114 @@
+[
+  {
+    "config": "fa_on",
+    "test": "pp512",
+    "tps": 977.04,
+    "stddev": 29.27,
+    "within_run_sd_max": 5.27,
+    "between_run_sd": 29.27,
+    "spread_pct": 4.2,
+    "runs": [
+      997.73,
+      956.34
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128",
+    "tps": 26.3,
+    "stddev": 1.65,
+    "within_run_sd_max": 0.67,
+    "between_run_sd": 1.65,
+    "spread_pct": 8.9,
+    "runs": [
+      27.46,
+      25.13
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_on",
+    "test": "pp512@d4096",
+    "tps": 919.31,
+    "stddev": 5.16,
+    "within_run_sd_max": 3.75,
+    "between_run_sd": 5.16,
+    "spread_pct": 0.8,
+    "runs": [
+      922.96,
+      915.66
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_on",
+    "test": "tg128@d4096",
+    "tps": 24.7,
+    "stddev": 0.6,
+    "within_run_sd_max": 0.6,
+    "between_run_sd": 0.43,
+    "spread_pct": 2.5,
+    "runs": [
+      24.39,
+      25.0
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_off",
+    "test": "pp512",
+    "tps": 938.82,
+    "stddev": 30.07,
+    "within_run_sd_max": 3.68,
+    "between_run_sd": 30.07,
+    "spread_pct": 4.5,
+    "runs": [
+      917.56,
+      960.08
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128",
+    "tps": 25.2,
+    "stddev": 1.61,
+    "within_run_sd_max": 0.44,
+    "between_run_sd": 1.61,
+    "spread_pct": 9.0,
+    "runs": [
+      24.07,
+      26.34
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_off",
+    "test": "pp512@d4096",
+    "tps": 806.58,
+    "stddev": 5.65,
+    "within_run_sd_max": 3.57,
+    "between_run_sd": 5.65,
+    "spread_pct": 1.0,
+    "runs": [
+      802.58,
+      810.57
+    ],
+    "n_runs": 2
+  },
+  {
+    "config": "fa_off",
+    "test": "tg128@d4096",
+    "tps": 24.42,
+    "stddev": 0.97,
+    "within_run_sd_max": 0.39,
+    "between_run_sd": 0.97,
+    "spread_pct": 5.6,
+    "runs": [
+      25.11,
+      23.74
+    ],
+    "n_runs": 2
+  }
+]

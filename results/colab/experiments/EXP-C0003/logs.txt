@@ -1,0 +1,92 @@
+EXP-C0003 logs (stderr tails and smoke-test output). Raw files are next to this one. Each was copied from
+/content/inferencelab/exp/EXP-C0003 through colab-mcp cell output and its md5 checked against the runtime copy. The
+per-config bench JSONs and gpu.csv files were dumped in compact form and rebuilt byte-exactly locally (md5 match).
+Experiment driver: results/colab/col01c/run_exp.sh, console log results/colab/col01c/chain.log.
+
+== Runtime md5 list (cell MiLiZJQt5bPH, 2026-12-10 ~21:39Z): md5 size path [status in this repo] ==
+add6f0e93aca755a59967ecac725f935    9200 ./bench/round1/fa_off.gpu.csv  [committed, md5 match]
+22fdfbbf96a658a63e6e236cddccf026    6488 ./bench/round1/fa_off.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round1/fa_off.stderr.log  [committed, md5 match]
+5dc1a00bc78b298bca99b115a770352b    8683 ./bench/round1/fa_on.gpu.csv  [committed, md5 match]
+2e3bad1fd33e1daba697be3da35e6454    6486 ./bench/round1/fa_on.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round1/fa_on.stderr.log  [committed, md5 match]
+fed96ba5120f19c0628e7d78ecce6545     752 ./bench/round1/summary.json  [committed, md5 match]
+53b1e05608f07538a7c01801e9d5a38f    9261 ./bench/round2/fa_off.gpu.csv  [committed, md5 match]
+dbbdd2adaa112165761d1034e2766297    6488 ./bench/round2/fa_off.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round2/fa_off.stderr.log  [committed, md5 match]
+2681f3478e0b86179db9626433e3a67e    8679 ./bench/round2/fa_on.gpu.csv  [committed, md5 match]
+0f40c9433bd405223fab35e50f054f89    6487 ./bench/round2/fa_on.json  [committed, md5 match]
+3cdb33f7637afe90bf59d93970779efe     134 ./bench/round2/fa_on.stderr.log  [committed, md5 match]
+73c9862d0c53c929fc1ed29cca623a37     753 ./bench/round2/summary.json  [committed, md5 match]
+a202a48c41ea74f1c8181ebdb26f828b    1918 ./bench/summary.json  [committed, md5 match]
+da26bf2794331a26737d2d23d1bfa3a2  323523 ./ctx-c38912.log  [not committed (size); see excerpt]
+6e8a9e6f201badf2dcaadff0b26e6c75  324592 ./ctx-c38912.stdout.txt  [not committed (size); see excerpt]
+60bc617b409624f7ad834aeadc85beb5  217094 ./ctx-c39936.log  [not committed (size); see excerpt]
+5d107d1c1f352781fb6c8899bd6f8679  217260 ./ctx-c39936.stdout.txt  [not committed (size); see excerpt]
+4f321ba87c5fe4bae35c5fab32cac4df  890483 ./ctx-fit.log  [not committed (size); see excerpt]
+5b6e809f72fa5cade76863526bda80e8  891570 ./ctx-fit.stdout.txt  [not committed (size); see excerpt]
+9a7b214137bae1ca608c4847c123d85f   70578 ./ctx-native.log  [not committed (size); see excerpt]
+577e7faaefe27fadeecb92dcba691668   70744 ./ctx-native.stdout.txt  [not committed (size); see excerpt]
+edbf08ec87e9d7fef4655bc806937113   70677 ./gpu_all.csv  [not committed (size); see excerpt]
+5f2fd81f40e2a26de23e01b07089cba3    1748 ./gpu_ctx_bracket.csv  [not committed: the stray sampler was still appending to it (see notes); header + first 20 rows in gpu_ctx_bracket.excerpt.csv]
+f0f78ea981989db9b546520e608aa75c    1275 ./ppl-faon.log  [committed, md5 match]
+d41d8cd98f00b204e9800998ecf8427e       0 ./smoke.stderr.txt  [committed, md5 match]
+f52afe10123eeacc97938960de9fdf4f    1911 ./smoke.stdout.txt  [committed, md5 match]
+ac00d985a5c08967214601485186f7ea      43 ./smoke.time.txt  [committed, md5 match]
+ded34c311ebf33753ef9514a3e006c74      21 ./start  [committed, md5 match]
+
+== Excerpts (made on the runtime, cells QzANN8yM54oe / LVIu8zJH6S7z; files committed here) ==
+ctx-<probe>.excerpt.txt = grep -a -E 'common_params_fit|common_fit|fit_impl|llama_context: n_ctx  |model buffer size|KV buffer size|RS buffer size|compute buffer size|memory_breakdown|failed|error|out of memory' ctx-<probe>.log | grep -v -E 'D ~llama_context'
+                          plus grep -a -E 'Prompt: .* Generation:|server exited|Error:' ctx-<probe>.stdout.txt
+gpu_all.ctx-window.csv  = header + rows of gpu_all.csv with time-of-day 21:38:13..21:38:23 (ctx-fit and ctx-native probes)
+gpu_ctx_bracket.excerpt.csv = head -21 gpu_ctx_bracket.csv (header + 20 rows, 21:39:00.428..21:39:09.987, covers both bracket probes)
+031a52945ee2e8f329224c5c85a8a0e0 ctx-fit.excerpt.txt  [runtime md5 match]
+8bea226ce73c10c0663c771a0dc74d3b ctx-native.excerpt.txt  [runtime md5 match]
+5a98dc1ab1e8cd8b0a395e5cadcd63da ctx-c38912.excerpt.txt  [runtime md5 match]
+ae6c50a0e785d7604b7f7fb68c488619 ctx-c39936.excerpt.txt  [runtime md5 match]
+9202fb5b85f14e687217cbf27c7c4c68 gpu_all.ctx-window.csv  [runtime md5 match]
+9d99b9e2e8a07447e8ef00476a8b7518 gpu_ctx_bracket.excerpt.csv  [runtime md5 match]
+
+== Model identity (results/colab/col01c/dl.log) ==
+x-repo-commit: af3732ec4e23a1dfff21a0479cd3545ace763e38
+x-linked-size: 9001753376
+x-linked-etag: "5ff1fe7a07aebc8d090682d01b17cf268a1b4680c6477050ce75a600aecb9efb"
+5ff1fe7a07aebc8d090682d01b17cf268a1b4680c6477050ce75a600aecb9efb  Qwen3-14B-Q4_K_M.gguf   (download 21:25:16Z..21:26:59Z)
+
+== Smoke test (llama-cli, exit 0, real 0m42.044s incl. first load of the 9.0 GB file; stderr empty) ==
+> Answer in one sentence: what is the capital of France, and which river flows through it?
+The capital of France is Paris, and the Seine River flows through it.
+
+[ Prompt: 194.9 t/s | Generation: 15.9 t/s ]
+(single 64-token-max run, not a benchmark number; full stdout incl. spinner/banner in smoke.stdout.txt)
+
+== llama-bench stderr (identical in all 4 config runs, md5 3cdb33f7...) ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14912 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: yes, VRAM: 14912 MiB
+
+== Perplexity tail (ppl-faon.log) ==
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+perplexity: calculating perplexity over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+Final estimate: PPL = 7.7121 +/- 0.25001   (real 0m40.267s)
+
+== Context probes (llama-cli -fa on, KV f16; excerpts committed) ==
+ctx-native (-c 40960 -fit off): rc=1. "allocating 6400.00 MiB on device 0: cudaMalloc failed: out of memory" (KV buffer); server exited.
+ctx-fit    (-fit on, default 1024 MiB margin): "projected to use 14743 MiB ... cannot meet free memory target of 1024 MiB",
+           "context size reduced from 40960 to 33024"; loaded: KV 5160.00 MiB, compute 174.26 MiB,
+           CUDA0 14912 = 1025 free + (13496 self = 8161 model + 5160 context + 174 compute) + 390 unaccounted
+           [ Prompt: 134.2 t/s | Generation: 16.1 t/s ]  rc=0
+gpu_all.ctx-window.csv: peak memory.used 13887 MiB during these two probes.
+Bracket (cell NTZAf3AJ5Uz8, 21:39:00Z..21:39:09Z, -fit off):
+  c=38912 rc=0: KV 6080.00 MiB, compute 180.01 MiB, CUDA0 14912 = 99 free + (14421 = 8161 + 6080 + 180) + 391
+                [ Prompt: 156.2 t/s | Generation: 16.6 t/s ]
+  c=39936 rc=1: KV 6240.00 MiB allocated, then "allocating 181.01 MiB on device 0: cudaMalloc failed: out of memory"
+                (compute buffer), "failed to allocate compute pp buffers"
+  gpu_ctx_bracket peak memory.used 14813 MiB at 21:39:04.470 (during c=38912).
+
+== Notes ==
+- Stray sampler: in the bracket cell, `cd … && timeout 200 nvidia-smi … > gpu_ctx_bracket.csv &` backgrounds the whole
+  and-list in a subshell, so `$!` was the subshell's pid and `kill $SMI` did not stop nvidia-smi. The sampler (memory/util
+  queries only, no GPU load) kept appending until its own `timeout 200` ended it at about 21:42:20Z. It had no effect on
+  the measurements, which had all finished at 21:39:09Z. Only the first 20 rows are committed. Fix for next time: start
+  the sampler as a plain command (`timeout 200 nvidia-smi … > f &`) and kill that pid.
+- The model's ppl log warns about token 128247 '</s>' (llama.cpp overrides its type). The smoke output was clean.

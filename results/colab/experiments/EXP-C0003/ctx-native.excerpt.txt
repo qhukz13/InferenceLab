@@ -1,0 +1,12 @@
+0.00.865.878 I load_tensors:   CPU_Mapped model buffer size =   417.30 MiB
+0.00.865.879 I load_tensors:        CUDA0 model buffer size =  8161.75 MiB
+0.03.056.366 I llama_context: n_ctx                 = 40960
+0.03.059.378 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 6400.00 MiB on device 0: cudaMalloc failed: out of memory
+0.03.059.411 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 6710886400
+0.03.065.771 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.03.065.801 E cmn  common_init_: failed to create context with model '/content/models/Qwen3-14B-Q4_K_M.gguf'
+0.03.065.807 E cmn  common_init_: failed to create context with model '/content/models/Qwen3-14B-Q4_K_M.gguf'
+0.03.065.814 E srv    load_model: failed to create_context with model '/content/models/Qwen3-14B-Q4_K_M.gguf'
+0.03.066.210 E srv  server_run_i: exiting due to model loading error
+llama_server exited with code 1
+|/ Error: the server exited before becoming ready
