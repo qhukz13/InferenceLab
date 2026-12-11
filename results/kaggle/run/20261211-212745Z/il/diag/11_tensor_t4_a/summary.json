@@ -1,0 +1,14 @@
+[
+  {
+    "config": "tensor_t4_a",
+    "test": "pp512",
+    "tps": 179.99,
+    "stddev": 5.69
+  },
+  {
+    "config": "tensor_t4_a",
+    "test": "tg128",
+    "tps": 41.17,
+    "stddev": 0.24
+  }
+]

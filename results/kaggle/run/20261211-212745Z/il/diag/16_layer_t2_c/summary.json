@@ -1,0 +1,14 @@
+[
+  {
+    "config": "layer_t2_c",
+    "test": "pp512",
+    "tps": 860.55,
+    "stddev": 8.04
+  },
+  {
+    "config": "layer_t2_c",
+    "test": "tg128",
+    "tps": 49.6,
+    "stddev": 0.02
+  }
+]

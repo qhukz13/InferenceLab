@@ -1,0 +1,14 @@
+[
+  {
+    "config": "layer_cold_nolazy",
+    "test": "pp512",
+    "tps": 911.77,
+    "stddev": 3.67
+  },
+  {
+    "config": "layer_cold_nolazy",
+    "test": "tg128",
+    "tps": 49.61,
+    "stddev": 0.09
+  }
+]

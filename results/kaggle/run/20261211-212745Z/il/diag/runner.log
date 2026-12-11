@@ -1,0 +1,91 @@
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/02_tensor_cold --only tensor_cold --timeout 420
+
+=== tensor_cold: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2
+           pp512:   136.98 ± 1.34 t/s
+           tg128:    40.17 ± 0.06 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 18154 MiB  wall 111.5s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/03_tensor_warm --only tensor_warm --timeout 240
+
+=== tensor_warm: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2
+           pp512:   124.62 ± 1.48 t/s
+           tg128:    38.72 ± 0.43 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 18494 MiB  wall 58.9s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/05_layer_cold --only layer_cold --timeout 420
+
+=== layer_cold: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2
+           pp512:   833.40 ± 8.76 t/s
+           tg128:    49.56 ± 0.09 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 15979 MiB  wall 71.2s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/06_layer_warm_a --only layer_warm_a --timeout 240
+
+=== layer_warm_a: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2
+           pp512:   127.86 ± 0.20 t/s
+           tg128:    36.41 ± 0.68 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 18123 MiB  wall 71.5s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/07_layer_warm_b --only layer_warm_b --timeout 240
+
+=== layer_warm_b: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2
+           pp512:   778.41 ± 30.80 t/s
+           tg128:    49.49 ± 0.25 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 20729 MiB  wall 35.7s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/09_layer_cold_nolazy --only layer_cold_nolazy --timeout 480
+
+=== layer_cold_nolazy: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2 -lm none -lzm off
+           pp512:   911.77 ± 3.67 t/s
+           tg128:    49.61 ± 0.09 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 12204 MiB  wall 109.4s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/10_tensor_t2_a --only tensor_t2_a --timeout 240
+
+=== tensor_t2_a: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2
+           pp512:  1031.57 ± 2.71 t/s
+           tg128:    50.18 ± 0.22 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 15417 MiB  wall 55.2s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/11_tensor_t4_a --only tensor_t4_a --timeout 240
+
+=== tensor_t4_a: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 4
+           pp512:   179.99 ± 5.69 t/s
+           tg128:    41.17 ± 0.24 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 20686 MiB  wall 68.2s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/12_tensor_t4_b --only tensor_t4_b --timeout 240
+
+=== tensor_t4_b: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 4
+           pp512:  1195.68 ± 5.33 t/s
+           tg128:    50.26 ± 0.51 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 20843 MiB  wall 19.8s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/13_tensor_t2_b --only tensor_t2_b --timeout 240
+
+=== tensor_t2_b: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2
+           pp512:  1193.21 ± 3.57 t/s
+           tg128:    50.31 ± 0.58 t/s
+  peak GPU MiB {0: 11151.0, 1: 11151.0}  peak RSS 20699 MiB  wall 18.7s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/14_layer_t4_a --only layer_t4_a --timeout 240
+
+=== layer_t4_a: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 4
+           pp512:   865.65 ± 2.76 t/s
+           tg128:    49.55 ± 0.11 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 20838 MiB  wall 17.5s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/15_layer_t4_b --only layer_t4_b --timeout 240
+
+=== layer_t4_b: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 4
+           pp512:   847.09 ± 1.16 t/s
+           tg128:    49.49 ± 0.21 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 20838 MiB  wall 17.4s
+
+$ python /tmp/il/src/benchmarks/run_llama_bench.py --bin /tmp/il/llama/bin --model /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --suite /kaggle/working/il/diag/suite.json --out /kaggle/working/il/diag/16_layer_t2_c --only layer_t2_c --timeout 240
+
+=== layer_t2_c: /tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2
+           pp512:   860.55 ± 8.04 t/s
+           tg128:    49.60 ± 0.02 t/s
+  peak GPU MiB {0: 10573.0, 1: 10549.0}  peak RSS 20838 MiB  wall 17.5s
+

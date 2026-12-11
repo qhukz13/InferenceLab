@@ -1,0 +1,14 @@
+[
+  {
+    "config": "tensor_cold",
+    "test": "pp512",
+    "tps": 136.98,
+    "stddev": 1.34
+  },
+  {
+    "config": "tensor_cold",
+    "test": "tg128",
+    "tps": 40.17,
+    "stddev": 0.06
+  }
+]

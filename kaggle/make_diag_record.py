@@ -7,6 +7,8 @@ Writes metadata.json, benchmark.json (one row per step, in run order), quality.j
 the last-run telemetry. conclusion.md is written by hand. Every value comes from the fetched files.
 """
 import argparse
+import csv
+import datetime
 import json
 import re
 from pathlib import Path
@@ -19,6 +21,31 @@ def load(p):
 def tail(p, n=40):
     p = Path(p)
     return "\n".join(p.read_text(errors="replace").splitlines()[-n:]) if p.exists() else f"(missing: {p.name})"
+
+
+def io_windows(bench_json, host):
+    """Disk/fault rates from the 1 s host sampler during each llama-bench test (warmup + reps).
+    llama-bench stamps test_time before its warmup run, so the window is test_time + (n+1)/n x sum(samples) + 1 s."""
+    if not host:
+        return {}
+    t = [float(r["t"]) for r in host]
+    out = {}
+    for b in bench_json:
+        t0 = datetime.datetime.fromisoformat(b["test_time"].replace("Z", "+00:00")).timestamp()
+        n = len(b["samples_ns"]) or 1
+        t1 = t0 + sum(b["samples_ns"]) / 1e9 * (n + 1) / n + 1
+        idx = [k for k, x in enumerate(t) if t0 <= x <= t1]
+        if len(idx) < 2:
+            continue
+        a, z = host[idx[0]], host[idx[-1]]
+        dt = t[idx[-1]] - t[idx[0]]
+        d = lambda k: int(z[k]) - int(a[k])  # noqa: E731
+        kind = (f"pp{b['n_prompt']}" if b.get("n_gen", 0) == 0 else f"tg{b['n_gen']}") + (f"@d{b['n_depth']}" if b.get("n_depth") else "")
+        out[kind] = {"window_s": round(dt, 1), "disk_reads_per_s": round(d("disk_reads") / dt),
+                     "disk_read_MBps": round(d("disk_read_sectors") * 512 / dt / 1e6, 1),
+                     "pgmajfault_per_s": round(d("pgmajfault") / dt),
+                     "iowait_pct": round(100 * d("cpu_iowait") / max(1, sum(d(k) for k in ("cpu_user", "cpu_system", "cpu_idle", "cpu_iowait"))), 1)}
+    return out
 
 
 def main():
@@ -49,6 +76,7 @@ def main():
     (exp / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
 
     args = {s["name"]: s for s in cfg["steps"]}
+    host = list(csv.DictReader(l for l in open(d / "host.csv") if not l.startswith("#"))) if (d / "host.csv").exists() else []
     rows = []
     for s in steps:
         r = {"i": s["i"], "name": s["name"], "op": s["op"], "status": s.get("status"),
@@ -67,6 +95,9 @@ def main():
             for t in s.get("results", []):
                 if "tps" in t:
                     r[t["test"]] = {"tps": t["tps"], "sd": t["stddev"], "ms_per_token": round(1000 / t["tps"], 2)}
+            bj = d / f"{s['i']:02d}_{s['name']}" / f"{s['name']}.json"
+            if bj.exists():
+                r["test_io"] = io_windows(load(bj).get("llama_bench") or [], host)
             r["bench_status"], r["process_wall_s"] = s.get("bench_status"), s.get("process_wall_s")
             r["monitor"] = s.get("monitor")
             r["raw"] = rel(d / f"{s['i']:02d}_{s['name']}")
@@ -118,7 +149,11 @@ def main():
     for i, row in enumerate(smi):
         if i < len(devs):
             devs[i]["total_mib"] = int(re.sub(r"[^0-9]", "", row[2]) or 0) or None
-    peak, util, rss = {}, {}, 0
+    peak, util, rss, temp = {}, {}, 0, {}
+    for f in sorted(d.glob("*/*.json")):  # per-step runner records carry the temperature peaks
+        if f.name not in ("summary.json", "suite.json"):
+            for g, v in ((load(f).get("monitor") or {}).get("max_temp_c") or {}).items():
+                temp[str(g)] = max(temp.get(str(g), 0), v)
     for r in rows:
         mon = r.get("monitor") or {}
         for g, v in (mon.get("peak_gpu_mem_mib") or {}).items():
@@ -128,13 +163,13 @@ def main():
         rss = max(rss, mon.get("peak_rss_mib") or 0)
     gpus = [{"index": i, "name": (devs[i].get("name") if i < len(devs) else "Tesla T4"), "mem_used_mib": peak.get(str(i)),
              "mem_total_mib": (devs[i].get("total_mib") if i < len(devs) else 15360), "util_pct": util.get(str(i)),
-             "temp_c": None} for i in range(max(len(devs), len(peak), 2))]
+             "temp_c": temp.get(str(i))} for i in range(max(len(devs), len(peak), 2))]
     Path(a.telemetry).write_text(json.dumps({
         "platform": "kaggle-dual-t4", "mode": "last-run", "updated": man.get("finished"), "session_started": man.get("started"),
         "gpus": gpus, "ram": {"used_gib": round(rss / 1024, 2) if rss else None, "total_gib": 31,
                               "note": "used = peak llama-bench RSS over the run"},
         "active_experiment": None, "last_experiment": meta.get("id"), "quota_remaining_h": None,
-        "source": f"last run: {rel(root)} (diag step monitor peaks: mem = peak per GPU, util = max of per-step means)"},
+        "source": f"last run: {rel(root)} (diag step monitor peaks: mem = peak per GPU, util = max of per-step means, temp = max)"},
         indent=1) + "\n")
     print(json.dumps({"exp": str(exp), "stages": meta["runtime"]["stage_status"],
                       "steps": {r["name"]: r["status"] for r in rows[1:]}}, indent=1))

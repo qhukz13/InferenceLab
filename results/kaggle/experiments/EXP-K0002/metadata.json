@@ -1,0 +1,85 @@
+{
+  "id": "EXP-K0002",
+  "platform_profile": "profiles/kaggle-dual-t4.json",
+  "hypothesis": "The EXP-K0001 layer bimodality is a page-cache effect, not a split-mode effect. llama-bench draws its synthetic tokens from std::rand() without srand, so every process sees the same token stream; the 10.73 GiB PLE table is read lazily (lazy_mode auto, > 4 GiB) with MADV_RANDOM, and each token gathers 16 rows on 16 random pages. The first process to see a token stream whose PLE rows are not in the page cache pays ~16 random 4 KiB disk reads per token (~7-8 ms/token in EXP-K0001). Predictions: (1) tensor is as slow as layer when its PLE rows are evicted; (2) both are fast when warm; (3) a cold start with -lm none -lzm off (PLE read into RAM at load) is fast after load; (4) n_threads 4 vs 2 changes warm throughput by < 5 %; (5) a cold llama-perplexity run is slow in tensor mode too.",
+  "date": "2026-12-11T21:08:14Z",
+  "git_rev": "518cb57dd84e78f870bc783d813597a3a3989caa",
+  "backend": {
+    "name": "llama.cpp",
+    "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "build_flags": [
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=75",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+      "-DCUDAToolkit_ROOT=/usr/local/cuda",
+      "-DBUILD_SHARED_LIBS=OFF",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DGGML_CUDA_NCCL=ON",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so"
+  },
+  "model": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+    "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "quant": "Q4_K_M"
+  },
+  "commands": [
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2  [env NCCL_DEBUG=INFO]  [env NCCL_DEBUG_FILE=/kaggle/working/il/diag/nccl.%p.log]",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2 -lm none -lzm off",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 4",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 4",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm tensor -t 2",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 4",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 4",
+    "/tmp/il/llama/bin/llama-bench -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -o json -ngl 99 -fa 1 -p 512 -n 128 -r 3 -sm layer -t 2",
+    "/tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 8 -ngl 99 -fa on -sm tensor -lv 4",
+    "/tmp/il/llama/bin/llama-perplexity -m /tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -f /tmp/il/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 8 -ngl 99 -fa on -sm tensor"
+  ],
+  "context": "llama-bench -p 512 -n 128 at depth 0, -r 3 per process, one process per step (no ABBA rounds; order is the variable); llama-perplexity wikitext-2 -c 512 --chunks 8",
+  "sampling": "llama-bench: n/a (synthetic tokens from std::rand(), same sequence in every process); perplexity: n/a",
+  "reps": 3,
+  "baseline_ref": "EXP-K0001",
+  "changed": "page-cache state of the model files (evicted with posix_fadvise DONTNEED vs warm), process order, split mode layer/tensor, n_threads 2/4, load/lazy mode (-lm none -lzm off); no smoke, no depth-4096 tests",
+  "runtime": {
+    "kernel": "inferencelab-run (Kaggle batch, NvidiaTeslaT4 = 2x T4), diag mode",
+    "started": "2026-12-11T21:08:14Z",
+    "finished": "2026-12-11T21:25:46Z",
+    "stage_status": {
+      "probe": "ok",
+      "comm_bench": "ok",
+      "llama_binaries": "ok",
+      "download_model": "ok",
+      "diag": "ok"
+    },
+    "stage_s": {
+      "probe": 17.2,
+      "comm_bench": 9.8,
+      "llama_binaries": 11.2,
+      "download_model": 155.9,
+      "diag": 857.9
+    },
+    "build_tarball_mount_dir": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build",
+    "llama_bench_version": "version: 1.1.1-dev (build 1, commit 42db93e)\nbuilt with GNU 13.3.0 for Linux x86_64",
+    "download": {
+      "GiB": 30.64,
+      "download_s": 155.9,
+      "MBps": 211.1,
+      "disk": "/tmp",
+      "disk_free_before_gib": 2512.4
+    },
+    "raw": "results/kaggle/run/20261211-212745Z/il"
+  }
+}

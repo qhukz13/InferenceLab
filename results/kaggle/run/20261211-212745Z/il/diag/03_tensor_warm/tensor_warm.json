@@ -1,0 +1,184 @@
+{
+  "name": "tensor_warm",
+  "cmd": [
+    "/tmp/il/llama/bin/llama-bench",
+    "-m",
+    "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-o",
+    "json",
+    "-ngl",
+    "99",
+    "-fa",
+    "1",
+    "-p",
+    "512",
+    "-n",
+    "128",
+    "-r",
+    "3",
+    "-sm",
+    "tensor",
+    "-t",
+    "2"
+  ],
+  "status": "ok",
+  "wall_s": 58.9,
+  "monitor": {
+    "peak_gpu_mem_mib": {
+      "0": 11151.0,
+      "1": 11151.0
+    },
+    "peak_gpu_mem_delta_mib": {
+      "0": 11151.0,
+      "1": 11151.0
+    },
+    "peak_rss_mib": 18494.2,
+    "max_power_w": {
+      "0": 71.6,
+      "1": 75.55
+    },
+    "max_temp_c": {
+      "0": 65.0,
+      "1": 66.0
+    },
+    "mean_util_pct": {
+      "0": 16.8,
+      "1": 16.9
+    },
+    "busy_samples": {
+      "0": 22,
+      "1": 21
+    },
+    "median_sm_mhz_busy": {
+      "0": 1545.0,
+      "1": 1560.0
+    },
+    "min_sm_mhz_busy": {
+      "0": 780.0,
+      "1": 1485.0
+    },
+    "throttle_reasons_busy": {
+      "0": {
+        "0x0000000000000000": 1,
+        "0x0000000000000004": 21
+      },
+      "1": {
+        "0x0000000000000000": 2,
+        "0x0000000000000004": 19
+      }
+    }
+  },
+  "llama_bench": [
+    {
+      "build_commit": "42db93e",
+      "build_number": 1,
+      "cpu_info": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu_info": "Tesla T4, Tesla T4",
+      "backends": "CUDA",
+      "model_filename": "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+      "model_size": 32886833664,
+      "model_n_params": 55518065792,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 2,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "tensor",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 1,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "repack": true,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 512,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-11T21:13:52Z",
+      "avg_ns": 4108924716,
+      "stddev_ns": 48326980,
+      "avg_ts": 124.618377,
+      "stddev_ts": 1.475193,
+      "samples_ns": [
+        4141900680,
+        4131422992,
+        4053450478
+      ],
+      "samples_ts": [
+        123.615,
+        123.928,
+        126.312
+      ]
+    },
+    {
+      "build_commit": "42db93e",
+      "build_number": 1,
+      "cpu_info": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu_info": "Tesla T4, Tesla T4",
+      "backends": "CUDA",
+      "model_filename": "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+      "model_size": 32886833664,
+      "model_n_params": 55518065792,
+      "n_batch": 2048,
+      "n_ubatch": 512,
+      "n_threads": 2,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 99,
+      "n_cpu_moe": 0,
+      "split_mode": "tensor",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 1,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "auto",
+      "lazy_mode": "auto",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "repack": true,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 0,
+      "n_gen": 128,
+      "n_depth": 0,
+      "test_time": "2026-12-11T21:14:10Z",
+      "avg_ns": 3305747363,
+      "stddev_ns": 36931115,
+      "avg_ts": 38.723644,
+      "stddev_ts": 0.429919,
+      "samples_ns": [
+        3348257309,
+        3287422518,
+        3281562262
+      ],
+      "samples_ts": [
+        38.2288,
+        38.9363,
+        39.0058
+      ]
+    }
+  ],
+  "env": {
+    "CUDA_VISIBLE_DEVICES": null
+  }
+}

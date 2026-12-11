@@ -1,0 +1,82 @@
+# stage status
+{
+ "probe": "ok",
+ "comm_bench": "ok",
+ "llama_binaries": "ok",
+ "download_model": "ok",
+ "diag": "ok"
+}
+
+# diag step status
+01 evict_1: ok
+02 tensor_cold: ok
+03 tensor_warm: ok
+04 evict_2: ok
+05 layer_cold: ok
+06 layer_warm_a: ok
+07 layer_warm_b: ok
+08 evict_3: ok
+09 layer_cold_nolazy: ok
+10 tensor_t2_a: ok
+11 tensor_t4_a: ok
+12 tensor_t4_b: ok
+13 tensor_t2_b: ok
+14 layer_t4_a: ok
+15 layer_t4_b: ok
+16 layer_t2_c: ok
+17 evict_4: ok
+18 ppl_tensor_cold: ok
+19 ppl_tensor_warm: ok
+
+# 18_ppl_tensor_cold.log (loader/timing lines)
+0.00.948.923 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.00.951.572 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled
+0.19.955.202 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB
+0.19.955.204 I load_tensors:       Meta() model buffer size = 10310.06 MiB
+0.19.955.205 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+0.58.857.103 I llama_context:  CUDA_Host  output buffer size =     3.79 MiB
+0.58.862.380 I llama_kv_cache:     Meta() KV buffer size =    20.00 MiB
+0.58.864.591 I llama_memory_recurrent:     Meta() RS buffer size =   126.75 MiB
+0.58.865.305 I llama_kv_cache:     Meta() KV buffer size =    10.00 MiB
+0.58.914.161 I sched_reserve:     Meta() compute buffer size =   528.21 MiB
+0.58.914.197 I sched_reserve:  CUDA_Host compute buffer size =    20.66 MiB
+0.59.304.105 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+1.10.848.891 I perplexity: 11.33 seconds per pass - ETA 0.37 minutes
+1.24.073.826 I Final estimate: PPL = 7.1645 +/- 0.41951
+
+# 19_ppl_tensor_warm.log (loader/timing lines)
+0.48.557.489 I system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CUDA : ARCHS = 750 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+1.00.816.729 I perplexity: 12.04 seconds per pass - ETA 0.40 minutes
+1.14.492.951 I Final estimate: PPL = 7.1645 +/- 0.41951
+
+# nccl.588.log (transport lines)
+7457f0ba5aff:588:588 [0] NCCL INFO NCCL version 2.28.3+cuda13.0
+7457f0ba5aff:588:692 [0] NCCL INFO ncclCommInitAll comm 0x5b6483d899d0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa5c2203a754af150 - Init START
+7457f0ba5aff:588:693 [1] NCCL INFO ncclCommInitAll comm 0x5b6484fa6980 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa5c2203a754af150 - Init START
+7457f0ba5aff:588:692 [0] NCCL INFO comm 0x5b6483d899d0 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+7457f0ba5aff:588:693 [1] NCCL INFO comm 0x5b6484fa6980 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+7457f0ba5aff:588:692 [0] NCCL INFO Channel 00/02 : 0 1
+7457f0ba5aff:588:693 [1] NCCL INFO P2P Chunksize set to 131072
+7457f0ba5aff:588:692 [0] NCCL INFO P2P Chunksize set to 131072
+7457f0ba5aff:588:692 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+7457f0ba5aff:588:692 [0] NCCL INFO ncclCommInitAll comm 0x5b6483d899d0 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xa5c2203a754af150 - Init COMPLETE
+7457f0ba5aff:588:693 [1] NCCL INFO ncclCommInitAll comm 0x5b6484fa6980 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xa5c2203a754af150 - Init COMPLETE
+7457f0ba5aff:588:717 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+7457f0ba5aff:588:717 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct
+7457f0ba5aff:588:716 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+7457f0ba5aff:588:716 [1] NCCL INFO Channel 01 : 1[1] -> 0[0] via SHM/direct/direct
+7457f0ba5aff:588:588 [0] NCCL INFO comm 0x5b6483d899d0 rank 0 nranks 2 cudaDev 0 busId 40 - Destroy COMPLETE
+7457f0ba5aff:588:588 [1] NCCL INFO comm 0x5b6484fa6980 rank 1 nranks 2 cudaDev 1 busId 50 - Destroy COMPLETE
+7457f0ba5aff:588:765 [0] NCCL INFO ncclCommInitAll comm 0x5b648ef48340 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xd585cc756f6dee15 - Init START
+7457f0ba5aff:588:766 [1] NCCL INFO ncclCommInitAll comm 0x5b64a09a0f60 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xd585cc756f6dee15 - Init START
+7457f0ba5aff:588:765 [0] NCCL INFO comm 0x5b648ef48340 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+7457f0ba5aff:588:765 [0] NCCL INFO Channel 00/02 : 0 1
+7457f0ba5aff:588:765 [0] NCCL INFO P2P Chunksize set to 131072
+7457f0ba5aff:588:765 [0] NCCL INFO Check P2P Type isAllDirectP2p 0 directMode 1
+7457f0ba5aff:588:766 [1] NCCL INFO comm 0x5b64a09a0f60 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+7457f0ba5aff:588:766 [1] NCCL INFO P2P Chunksize set to 131072
+7457f0ba5aff:588:766 [1] NCCL INFO ncclCommInitAll comm 0x5b64a09a0f60 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId 50 commId 0xd585cc756f6dee15 - Init COMPLETE
+7457f0ba5aff:588:765 [0] NCCL INFO ncclCommInitAll comm 0x5b648ef48340 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 40 commId 0xd585cc756f6dee15 - Init COMPLETE
+7457f0ba5aff:588:772 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct/direct
+7457f0ba5aff:588:771 [1] NCCL INFO Channel 00 : 1[1] -> 0[0] via SHM/direct/direct
+7457f0ba5aff:588:772 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/direct/direct

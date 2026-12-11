@@ -1,0 +1,10 @@
+$ /usr/bin/python3 -c 'from huggingface_hub import snapshot_download; snapshot_download('"'"'ggml-org/Qwen4-35B-A3B-GGUF'"'"', revision='"'"'a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11'"'"', allow_patterns=['"'"'Qwen4-35B-A3B-Q4_K_M-*.gguf'"'"'], local_dir='"'"'/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF'"'"')'
+
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Xet Storage is enabled for this repo, but the 'hf_xet' package is not installed. Falling back to regular HTTP download. For better performance, install the package with: `pip install huggingface_hub[hf_xet]` or `pip install hf_xet`
+
+Fetching 3 files:  33%|███▎      | 1/3 [00:02<00:04,  2.41s/it]
+Fetching 3 files:  67%|██████▋   | 2/3 [02:00<01:10, 70.67s/it]
+Fetching 3 files: 100%|██████████| 3/3 [02:34<00:00, 53.69s/it]
+Fetching 3 files: 100%|██████████| 3/3 [02:34<00:00, 51.45s/it]
+
