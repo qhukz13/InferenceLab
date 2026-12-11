@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-11T14:59:30Z",
+  "project": "Inference Lab",
+  "phase": "Phase 1: baselines (single-T4 baseline measured; dual-T4 baseline running)",
+  "objective": "Measure llama.cpp baselines on Colab 1x T4 and Kaggle 2x T4, then run bounded optimization batches. Primary target: Qwen4-35B-A3B Q4 fully GPU-resident on 2x T4.",
+  "attention": [
+    {"what": "Tell the orchestrator when Colab gives you a GPU again (free-tier quota exhausted)", "since": "2026-12-11"},
+    {"what": "Optional: remaining Kaggle weekly GPU quota (only visible in your Kaggle settings)", "since": "2026-12-10"}
+  ],
+  "next_steps": [
+    "Review EXP-K0001 when the Kaggle run finishes; merge + README update",
+    "Review EXP-C0002 / EXP-C0003 (9B, 14B) and the EXP-C0004 plan; merge",
+    "Plan KAG-02 / COL-02 optimization batches from the measured bottlenecks"
+  ]
+}

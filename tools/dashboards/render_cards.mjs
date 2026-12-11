@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Renders the three Inference Lab Morphy cards (Mission Control, Compute Monitor,
-// Research Dashboard) from repo JSON/markdown. Read-only on the repo; writes one HTML file.
+// Inference Lab mission-control renderer (Morphy cards + track notes). Read-only on the repo.
 // Usage: node render_cards.mjs --card mission|compute|research [--out file.html]
-// As a Morphy card generator the output path comes from MORPHY_CARD_FILE.
-// Rules (handoff/DASHBOARDS.md): no invented values; every value shows its source and age.
+// As a Morphy card generator, the output path comes from MORPHY_CARD_FILE. The mission card
+// also rewrites the two track notes ("Colab Track.md", "Kaggle Track.md") one folder above it.
+// Rules (handoff/DASHBOARDS.md): no invented values; every value has a source and an age;
+// unknown is shown as unknown.
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -17,16 +18,18 @@ const CARD = args.card;
 const OUT = process.env.MORPHY_CARD_FILE || args.out;
 const NOW = new Date().toISOString();
 
-// ---------- helpers ----------
+// ---------- data helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const git = (...a) => { try { return execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 function readJSON(p) {
   try { const st = fs.statSync(p); return { data: JSON.parse(fs.readFileSync(p, "utf8")), mtime: st.mtime.toISOString(), path: p }; }
-  catch (e) { return fs.existsSync(p) ? { error: "bad JSON", path: p } : null; }
+  catch { return fs.existsSync(p) ? { error: "bad JSON", path: p } : null; }
 }
-const rel = (p) => { for (const w of WT) if (p.startsWith(w.path + "/")) return (w.main ? "" : `[${w.branch}] `) + p.slice(w.path.length + 1); return p; };
+const readText = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return ""; } };
+const isoOf = (v) => { if (v && typeof v === "object") v = v.at; if (v == null || v === "") return null; const d = new Date(typeof v === "string" && /^\d+$/.test(v) ? +v : v); return isNaN(d) ? null : d.toISOString(); };
+const ageS = (ts) => (ts ? (Date.now() - Date.parse(ts)) / 1000 : Infinity);
+const fmtAge = (s) => (!isFinite(s) ? "never" : s < 90 ? `${Math.round(s)}s` : s < 5400 ? `${Math.round(s / 60)}m` : s < 172800 ? `${Math.round(s / 3600)}h` : `${Math.round(s / 86400)}d`);
 
-// every worktree of this repo; data from non-main worktrees is "unreviewed"
 const WT = (() => {
   const out = []; let cur = null;
   for (const line of git("worktree", "list", "--porcelain").split("\n")) {
@@ -38,20 +41,17 @@ const WT = (() => {
   return out;
 })();
 const MAIN = WT.find((w) => w.main) || WT[0];
-
-// same relative file across worktrees; a worker copy identical to main counts as reviewed
+const rel = (p) => { for (const w of WT) if (p.startsWith(w.path + "/")) return (w.main ? "" : `[${w.branch}] `) + p.slice(w.path.length + 1); return p; };
 function acrossWorktrees(relPath) {
-  const mainTxt = (() => { try { return fs.readFileSync(path.join(MAIN.path, relPath), "utf8"); } catch { return null; } })();
+  const mainTxt = readText(path.join(MAIN.path, relPath)) || null;
   const res = [];
   for (const w of WT) {
-    const p = path.join(w.path, relPath);
-    const r = readJSON(p); if (!r) continue;
-    if (!w.main && mainTxt !== null && fs.readFileSync(p, "utf8") === mainTxt) continue;
+    const p = path.join(w.path, relPath); const r = readJSON(p); if (!r) continue;
+    if (!w.main && mainTxt !== null && readText(p) === mainTxt) continue;
     res.push({ ...r, branch: w.branch, reviewed: w.main });
   }
   return res;
 }
-const isoOf = (v) => { if (v && typeof v === "object") v = v.at; if (v == null || v === "") return null; const d = new Date(typeof v === "string" && /^\d+$/.test(v) ? +v : v); return isNaN(d) ? null : d.toISOString(); };
 const tsOf = (r) => r?.data?.updated || r?.mtime || null;
 const newest = (list) => list.sort((a, b) => String(tsOf(b)).localeCompare(String(tsOf(a))))[0] || null;
 function walk(dir, test, acc = [], depth = 0) {
@@ -62,14 +62,103 @@ function walk(dir, test, acc = [], depth = 0) {
   }
   return acc;
 }
+function parseTables(md) {
+  const tables = []; let cur = null;
+  for (const line of md.split("\n")) {
+    if (/^\s*\|/.test(line)) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/\*\*|`/g, ""));
+      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
+      if (!cur) { cur = { head: cells, rows: [] }; tables.push(cur); } else cur.rows.push(cells);
+    } else cur = null;
+  }
+  return tables.map((t) => t.rows.map((r) => Object.fromEntries(t.head.map((h, i) => [h, r[i] ?? ""]))));
+}
 
-// ---------- shared HTML ----------
-const age = (ts, limitS = 0, label = "") => ts ? `<span class="age" data-ts="${esc(ts)}" data-limit="${limitS}" title="${esc(ts)}">${esc(label)}${esc(ts.slice(0, 16).replace("T", " "))}Z</span>` : `<span class="badge nodata">NO DATA</span>`;
-const badge = (txt, cls) => `<span class="badge ${cls}">${esc(txt)}</span>`;
-const src = (p) => `<div class="src">source: ${esc(p)}</div>`;
-const STATUS_CLS = { DONE: "ok", ACCEPTED: "ok", IN_PROGRESS: "live", READY: "", REVIEW: "live", BLOCKED: "bad", REJECTED: "bad" };
+// ---------- shared state (used by every card) ----------
+function loadState() {
+  const roadmapTxt = readText(path.join(MAIN.path, "handoff/ROADMAP.md"));
+  const tables = parseTables(roadmapTxt);
+  const milestones = tables.find((t) => t[0] && "Milestone" in t[0]) || [];
+  const tasks = tables.find((t) => t[0] && "Task" in t[0]) || [];
+  const overview = readJSON(path.join(MAIN.path, "orchestration/overview.json"));
+  const platforms = readJSON(path.join(MAIN.path, "orchestration/platforms.json"));
+  const agents = readJSON(path.join(MAIN.path, "orchestration/agents.json"));
+  const live = readJSON(path.join(MORPHY, "chats-live.json"));
+  const status = {}; for (const t of ["colab", "kaggle"]) status[t] = newest(acrossWorktrees(`orchestration/status/${t}.json`));
+  const telemetry = {}; for (const t of ["colab", "kaggle"]) telemetry[t] = newest(acrossWorktrees(`results/telemetry/${t}.json`));
+  return { roadmapTs: git("log", "-1", "--format=%cI", "--", "handoff/ROADMAP.md"), milestones, tasks, overview, platforms, agents, live, status, telemetry, experiments: loadExperiments() };
+}
 
-function page(title, pill, body, facts) {
+// Experiments across worktrees; main copy wins (reviewed). Plan-only records have no benchmark.
+function loadExperiments() {
+  const seen = new Map();
+  for (const w of [MAIN, ...WT.filter((x) => !x.main)]) {
+    for (const meta of walk(path.join(w.path, "results"), (p) => /experiments\/EXP-[^/]+\/(metadata\.json|conclusion\.md|plan\.md)$/.test(p))) {
+      const dir = path.dirname(meta); const id = path.basename(dir);
+      const platform = path.relative(path.join(w.path, "results"), dir).split(path.sep)[0];
+      if (seen.has(id)) continue;
+      const m = readJSON(path.join(dir, "metadata.json"))?.data || null;
+      const q = readJSON(path.join(dir, "quality.json"))?.data || null;
+      const concl = readText(path.join(dir, "conclusion.md"));
+      const vline = concl.split("\n").find((l) => /verdict/i.test(l)) || "";
+      const verdict = (vline.match(/\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/) || concl.match(/\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/) || [])[1] || null;
+      const sums = walk(dir, (p) => p.endsWith("summary.json")).sort((a, b) => a.split("/").length - b.split("/").length);
+      const summ = sums.length ? readJSON(sums[0]) : null;
+      // alternative record format: benchmark.json {summary:[...], configs:{cfg:[{round, peak_gpu_mem_mib, peak_rss_mib, ...}]}}
+      const bj = readJSON(path.join(dir, "benchmark.json"))?.data;
+      const bjSumm = bj && !Array.isArray(bj) && Array.isArray(bj.summary) ? bj.summary : null;
+      seen.set(id, { id, platform, dir, reviewed: w.main, branch: w.branch, m, q, verdict, vline: vline.replace(/[#*`]/g, "").trim(),
+        summ: summ?.data || bjSumm, summDir: summ ? path.dirname(summ.path) : null, bjConfigs: bjSumm ? bj.configs : null });
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.id.localeCompare(b.id));
+}
+function monitorOf(e, cfg) {
+  if (e.bjConfigs?.[cfg]) { const rs = [].concat(e.bjConfigs[cfg]).filter((r) => r && r.peak_gpu_mem_mib);
+    if (rs.length) { const peak = {}; rs.forEach((r) => Object.entries(r.peak_gpu_mem_mib).forEach(([g, v]) => (peak[g] = Math.max(peak[g] || 0, v))));
+      return { peak_gpu_mem_mib: peak, peak_rss_mib: Math.max(...rs.map((r) => r.peak_rss_mib || 0)), median_sm_mhz_busy: rs[0].median_sm_mhz_busy }; } }
+  if (!e.summDir) return null;
+  for (const p of [path.join(e.summDir, `${cfg}.json`), path.join(e.summDir, "round1", `${cfg}.json`)]) { const r = readJSON(p); if (r?.data?.monitor) return r.data.monitor; }
+  return null;
+}
+// Best config of an experiment = highest tg128 at depth 0 (real rows only).
+function headline(e) {
+  if (!e.summ) return null;
+  const rows = e.summ.filter((r) => "tps" in r);
+  const tg = rows.filter((r) => r.test === "tg128").sort((a, b) => b.tps - a.tps)[0];
+  if (!tg) return null;
+  const pp = rows.find((r) => r.config === tg.config && r.test === "pp512");
+  const mon = monitorOf(e, tg.config);
+  const vram = mon?.peak_gpu_mem_mib ? Object.values(mon.peak_gpu_mem_mib) : null;
+  return { config: tg.config, tg, pp, vram, rss: mon?.peak_rss_mib ?? null, sm: mon?.median_sm_mhz_busy ? Object.values(mon.median_sm_mhz_busy)[0] : null };
+}
+const shortModel = (m) => (m?.model?.file || m?.model?.repo || "?").replace(/\.gguf$/i, "").replace(/-Q\d.*$/i, "");
+const gib = (b) => (b ? (b / 2 ** 30).toFixed(2) : null);
+const sizeOf = (m) => m?.model?.size_bytes || m?.model?.total_size_bytes || null;
+
+// Unified status vocabulary: RUNNING READY BLOCKED REVIEW COMPLETE OFFLINE UNKNOWN
+const ST = { RUNNING: "run", READY: "ready", BLOCKED: "blocked", REVIEW: "review", COMPLETE: "ok", OFFLINE: "off", UNKNOWN: "unk" };
+const taskStatus = (s) => {
+  const w = (String(s).match(/\b(READY|IN_PROGRESS|BLOCKED|REVIEW|ACCEPTED|REJECTED|DONE)\b/) || [])[1];
+  return w === "IN_PROGRESS" ? "RUNNING" : w === "DONE" || w === "ACCEPTED" || w === "REJECTED" ? "COMPLETE" : w || "UNKNOWN";
+};
+function agentStatus(chat, st) {
+  if (!chat) return "UNKNOWN";
+  if (chat.open === false && !chat.running) return "OFFLINE";
+  if (st?.state === "blocked") return "BLOCKED";
+  if (chat.running) return "RUNNING";
+  if (st?.state === "review") return "REVIEW";
+  return "READY";
+}
+const runtimeStatus = (rt) => ({ running: "RUNNING", available: "READY", unavailable: "OFFLINE", "not-started": "OFFLINE" }[rt?.status] || "UNKNOWN");
+
+// ---------- HTML shell ----------
+const badge = (s, txt) => `<span class="b ${ST[s] || "unk"}">${esc(txt || s)}</span>`;
+const age = (ts, limitS = 0) => (!ts ? `<span class="dim3">never</span>` : ageS(ts) < -120 ? `<span class="b blocked" title="${esc(ts)}">FUTURE TIMESTAMP</span>` : `<span class="age" data-ts="${esc(ts)}" data-limit="${limitS}" title="${esc(ts)}">${fmtAge(ageS(ts))} ago</span>`);
+const src = (t) => `<div class="src">${esc(t)}</div>`;
+const empty = (t) => `<div class="empty">${t}</div>`;
+
+function page(title, sub, body, facts) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
 <script type="application/json" id="morphy-facts">${JSON.stringify({ updated: NOW, facts }).replace(/</g, "\\u003c")}</script>
 <style>
@@ -87,258 +176,299 @@ function page(title, pill, body, facts) {
   --series-2: var(--morph-series-2, #c3caff);
   --on-accent: var(--morph-on-accent, #f3f3f1);
   --danger: var(--morph-danger, #e5645f);
-  --radius: 22px;
+  --radius: 18px;
+  /* track accents = the canvas frame colours (Colab amber, Kaggle cyan); status green for COMPLETE/LIVE */
+  --colab: #f0c674; --kaggle: #6fd3e6; --desktop: #9aa3ad; --ok: #7fe0a7;
 }
 * { box-sizing: border-box; margin: 0; }
-body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); font-size: 16px; line-height: 1.35;
   background: radial-gradient(900px 420px at 15% -10%, rgb(var(--accent-rgb) / .05), transparent 60%), linear-gradient(160deg, var(--bg-0), var(--bg-1));
-  padding: 22px 22px 26px; -webkit-font-smoothing: antialiased; overflow-x: hidden; font-size: 13px; }
-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.pill { margin-left: auto; background: rgb(var(--ink-rgb) / .07); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; gap: 10px; align-items: center; }
-.pill button { font: inherit; color: var(--ink-2); background: rgb(var(--ink-rgb) / .06); border: 1px solid var(--ring); border-radius: 999px; padding: 3px 10px; cursor: pointer; transition: filter .12s; }
+  padding: 20px 24px 22px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.sub { font-size: 16px; color: var(--ink-2); }
+.pill { margin-left: auto; background: rgb(var(--ink-rgb) / .07); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; color: var(--ink-2); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.pill button { font: inherit; color: var(--ink-2); background: rgb(var(--ink-rgb) / .06); border: 1px solid var(--ring); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
 .pill button:hover { color: var(--ink); background: rgb(var(--ink-rgb) / .12); }
-.panel { background: var(--panel); border: 1px solid var(--ring); border-radius: var(--radius); padding: 16px 20px 18px; margin-bottom: 12px; }
-.panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
-.panel h2 .num { margin-left: auto; font-size: 26px; font-weight: 800; }
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 4px 6px; text-transform: uppercase; letter-spacing: .04em; }
-td { padding: 6px 6px; border-top: 1px solid rgb(var(--ink-rgb) / .08); vertical-align: top; }
-td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-.dim { color: var(--ink-2); } .dim3 { color: var(--ink-3); }
-.src { font-size: 11px; color: var(--ink-3); margin-top: 8px; word-break: break-all; }
-.badge { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ring); color: var(--ink-2); background: rgb(var(--ink-rgb) / .05); white-space: nowrap; }
-.badge.live, .badge.ok { color: var(--on-accent); background: var(--accent-fill); border-color: transparent; }
-.badge.ok { background: var(--accent-mid); }
-.badge.bad { color: var(--danger); border-color: var(--danger); }
-.badge.stale { color: var(--ink); border-style: dashed; }
-.badge.nodata { color: var(--ink-3); }
-.age.stale { color: var(--ink); } .age.stale::after { content: " · STALE"; font-weight: 700; }
-.bar { display: flex; height: 10px; gap: 2px; border-radius: 4px; overflow: hidden; background: rgb(var(--ink-rgb) / .06); margin-top: 6px; }
+.grid { display: grid; gap: 12px; align-items: start; align-content: start; }
+.g2 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .g32 { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--ring); border-radius: 14px; padding: 10px 14px; }
+.kpi b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.kpi span { font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.kpi i { display: block; font-style: normal; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.panel { background: var(--panel); border: 1px solid var(--ring); border-radius: var(--radius); padding: 14px 18px 16px; }
+.panel h2 { font-size: 18px; font-weight: 750; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.panel h2 .r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.panel.attn { border-color: var(--accent-mid); background: rgb(var(--accent-rgb) / .07); }
+.panel.colab { border-top: 3px solid var(--colab); } .panel.kaggle { border-top: 3px solid var(--kaggle); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.dot.colab { background: var(--colab); } .dot.kaggle { background: var(--kaggle); } .dot.desktop { background: var(--desktop); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-size: 12px; font-weight: 650; color: var(--ink-3); padding: 3px 8px 5px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+td { padding: 6px 8px; border-top: 1px solid rgb(var(--ink-rgb) / .08); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { font-weight: 700; white-space: nowrap; }
+.dim { color: var(--ink-2); } .dim3 { color: var(--ink-3); } .sm { font-size: 13px; }
+.src { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+.b { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .05em; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ring); white-space: nowrap; vertical-align: 1px; }
+.b.run { color: var(--on-accent); background: var(--accent-fill); border-color: transparent; }
+.b.ok { color: var(--bg-1); background: var(--ok); border-color: transparent; }
+.b.review { color: var(--bg-1); background: var(--accent); border-color: transparent; }
+.b.ready { color: var(--ink); background: rgb(var(--ink-rgb) / .08); }
+.b.blocked { color: var(--danger); border-color: var(--danger); }
+.b.off { color: var(--ink-3); border-style: dashed; }
+.b.unk { color: var(--ink-3); }
+.age.stale { color: var(--danger); } .age.stale::after { content: " · STALE"; font-weight: 800; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: rgb(var(--ink-rgb) / .08); margin-top: 5px; min-width: 80px; }
 .bar > i { display: block; background: var(--accent-fill); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.stat b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-.stat span { font-size: 11px; color: var(--ink-3); }
+.bar.colab > i { background: var(--colab); } .bar.kaggle > i { background: var(--kaggle); }
+ul.l { list-style: none; padding: 0; } ul.l li { padding: 5px 0; border-top: 1px solid rgb(var(--ink-rgb) / .08); } ul.l li:first-child { border-top: 0; }
 .empty { color: var(--ink-3); font-style: italic; padding: 6px 0; }
-#status { font-size: 12px; color: var(--ink-2); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 15px; }
+.kv > b { color: var(--ink-3); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.hbar { display: grid; grid-template-columns: 190px minmax(0,1fr) 150px; gap: 8px; align-items: center; margin: 5px 0; font-size: 14px; }
+.hbar .t { height: 16px; border-radius: 4px; background: rgb(var(--ink-rgb) / .06); position: relative; }
+.hbar .t > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.hbar .t > s { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); opacity: .55; }
+table.rt { table-layout: fixed; font-size: 13.5px; } table.rt td, table.rt th { padding: 5px 5px; overflow: hidden; text-overflow: ellipsis; } table.rt .b { font-size: 10.5px; padding: 1px 6px; }
+.up { color: var(--ok); font-weight: 800; } .down { color: var(--danger); font-weight: 800; }
 </style></head><body>
-<header><h1>${esc(title)}</h1><div class="pill"><span>generated ${age(NOW)}</span><span id="status"></span><button id="rf" title="Re-read the repo files">⟳</button></div></header>
+<header><h1>${esc(title)}</h1><span class="sub">${sub}</span><div class="pill">generated ${age(NOW)}<span id="st"></span><button id="rf" title="Re-read the repo files">⟳</button></div></header>
 ${body}
 <script>
 try {
   const fmt = (s) => s < 90 ? Math.round(s) + "s" : s < 5400 ? Math.round(s / 60) + "m" : s < 172800 ? Math.round(s / 3600) + "h" : Math.round(s / 86400) + "d";
-  const tick = () => document.querySelectorAll(".age").forEach((el) => {
-    const t = Date.parse(el.dataset.ts); if (isNaN(t)) return;
-    const s = (Date.now() - t) / 1000, lim = +el.dataset.limit || 0;
-    el.textContent = (el.dataset.prefix || "") + fmt(Math.max(0, s)) + " ago";
-    el.classList.toggle("stale", lim > 0 && s > lim);
-  });
+  const tick = () => document.querySelectorAll(".age").forEach((el) => { const t = Date.parse(el.dataset.ts); if (isNaN(t)) return;
+    const s = (Date.now() - t) / 1000, lim = +el.dataset.limit || 0; if (s < -120) return; el.textContent = fmt(Math.max(0, s)) + " ago"; el.classList.toggle("stale", lim > 0 && s > lim); });
   tick(); setInterval(tick, 30000);
-  const st = document.getElementById("status");
-  document.getElementById("rf").onclick = () => {
-    const id = "r" + Date.now(); let acked = false; st.textContent = "refreshing…";
-    addEventListener("message", (e) => { const m = e.data || {}; if (m.requestId !== id) return;
-      if (m.type === "morph.refresh.ack") acked = true;
-      if (m.type === "morph.refresh.result") st.textContent = m.ok ? "" : ("refresh failed: " + (m.error || "?")); });
+  const st = document.getElementById("st");
+  document.getElementById("rf").onclick = () => { const id = "r" + Date.now(); let acked = false; st.textContent = "refreshing…";
+    addEventListener("message", (e) => { const m = e.data || {}; if (m.requestId !== id) return; if (m.type === "morph.refresh.ack") acked = true;
+      if (m.type === "morph.refresh.result") st.textContent = m.ok ? "" : "refresh failed: " + (m.error || "?"); });
     parent.postMessage({ type: "morph.refresh", requestId: id }, "*");
-    setTimeout(() => { if (!acked) parent.postMessage({ type: "morph.send", text: "Refresh the ${esc(title)} card" }, "*"); }, 2500);
-  };
+    setTimeout(() => { if (!acked) parent.postMessage({ type: "morph.send", text: "Refresh the ${esc(title)} card" }, "*"); }, 2500); };
 } catch (e) {}
 </script></body></html>`;
 }
 
-// ---------- Card 1: Mission Control ----------
-function parseTables(md) {
-  const tables = []; let cur = null;
-  for (const line of md.split("\n")) {
-    if (/^\s*\|/.test(line)) {
-      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/\*\*|`/g, ""));
-      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
-      if (!cur) { cur = { head: cells, rows: [] }; tables.push(cur); } else cur.rows.push(cells);
-    } else cur = null;
-  }
-  return tables.map((t) => t.rows.map((r) => Object.fromEntries(t.head.map((h, i) => [h, r[i] ?? ""]))));
-}
-const statusWord = (s) => (String(s).match(/\b(READY|IN_PROGRESS|BLOCKED|REVIEW|ACCEPTED|REJECTED|DONE)\b/) || [, ""])[1] || "—";
-
-function mission() {
-  const roadmapPath = path.join(MAIN.path, "handoff/ROADMAP.md");
-  const roadmapMtime = fs.existsSync(roadmapPath) ? git("log", "-1", "--format=%cI", "--", "handoff/ROADMAP.md") || fs.statSync(roadmapPath).mtime.toISOString() : null;
-  const tables = fs.existsSync(roadmapPath) ? parseTables(fs.readFileSync(roadmapPath, "utf8")) : [];
-  const milestones = tables.find((t) => t[0] && "Milestone" in t[0]) || [];
-  const tasks = tables.find((t) => t[0] && "Task" in t[0]) || [];
-  const agentsF = readJSON(path.join(MAIN.path, "orchestration/agents.json"));
-  const live = readJSON(path.join(MORPHY, "chats-live.json"));
-  const chats = live?.data?.chats || {};
+// ---------- Card 1: Mission Control (overview + orchestrator) ----------
+function mission(S) {
   const facts = [];
+  const ov = S.overview?.data || {}; const plats = (S.platforms?.data?.platforms || []).filter((p) => !p.future);
+  const chats = S.live?.data?.chats || {};
+  const agents = S.agents?.data?.agents || [];
+  const agentRows = agents.map((a) => {
+    const chat = a.chat_id ? chats[a.chat_id] : null; const stF = S.status[a.role]; const st = stF?.data;
+    const s = agentStatus(chat, st);
+    const last = isoOf(chat?.lastDone) || (chat?.lastPromptAt ? isoOf(chat.lastPromptAt) : null);
+    const plat = a.role === "orchestrator" ? "all" : plats.find((p) => p.id === a.role)?.label || a.role;
+    facts.push({ label: `${a.name} status`, value: s }, { label: `${a.name} task`, value: st?.task || a.task || "none" });
+    return { a, s, st, stF, last, plat };
+  });
+  const running = agentRows.filter((r) => r.s === "RUNNING").length;
+  const avail = plats.filter((p) => ["RUNNING", "READY"].includes(runtimeStatus(p.runtime)));
+  const gpuAll = plats.reduce((n, p) => n + p.gpu.count, 0), gpuAv = avail.reduce((n, p) => n + p.gpu.count, 0);
+  const vramAll = plats.reduce((n, p) => n + p.gpu.count * p.gpu.vram_gib_each, 0), vramAv = avail.reduce((n, p) => n + p.gpu.count * p.gpu.vram_gib_each, 0);
+  const ms = S.milestones.map((m) => {
+    const prefixes = m.ID.split("/").map((x) => x.trim());
+    const mine = S.tasks.filter((t) => prefixes.some((p) => t.Task === p || t.Task.startsWith(p + "a") || t.Task.startsWith(p + "b") || t.Task.startsWith(p + "c") || t.Task.startsWith(p + "d")));
+    const done = mine.filter((t) => taskStatus(t.Status) === "COMPLETE").length;
+    return { m, s: taskStatus(m.Status), mine, done };
+  });
+  const msDone = ms.filter((x) => x.s === "COMPLETE").length;
+  const blocked = S.tasks.filter((t) => taskStatus(t.Status) === "BLOCKED");
+  const statusBlockers = Object.values(S.status).filter((r) => r?.data?.blockers?.length).flatMap((r) => r.data.blockers.map((b) => ({ who: r.data.agent, what: b })));
+  const reviewTasks = S.tasks.filter((t) => taskStatus(t.Status) === "REVIEW");
+  const branches = WT.filter((w) => !w.main).map((w) => ({ w, ahead: +git("rev-list", "--count", `main..${w.branch}`) || 0, behind: +git("rev-list", "--count", `${w.branch}..main`) || 0, last: git("log", "-1", "--format=%h%x09%cI%x09%s", w.branch).split("\t") }));
+  const lastMerge = git("log", "main", "--merges", "-1", "--format=%h%x09%cI%x09%s").split("\t");
+  const pushed = git("rev-parse", "origin/main") === git("rev-parse", "main");
+  const decisions = (parseTables(readText(path.join(MAIN.path, "handoff/DECISIONS.md"))).find((t) => t[0] && "Decision" in t[0]) || []).slice(-4).reverse();
+  const attention = ov.attention || [];
+  const unreviewed = S.experiments.filter((e) => !e.reviewed && e.summ);
+  facts.push({ label: "Agents running", value: running }, { label: "Blockers", value: blocked.length + statusBlockers.length }, { label: "Needs user", value: attention.length }, { label: "GPUs available", value: `${gpuAv} of ${gpuAll}` });
 
-  // agents
-  const agentRows = (agentsF?.data?.agents || []).map((a) => {
-    const c = a.chat_id ? chats[a.chat_id] : null;
-    const state = !a.chat_id ? badge("NOT CREATED", "nodata") : !c ? badge("UNKNOWN CHAT", "bad")
-      : c.running ? badge("RUNNING", "live") : c.waiting ? badge("WAITING (plan slot)", "stale") : c.open === false && c.asleep ? badge("CLOSED", "bad") : c.asleep ? badge("ASLEEP", "") : badge("IDLE", "");
-    const stF = a.role !== "orchestrator" ? newest(acrossWorktrees(`orchestration/status/${a.role}.json`)) : null;
-    const st = stF?.data;
-    facts.push({ label: `${a.name} task`, value: st?.task || a.task || "none" });
-    return `<tr><td><b>${esc(a.name)}</b><div class="dim3">${esc(a.provider || "provider: pending")} · ${esc(a.branch || "")}</div></td>
-      <td>${state}${isoOf(c?.lastDone) ? `<div class="dim3">last done ${age(isoOf(c.lastDone))}</div>` : ""}</td>
-      <td><b>${esc(st?.task || a.task || "—")}</b>${st ? ` ${badge(String(st.state || "").toUpperCase(), st.state === "blocked" ? "bad" : st.state === "working" ? "live" : "")}` : ""}
-      <div class="dim">${esc(st?.summary || a.note || "")}</div>${st ? `<div class="dim3">${age(st.updated || stF.mtime, 6 * 3600)}${stF.reviewed ? "" : " · " + badge("UNREVIEWED", "stale")}</div>` : ""}</td></tr>`;
-  }).join("");
-
-  // milestones with progress from task prefixes
-  const msRows = milestones.map((m) => {
-    const id = m.ID; const prefixes = id.split("/").map((s) => s.trim().replace(/-0?(\d+)$/, "-$1"));
-    const mine = tasks.filter((t) => prefixes.some((p) => t.Task.replace(/-0?(\d+)[a-z]?$/, "-$1") === p || t.Task.startsWith(p)));
-    const done = mine.filter((t) => ["DONE", "ACCEPTED"].includes(statusWord(t.Status))).length;
-    const s = statusWord(m.Status);
-    return `<tr><td><b>${esc(id)}</b></td><td>${esc(m.Milestone)}<div class="dim3">${esc(m.Owner)}</div></td>
-      <td>${badge(s === "—" ? m.Status.slice(0, 24) : s, STATUS_CLS[s] || "")}</td>
-      <td class="n">${mine.length ? `${done}/${mine.length}<div class="bar"><i style="width:${(100 * done) / mine.length}%"></i></div>` : '<span class="dim3">—</span>'}</td></tr>`;
-  }).join("");
-
-  const blocked = tasks.filter((t) => statusWord(t.Status) === "BLOCKED");
-  const review = tasks.filter((t) => statusWord(t.Status) === "REVIEW");
-  const statusBlockers = WT.flatMap((w) => ["colab", "kaggle"].map((k) => readJSON(path.join(w.path, `orchestration/status/${k}.json`))).filter((r) => r?.data?.blockers?.length).flatMap((r) => r.data.blockers.map((b) => `${r.data.agent || "?"}: ${b}`)));
-  facts.push({ label: "Blocked tasks", value: blocked.length }, { label: "Tasks in review", value: review.length });
-
-  // latest updates: main + each worker branch ahead of main
-  const log = git("log", "main", "-5", "--format=%h%x09%cI%x09%s").split("\n").filter(Boolean).map((l) => l.split("\t"));
-  const branchRows = WT.filter((w) => !w.main).map((w) => {
-    const ahead = git("rev-list", "--count", `main..${w.branch}`); const last = git("log", "-1", "--format=%h%x09%cI%x09%s", w.branch).split("\t");
-    return `<tr><td><b>${esc(w.branch)}</b></td><td class="n">${esc(ahead || "0")} ahead</td><td>${esc(last[0])} ${esc(last[2] || "")}<div class="dim3">${last[1] ? age(last[1]) : ""}</div></td></tr>`;
-  }).join("");
-
+  const kpi = (v, l, i = "") => `<div class="kpi"><span>${l}</span><b>${v}</b>${i ? `<i>${i}</i>` : ""}</div>`;
   const body = `
-<div class="panel"><h2>Agents</h2><table><tr><th>Agent</th><th>Morphy state</th><th>Task / last report</th></tr>${agentRows || '<tr><td class="empty" colspan="3">no agents.json</td></tr>'}</table>
-${src(`orchestration/agents.json ${agentsF ? "· " + (agentsF.data?.updated || agentsF.mtime) : "(missing)"} · Morphy chats-live.json ${live?.data?.updatedAt || "(missing)"} · orchestration/status/*.json (all worktrees)`)}</div>
-<div class="panel"><h2>Milestones</h2><table><tr><th>ID</th><th>Milestone</th><th>Status</th><th style="text-align:right">Tasks done</th></tr>${msRows || '<tr><td class="empty" colspan="4">no milestone table</td></tr>'}</table>
-${src(`handoff/ROADMAP.md (main) · last committed ${roadmapMtime || "never"}`)}</div>
-<div class="grid">
-<div class="panel"><h2>Blocked <span class="num">${blocked.length + statusBlockers.length}</span></h2>
-${blocked.map((t) => `<div><b>${esc(t.Task)}</b> <span class="dim">${esc(t.Status)}</span></div>`).join("")}${statusBlockers.map((b) => `<div class="dim">${esc(b)}</div>`).join("")}${!blocked.length && !statusBlockers.length ? '<div class="empty">none</div>' : ""}</div>
-<div class="panel"><h2>Review queue <span class="num">${review.length}</span></h2>
-${review.map((t) => `<div><b>${esc(t.Task)}</b> <span class="dim">${esc(t.Worker)}</span></div>`).join("") || '<div class="empty">nothing waiting for review</div>'}</div>
+<div class="kpis">
+${kpi(`${running}/${agentRows.length}`, "Agents running", `Freemium: 3 at once`)}
+${kpi(`${avail.length}/${plats.length}`, "Platforms up", plats.map((p) => `<span class="dot ${p.accent}"></span> ${esc(p.label)} ${badge(runtimeStatus(p.runtime))}`).join(" &nbsp;"))}
+${kpi(`${gpuAv}/${gpuAll} T4`, "GPUs available", `${vramAv} of ${vramAll} GiB VRAM (spec)`)}
+${kpi(`${msDone}/${ms.length}`, "Milestones done", "")}
+${kpi(blocked.length + statusBlockers.length, "Blockers", blocked.map((t) => esc(t.Task)).join(", "))}
+${kpi(attention.length, "Needs you", "")}
 </div>
-<div class="panel"><h2>Latest updates</h2><table>${log.map(([h, t, s]) => `<tr><td class="dim3" style="width:70px">${esc(h)}</td><td>${esc(s)}<div class="dim3">${age(t)} · main</div></td></tr>`).join("")}</table>
-${branchRows ? `<table style="margin-top:10px"><tr><th>Worker branch</th><th style="text-align:right">vs main</th><th>Last commit</th></tr>${branchRows}</table>` : '<div class="empty">no worker branches yet</div>'}
-${src("git log main / git worktree list")}</div>`;
-  return page("Mission Control", "", body, facts);
+<div class="grid g32">
+ <div class="grid">
+  <div class="panel attn"><h2>Needs your attention <span class="r">orchestration/overview.json · ${age(ov.updated)}</span></h2>
+   ${attention.length ? `<ul class="l">${attention.map((x) => `<li>${esc(x.what)} <span class="dim3 sm">since ${esc(x.since || "?")}</span></li>`).join("")}</ul>` : empty("nothing waiting for you")}</div>
+  <div class="panel"><h2>Agents <span class="r">Morphy chats-live · ${age(S.live?.data?.updatedAt)}</span></h2>
+   <table><tr><th>Agent</th><th>Platform</th><th>Status</th><th>Task</th><th>Latest update</th><th class="n">Activity</th></tr>
+   ${agentRows.map(({ a, s, st, stF, last, plat }) => `<tr><td><b>${esc(a.name)}</b><div class="dim3 sm">${esc(a.provider || "?")} · ${esc(a.chat_id || "no chat")}</div></td>
+     <td>${a.role === "orchestrator" ? "all" : `<span class="dot ${a.role}"></span> ${esc(plat)}`}</td><td>${badge(s)}</td>
+     <td><b>${esc(st?.task || a.task || "—")}</b></td>
+     <td class="dim">${esc(st?.summary || a.note || "—")}${stF && !stF.reviewed ? ` <span class="dim3 sm">(worker branch)</span>` : ""}</td>
+     <td class="n dim">${stF ? age(tsOf(stF), 6 * 3600) : last ? age(last) : "—"}</td></tr>`).join("")}</table></div>
+  <div class="panel"><h2>Milestones <span class="r">handoff/ROADMAP.md · ${age(S.roadmapTs)}</span></h2>
+   <table><tr><th>ID</th><th>Milestone</th><th>Status</th><th class="n">Tasks</th></tr>
+   ${ms.map(({ m, s, mine, done }) => `<tr><td><b>${esc(m.ID)}</b></td><td>${esc(m.Milestone.slice(0, 90))}</td><td>${badge(s)}</td>
+     <td class="n">${mine.length ? `${done}/${mine.length}<div class="bar"><i style="width:${(100 * done) / mine.length}%"></i></div>` : "—"}</td></tr>`).join("")}</table></div>
+ </div>
+ <div class="grid">
+  <div class="panel"><h2>Orchestrator</h2>
+   <div class="kv"><b>Phase</b><div>${esc(ov.phase || "—")}</div><b>Objective</b><div class="dim">${esc(ov.objective || "—")}</div></div></div>
+  <div class="panel"><h2>Reviews &amp; integration <span class="r">git</span></h2>
+   <ul class="l">
+   ${unreviewed.map((e) => `<li>${badge("REVIEW")} <b>${esc(e.id)}</b> <span class="dim">${esc(shortModel(e.m))} · ${esc(e.branch)}</span></li>`).join("")}
+   ${reviewTasks.map((t) => `<li>${badge("REVIEW")} <b>${esc(t.Task)}</b> <span class="dim">${esc(t.Worker)}</span></li>`).join("")}
+   ${branches.map((b) => `<li><span class="dot ${b.w.branch.includes("colab") ? "colab" : "kaggle"}"></span> <b>${esc(b.w.branch)}</b> <span class="dim">${b.ahead} ahead · ${b.behind} behind main · last ${esc(b.last[0])} ${b.last[1] ? age(b.last[1]) : ""}</span></li>`).join("")}
+   <li class="dim">main: last merge ${esc(lastMerge[0] || "none")} ${lastMerge[1] ? age(lastMerge[1]) : ""} · ${pushed ? "pushed to origin" : "<b>not pushed</b>"}</li></ul></div>
+  <div class="panel"><h2>Blockers</h2>
+   ${blocked.length || statusBlockers.length ? `<ul class="l">${blocked.map((t) => `<li>${badge("BLOCKED")} <b>${esc(t.Task)}</b> <span class="dim">${esc(t.Status.replace(/^BLOCKED\s*/, ""))}</span></li>`).join("")}${statusBlockers.map((b) => `<li>${badge("BLOCKED")} <span class="dim">${esc(b.who)}: ${esc(b.what)}</span></li>`).join("")}</ul>` : empty("none")}</div>
+  <div class="panel"><h2>Next steps</h2>${(ov.next_steps || []).length ? `<ul class="l">${ov.next_steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : empty("none recorded")}</div>
+  <div class="panel"><h2>Recent decisions <span class="r">handoff/DECISIONS.md</span></h2>
+   <ul class="l">${decisions.map((d) => `<li><b>${esc(d.ID)}</b> <span class="dim">${esc(d.Decision.slice(0, 140))}${d.Decision.length > 140 ? "…" : ""}</span></li>`).join("")}</ul></div>
+ </div>
+</div>`;
+  return page(ov.project || "Inference Lab", esc(ov.phase || ""), body, facts);
 }
 
 // ---------- Card 2: Compute Monitor ----------
-function compute() {
+function compute(S) {
   const facts = [];
-  const platform = (track, label, limitS) => {
-    const r = newest(acrossWorktrees(`results/telemetry/${track}.json`));
-    if (!r) { facts.push({ label: `${label} telemetry`, value: "NO DATA" }); return `<div class="panel"><h2>${esc(label)} ${badge("NO DATA", "nodata")}</h2><div class="empty">No telemetry yet. The worker writes results/telemetry/${track}.json only while doing real GPU work.</div>${src(`results/telemetry/${track}.json (missing in every worktree)`)}</div>`; }
-    if (r.error) return `<div class="panel"><h2>${esc(label)} ${badge("BAD FILE", "bad")}</h2>${src(rel(r.path))}</div>`;
-    const d = r.data; const ts = d.updated || r.mtime;
-    const ageS = (Date.now() - Date.parse(ts)) / 1000;
-    const mode = d.mode || (track === "kaggle" ? "last-run" : "live");
-    const state = d.connected === false ? badge("DISCONNECTED", "bad") : mode === "last-run" ? badge("LAST RUN", "") : ageS > limitS ? badge("STALE", "stale") : badge("LIVE", "live");
-    facts.push({ label: `${label} state`, value: d.connected === false ? "DISCONNECTED" : mode === "last-run" ? "LAST RUN" : ageS > limitS ? "STALE" : "LIVE" });
-    const gpus = (d.gpus || []).map((g) => {
-      facts.push({ label: `${label} GPU${g.index} memory used`, value: g.mem_used_mib, unit: "MiB" });
-      const pct = g.mem_total_mib ? (100 * g.mem_used_mib) / g.mem_total_mib : 0;
-      return `<tr><td>GPU${esc(g.index)} <span class="dim3">${esc(g.name)}</span></td><td class="n">${esc(g.mem_used_mib)} / ${esc(g.mem_total_mib)} MiB<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></td><td class="n">${g.util_pct ?? "—"}%</td><td class="n">${g.temp_c ?? "—"}°C</td></tr>`;
-    }).join("");
-    return `<div class="panel"><h2>${esc(label)} ${state}${r.reviewed ? "" : " " + badge("UNREVIEWED", "stale")}</h2>
-<table><tr><th>GPU</th><th style="text-align:right">VRAM</th><th style="text-align:right">Util</th><th style="text-align:right">Temp</th></tr>${gpus || '<tr><td class="empty" colspan="4">no GPU rows</td></tr>'}</table>
-<div class="grid" style="margin-top:10px"><div class="stat"><b>${d.ram ? `${esc(d.ram.used_gib)} / ${esc(d.ram.total_gib)}` : "—"}</b><span>RAM GiB</span></div>
-<div class="stat"><b>${esc(d.active_experiment || "—")}</b><span>active experiment</span></div>
-<div class="stat"><b>${d.quota_remaining_h == null ? "unknown" : esc(d.quota_remaining_h) + " h"}</b><span>GPU quota left</span></div></div>
-<div class="dim3" style="margin-top:8px">updated ${age(ts, mode === "live" ? limitS : 0)} · session started ${d.session_started ? age(d.session_started) : "—"} · ${esc(d.source || "")}</div>${src(rel(r.path))}</div>`;
+  const plats = S.platforms?.data?.platforms || [];
+  const col = (p) => {
+    const prof = readJSON(path.join(MAIN.path, p.profile))?.data;
+    const tel = S.telemetry[p.id]; const d = tel?.data; const ts = d?.updated || tel?.mtime;
+    const mode = d?.mode || (p.id === "kaggle" ? "last-run" : "live");
+    const fresh = d && mode === "live" && ageS(ts) <= 600 && d.connected !== false;
+    const telState = !d ? "UNAVAILABLE" : d.connected === false ? "DISCONNECTED" : mode === "last-run" ? "LAST RUN" : fresh ? "LIVE" : "STALE";
+    facts.push({ label: `${p.label} runtime`, value: runtimeStatus(p.runtime) }, { label: `${p.label} telemetry`, value: telState });
+    const telBadge = { LIVE: badge("RUNNING", "LIVE"), "LAST RUN": badge("READY", "LAST RUN"), STALE: badge("OFFLINE", "STALE"), DISCONNECTED: badge("OFFLINE", "DISCONNECTED"), UNAVAILABLE: badge("UNKNOWN", "NO DATA") }[telState];
+    const gpus = (d?.gpus || []).map((g) => { const pct = g.mem_total_mib ? (100 * g.mem_used_mib) / g.mem_total_mib : 0;
+      return `<tr><td>GPU${esc(g.index)}</td><td class="n">${esc(g.mem_used_mib)} / ${esc(g.mem_total_mib)} MiB<div class="bar ${p.id}"><i style="width:${pct.toFixed(1)}%"></i></div></td><td class="n">${g.util_pct ?? "—"} %</td><td class="n">${g.temp_c ?? "—"} °C</td></tr>`; }).join("");
+    const dur = d?.session_started && ts ? fmtAge((Date.parse(ts) - Date.parse(d.session_started)) / 1000) : null;
+    const probe = p.id === "colab" ? readJSON(path.join(MAIN.path, "results/hw/probe-2026-12-10.json"))?.data?.gpu?.bench : null;
+    const ic = prof?.interconnect_measured;
+    return `<div class="panel ${p.id}"><h2><span class="dot ${p.id}"></span> ${esc(p.label)} · ${p.gpu.count}× ${esc(p.gpu.model)} ${badge(runtimeStatus(p.runtime))}<span class="r">runtime: ${esc(p.runtime?.source || "?")} · ${age(p.runtime?.updated)}</span></h2>
+ <div class="dim" style="margin-bottom:8px">${esc(p.runtime?.reason || "")}</div>
+ <div class="kv" style="margin-bottom:10px"><b>Spec</b><div>${p.gpu.count}× ${esc(p.gpu.model)} ${esc(p.gpu.arch)} · ${p.gpu.vram_gib_each} GB each · ${esc(p.ram_gib)} GiB RAM · ${esc(p.cpu)} <span class="dim3 sm">(static)</span></div>
+ ${p.gpu.interconnect ? `<b>Link</b><div>${esc(p.gpu.interconnect)} <span class="dim3 sm">(measured once)</span></div>` : ""}
+ <b>Quota</b><div>${esc(p.quota?.text || "unknown")} <span class="dim3 sm">${esc(p.quota?.source || "")}</span></div></div>
+ <h2 style="font-size:15px">Telemetry ${telBadge}<span class="r">${d ? `${esc(rel(tel.path))} · ${age(ts, mode === "live" ? 600 : 0)}` : `results/telemetry/${p.id}.json missing`}</span></h2>
+ ${d ? `<div style="${fresh || mode === "last-run" ? "" : "opacity:.55"}"><table><tr><th>GPU</th><th class="n">VRAM</th><th class="n">Util</th><th class="n">Temp</th></tr>${gpus || `<tr><td colspan="4" class="empty">no GPU rows</td></tr>`}</table>
+   <div class="kv sm" style="margin-top:8px"><b>RAM</b><div>${d.ram?.used_gib != null ? `${esc(d.ram.used_gib)} / ${esc(d.ram.total_gib ?? "?")} GiB` : "—"}</div><b>Experiment</b><div>${esc(d.active_experiment || "—")}</div><b>Session</b><div>${dur ? `${dur} (start ${esc(d.session_started.slice(11, 16))}Z)` : "—"}</div></div>
+   ${!fresh && mode === "live" ? `<div class="dim3 sm" style="margin-top:6px">Latest recorded values, not live.</div>` : ""}</div>`
+   : empty(p.id === "kaggle" ? "No run fetched yet. Kaggle batch runs report after they finish (mode: last run)." : "No telemetry.")}
+ ${probe ? `<div class="src">Last probe (measured, not live): D2D ${probe.d2d_GBps} GB/s · H2D ${probe.h2d_pinned_GBps} GB/s · FP16 GEMM ${probe.fp16_gemm_4096_TFLOPS} TFLOPS · results/hw/probe-2026-12-10.json</div>` : ""}
+ ${ic ? `<div class="src">P2P measured: ${ic.gpu0_to_gpu1_GBps} / ${ic.gpu1_to_gpu0_GBps} GB/s (${esc(prof.provenance)})</div>` : ""}
+</div>`;
   };
-
-  // last hardware measurements (verified probes; not live)
-  const probes = walk(path.join(MAIN.path, "results/hw"), (p) => p.endsWith(".json")).map(readJSON).filter((r) => r?.data);
-  const probeRows = probes.map((r) => { const b = r.data.gpu?.bench || {};
-    return `<tr><td>${esc(r.data.gpu?.name || "?")} <span class="dim3">${r.data.is_colab ? "Colab" : ""}</span></td><td class="n">${b.d2d_GBps ?? "—"}</td><td class="n">${b.h2d_pinned_GBps ?? "—"}</td><td class="n">${b.fp16_gemm_4096_TFLOPS ?? "—"}</td><td>${age(r.data.time ? new Date(r.data.time.replace(/([+-]\d\d)(\d\d)$/, "$1:$2")).toISOString() : r.mtime)}<div class="dim3">${esc(rel(r.path))}</div></td></tr>`; }).join("");
-  const kp = readJSON(path.join(MAIN.path, "profiles/kaggle-dual-t4.json"));
-  const kpi = kp?.data?.interconnect_measured;
-
-  // AI provider quota (Morphy's own usage file; account ids are never shown)
   const pu = readJSON(path.join(MORPHY, "plan-usage.json"));
-  const quotaRows = Object.entries(pu?.data || {}).flatMap(([prov, accts]) => Object.values(accts || {}).filter((a) => a.good).map((a) => {
-    const lim = a.good.limits || [];
-    lim.forEach((l) => facts.push({ label: `${prov} ${l.label} used`, value: l.usedPercent, unit: "%" }));
-    const reset = (x) => (x == null ? "—" : typeof x === "number" ? new Date(x * 1000).toISOString().slice(0, 16).replace("T", " ") + "Z" : String(x).slice(0, 16).replace("T", " ") + "Z");
-    return `<tr><td><b>${esc(prov)}</b> <span class="dim3">${esc(a.good.plan || "")}</span></td><td>${lim.map((l) => `<div>${esc(l.label)}: <b>${esc(l.usedPercent)}%</b> used <span class="dim3">· resets ${esc(reset(l.resetsAt))}</span><div class="bar"><i style="width:${l.usedPercent}%"></i></div></div>`).join("")}</td>
-      <td>${a.goodAt ? age(new Date(a.goodAt).toISOString(), 3600) : "—"}</td></tr>`;
+  const acct = {}; const quota = Object.entries(pu?.data || {}).flatMap(([prov, accts]) => Object.values(accts || {}).filter((a) => a.good).map((a) => {
+    acct[prov] = (acct[prov] || 0) + 1; const n = acct[prov];
+    const reset = (x) => (x == null ? "—" : typeof x === "number" ? new Date(x * 1000).toISOString().slice(5, 16).replace("T", " ") + "Z" : String(x).slice(5, 16).replace("T", " ") + "Z");
+    return (a.good.limits || []).map((l) => { facts.push({ label: `${prov} #${n} ${l.label}`, value: l.usedPercent, unit: "%" });
+      return `<tr><td><b>${esc(prov)}</b> <span class="dim3 sm">#${n} ${esc(a.good.plan || "")}</span></td><td>${esc(l.label)}</td><td class="n">${esc(l.usedPercent)} %<div class="bar"><i style="width:${l.usedPercent}%"></i></div></td><td class="dim sm">resets ${esc(reset(l.resetsAt))}</td><td class="dim sm">${a.goodAt ? age(new Date(a.goodAt).toISOString(), 3600) : ""}</td></tr>`; }).join("");
   })).join("");
-
-  const body = `${platform("colab", "Colab · 1× T4", 600)}${platform("kaggle", "Kaggle · 2× T4", 0)}
-<div class="panel"><h2>Last hardware measurements ${badge("NOT LIVE", "")}</h2>
-<table><tr><th>GPU</th><th style="text-align:right">D2D GB/s</th><th style="text-align:right">H2D pinned GB/s</th><th style="text-align:right">FP16 GEMM TFLOPS</th><th>Measured</th></tr>${probeRows || '<tr><td class="empty" colspan="5">no probe files</td></tr>'}</table>
-${kpi ? `<div style="margin-top:8px">Kaggle P2P GPU0→GPU1 <b>${esc(kpi.gpu0_to_gpu1_GBps)} GB/s</b>, GPU1→GPU0 <b>${esc(kpi.gpu1_to_gpu0_GBps)} GB/s</b> <span class="dim3">(${esc(kp.data.provenance)}; small-message latency: ${esc(kpi.latency_small_msgs)})</span></div>` : ""}
-${src("results/hw/*.json · profiles/kaggle-dual-t4.json")}</div>
-<div class="panel"><h2>AI agent quota</h2><table><tr><th>Provider</th><th>Limits</th><th>Checked</th></tr>${quotaRows || '<tr><td class="empty" colspan="3">no usage data</td></tr>'}</table>
-${src("Morphy plan-usage.json (read by Morphy from each provider)")}</div>`;
-  return page("Compute Monitor", "", body, facts);
+  const body = `<div class="grid g2">${plats.filter((p) => !p.future).map(col).join("")}</div>
+<div class="panel" style="margin-top:12px"><h2>AI agent subscription quota <span class="r">Morphy plan-usage.json (as last read by Morphy; account ids hidden)</span></h2>
+<table><tr><th>Provider</th><th>Window</th><th class="n">Used</th><th>Reset</th><th>Checked</th></tr>${quota || `<tr><td colspan="5" class="empty">no usage data</td></tr>`}</table></div>`;
+  return page("Compute Monitor", "Colab · Kaggle", body, facts);
 }
 
 // ---------- Card 3: Research Dashboard ----------
-function research() {
+function research(S) {
   const facts = [];
-  const byPlatform = {};
-  const seen = new Set();
-  for (const w of WT) {
-    const root = path.join(w.path, "results");
-    // experiment records
-    for (const meta of walk(root, (p) => /experiments\/EXP-[^/]+\/metadata\.json$/.test(p))) {
-      const dir = path.dirname(meta); const id = path.basename(dir); const platformKey = path.relative(root, dir).split(path.sep)[0];
-      const key = `${platformKey}/${id}`; if (seen.has(key) && !w.main) continue; seen.add(key);
-      const m = readJSON(meta); const q = readJSON(path.join(dir, "quality.json"));
-      const concl = fs.existsSync(path.join(dir, "conclusion.md")) ? fs.readFileSync(path.join(dir, "conclusion.md"), "utf8") : "";
-      const verdict = (concl.match(/\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/) || [, "PENDING"])[1];
-      const reason = (concl.split("\n").find((l) => /\b(ACCEPTED|REJECTED|INCONCLUSIVE)\b/.test(l)) || "").replace(/[#*`]/g, "").trim();
-      const summ = walk(dir, (p) => p.endsWith("summary.json")).sort((a, b) => a.split("/").length - b.split("/").length).map(readJSON).find((r) => r?.data);  // shallowest = ABBA aggregate
-      (byPlatform[platformKey] ||= { exps: [], runs: [] }).exps.push({ id, w, m: m?.data, q: q?.data, verdict, reason, summ, dir });
-    }
-    // bench runs outside experiment folders
-    for (const s of walk(root, (p) => p.endsWith("summary.json") && !p.includes("/experiments/"))) {
-      const platformKey = path.relative(root, s).split(path.sep)[0]; const key = path.relative(root, s);
-      if (seen.has(key) && !w.main) continue; seen.add(key);
-      const r = readJSON(s); if (r?.data) (byPlatform[platformKey] ||= { exps: [], runs: [] }).runs.push({ r, w, dir: path.dirname(s) });
-    }
-  }
-  const peak = (dir, cfg) => { const r = readJSON(path.join(dir, `${cfg}.json`)) || readJSON(path.join(dir, "round1", `${cfg}.json`)); const p = r?.data?.monitor?.peak_gpu_mem_mib; return p ? Object.entries(p).map(([g, v]) => `GPU${g}: ${v}`).join(", ") : "—"; };
-  const rows = (summary, dir) => (summary || []).map((x) => x.status
-    ? `<tr><td>${esc(x.config)}</td><td colspan="2">${badge(String(x.status).toUpperCase(), "bad")}</td><td></td></tr>`
-    : `<tr><td>${esc(x.config)}</td><td>${esc(x.test)}</td><td class="n">${esc(x.tps)} ± ${esc(x.stddev)}</td><td class="dim">${esc(peak(dir, x.config))}</td></tr>`).join("");
-
-  const sections = Object.keys(byPlatform).sort().map((pk) => {
-    const { exps, runs } = byPlatform[pk];
-    exps.sort((a, b) => a.id.localeCompare(b.id));
-    facts.push({ label: `${pk} experiments`, value: exps.length }, { label: `${pk} accepted`, value: exps.filter((e) => e.verdict === "ACCEPTED").length });
-    const expHtml = exps.map((e) => {
-      const m = e.m || {}; const ppl = e.q?.perplexity?.value; const base = m.baseline_ref ? exps.find((x) => x.id === m.baseline_ref) : null;
-      let delta = "";
-      if (base?.summ?.data && e.summ?.data) {
-        delta = e.summ.data.filter((r) => !r.status).map((r) => { const b = base.summ.data.find((y) => y.test === r.test && !y.status); if (!b) return "";
-          const d = r.tps - b.tps; const sig = Math.abs(d) > 2 * Math.hypot(r.stddev, b.stddev);
-          return `<div class="dim">${esc(r.test)}: ${d >= 0 ? "+" : ""}${d.toFixed(2)} t/s vs ${esc(base.id)} ${sig ? badge("SIGNIFICANT", "ok") : badge("within noise", "")}</div>`; }).join("");
-      }
-      return `<tr><td><b>${esc(e.id)}</b>${e.w.main ? "" : " " + badge("UNREVIEWED", "stale")}<div class="dim3">${esc(m.date || "")}</div></td>
-        <td>${esc(m.model?.repo || "?")} <span class="dim3">${esc(m.model?.quant || "")}</span><div class="dim3">${esc(m.backend?.name || "")} ${esc(String(m.backend?.rev || "").slice(0, 9))} · ${esc(m.changed || "")}</div><div class="dim">${esc(m.hypothesis || "")}</div>${delta}</td>
-        <td>${badge(e.verdict, e.verdict === "ACCEPTED" ? "ok" : e.verdict === "REJECTED" ? "bad" : "")}<div class="dim3">${esc(e.reason.slice(0, 120))}</div></td>
-        <td class="n">${ppl ?? "—"}<div class="dim3">PPL</div></td></tr>
-        ${e.summ?.data ? `<tr><td></td><td colspan="3"><table><tr><th>Config</th><th>Test</th><th style="text-align:right">t/s ± sd</th><th>Peak VRAM MiB</th></tr>${rows(e.summ.data, path.dirname(e.summ.path))}</table></td></tr>` : ""}`;
+  const plats = (S.platforms?.data?.platforms || []).filter((p) => !p.future);
+  const fmtR = (r) => (r ? `${r.tps.toFixed(r.tps >= 100 ? 0 : 1)}<div class="dim3 sm">± ${r.stddev}</div>` : "—");
+  const section = (p) => {
+    const exps = S.experiments.filter((e) => e.platform === p.id);
+    const measured = exps.map((e) => ({ e, h: headline(e) })).filter((x) => x.h);
+    const count = (v) => exps.filter((e) => e.verdict === v).length;
+    const planned = exps.filter((e) => !e.summ).length;
+    facts.push({ label: `${p.label} experiments`, value: exps.length }, { label: `${p.label} measured`, value: measured.length });
+    if (!exps.length) return `<div class="panel ${p.id}"><h2><span class="dot ${p.id}"></span> ${esc(p.label)} · ${p.gpu.count}× ${esc(p.gpu.model)}</h2>${empty("No inference results yet. The first results appear here after the worker's run is fetched and recorded (EXP record + summary.json).")}</div>`;
+    const fastest = [...measured].sort((a, b) => b.h.tg.tps - a.h.tg.tps)[0];
+    const largest = [...measured].filter((x) => sizeOf(x.e.m)).sort((a, b) => sizeOf(b.e.m) - sizeOf(a.e.m))[0];
+    const maxTg = Math.max(...measured.map((x) => x.h.tg.tps + x.h.tg.stddev), 1);
+    const bars = measured.map(({ e, h }) => `<div class="hbar"><div>${esc(shortModel(e.m))} <span class="dim3 sm">${esc(h.config)}</span></div>
+      <div class="t"><i style="width:${(100 * h.tg.tps) / maxTg}%;background:var(--${p.id})"></i><s style="left:${(100 * (h.tg.tps - h.tg.stddev)) / maxTg}%;width:${(200 * h.tg.stddev) / maxTg}%"></s></div>
+      <div class="n" style="text-align:right"><b>${h.tg.tps.toFixed(1)}</b> <span class="dim3 sm">t/s</span>${e.reviewed ? "" : ` ${badge("REVIEW", "UNREV.")}`}</div></div>`).join("");
+    // within-experiment A/B (e.g. FA on vs off): delta and significance with stddev = max(within, between)
+    const ab = measured.flatMap(({ e }) => {
+      const rows = e.summ.filter((r) => "tps" in r); const cfgs = [...new Set(rows.map((r) => r.config))]; if (cfgs.length < 2) return [];
+      const base = cfgs[0];
+      return cfgs.slice(1).flatMap((c) => ["tg128", "pp512", "tg128@d4096", "pp512@d4096"].map((t) => {
+        const a = rows.find((r) => r.config === c && r.test === t), b = rows.find((r) => r.config === base && r.test === t); if (!a || !b) return "";
+        const d = (100 * (a.tps - b.tps)) / b.tps; const abba = (a.n_runs || 1) >= 2 && (b.n_runs || 1) >= 2;
+        const sig = abba && Math.abs(a.tps - b.tps) > 2 * Math.max(a.stddev, b.stddev);
+        return `<tr><td>${esc(e.id)}</td><td>${esc(c)} vs ${esc(base)}</td><td>${esc(t)}</td><td class="n"><span class="${sig ? (d > 0 ? "up" : "down") : "dim"}">${d >= 0 ? "+" : ""}${d.toFixed(1)} %</span></td><td>${!abba ? badge("UNKNOWN", "NO ABBA: NOT ASSESSABLE") : sig ? badge("COMPLETE", "SIGNIFICANT") : badge("UNKNOWN", "WITHIN NOISE")}</td></tr>`; }));
     }).join("");
-    const runHtml = runs.map(({ r, w, dir }) => `<div style="margin-top:10px"><b>${esc(rel(dir))}</b> ${w.main ? "" : badge("UNREVIEWED", "stale")} <span class="dim3">${age(r.mtime)}</span>
-      <table><tr><th>Config</th><th>Test</th><th style="text-align:right">t/s ± sd</th><th>Peak VRAM MiB</th></tr>${rows(r.data, dir)}</table></div>`).join("");
-    return `<div class="panel"><h2>${esc(pk)} <span class="dim3" style="font-size:12px;font-weight:500">hardware profile · never compared with other profiles</span><span class="num">${exps.length}</span></h2>
-      ${exps.length ? `<table><tr><th>Experiment</th><th>Model · backend · change</th><th>Verdict</th><th style="text-align:right">Quality</th></tr>${expHtml}</table>` : '<div class="empty">no experiment records yet</div>'}${runHtml}
-      ${src(`results/${pk}/** (all worktrees)`)}</div>`;
-  }).join("");
-  const body = sections || `<div class="panel"><h2>No benchmark results yet ${badge("NO DATA", "nodata")}</h2>
-<div class="dim">No LLM inference benchmark has been run on any platform. The first ones are COL-01b (Colab, Qwen3.5-4B Q4_K_M, single-gpu-small suite) and KAG-01b / EXP-K0001 (Kaggle, Qwen4-35B-A3B Q4_K_M, split modes).</div>
-${src("results/*/experiments/EXP-*/ and results/**/summary.json in every worktree: none found")}</div>`;
-  if (!sections) facts.push({ label: "Experiments", value: 0 });
-  return page("Research Dashboard", "", body, facts);
+    const opt = exps.filter((e) => { const b = e.m?.baseline_ref && S.experiments.find((x) => x.id === e.m.baseline_ref); return b && e.summ && b.m?.model?.file && b.m.model.file === e.m?.model?.file; });
+    return `<div class="panel ${p.id}"><h2><span class="dot ${p.id}"></span> ${esc(p.label)} · ${p.gpu.count}× ${esc(p.gpu.model)}<span class="r">${exps.length} experiments · ${count("ACCEPTED")} accepted · ${count("REJECTED")} rejected · ${count("INCONCLUSIVE")} inconclusive · ${planned} planned</span></h2>
+ <div class="grid g2" style="margin-bottom:10px">
+  <div class="kpi"><span>Fastest decode</span><b>${fastest ? fastest.h.tg.tps.toFixed(1) : "—"} <span class="sm dim">t/s tg128</span></b><i>${fastest ? `${esc(shortModel(fastest.e.m))} · ${esc(fastest.e.m?.model?.quant || "")} · ${esc(fastest.h.config)}` : ""}</i></div>
+  <div class="kpi"><span>Largest model measured</span><b>${largest ? gib(sizeOf(largest.e.m)) : "—"} <span class="sm dim">GiB</span></b><i>${largest ? `${esc(shortModel(largest.e.m))} · ${largest.h.tg.tps.toFixed(1)} t/s` : ""}</i></div>
+ </div>
+ <h2 style="font-size:14px">Decode tg128 (best config, ± = conservative sd)</h2>${bars}
+ <table class="rt" style="margin-top:10px"><colgroup><col style="width:15%"><col style="width:23%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:8%"><col style="width:6%"><col style="width:8%"><col style="width:12%"></colgroup><tr><th>Exp</th><th>Model · quant · size</th><th class="n">tg128</th><th class="n">pp512</th><th class="n">TTFT</th><th class="n">VRAM</th><th class="n">RAM</th><th class="n">PPL</th><th>Verdict</th></tr>
+ ${exps.map((e) => { const h = headline(e);
+   return `<tr><td><b>${esc(e.id)}</b>${e.reviewed ? "" : `<div>${badge("REVIEW", "UNREVIEWED")}</div>`}</td><td>${esc(e.m ? shortModel(e.m) : "plan only")} <div class="dim3 sm">${esc(e.m?.model?.quant || "")}${gib(e.m?.model?.size_bytes) ? " · " + gib(e.m.model.size_bytes) + " GiB" : ""}${e.m?.backend?.rev ? " · " + esc(e.m.backend.name) + " " + esc(String(e.m.backend.rev).slice(0, 9)) : ""}</div></td>
+   <td class="n">${h ? fmtR(h.tg) : "—"}</td><td class="n">${h ? fmtR(h.pp) : "—"}</td><td class="n dim3">n/m</td>
+   <td class="n">${h?.vram ? h.vram.map((v) => (v / 1024).toFixed(1)).join("+") + "G" : "—"}</td><td class="n">${h?.rss ? (h.rss / 1024).toFixed(1) + "G" : "—"}</td>
+   <td class="n">${e.q?.perplexity?.value != null ? Number(e.q.perplexity.value).toFixed(3) : "—"}</td><td>${e.summ ? badge(e.verdict === "ACCEPTED" ? "COMPLETE" : e.verdict === "REJECTED" ? "BLOCKED" : e.verdict ? "UNKNOWN" : "REVIEW", e.verdict || "PENDING") : badge("READY", "PLANNED")}</td></tr>`; }).join("")}</table>
+ ${ab ? `<h2 style="font-size:14px;margin-top:12px">Config comparisons (Δ vs the first config; significant only with ABBA data and |Δ| &gt; 2 × max sd)</h2><table class="rt"><tr><th>Exp</th><th>Configs</th><th>Test</th><th class="n">Δ</th><th>Result</th></tr>${ab}</table>` : ""}
+ <h2 style="font-size:14px;margin-top:12px">Baseline → optimized</h2>${opt.length ? opt.map((e) => `<div>${esc(e.id)} vs ${esc(e.m.baseline_ref)}: ${esc(e.m.changed || "")}</div>`).join("") : empty("No optimization experiments yet (they start with COL-02 / KAG-02). Rows appear when a record sets baseline_ref.")}
+ ${src(`results/${p.id}/experiments/EXP-*/ in all worktrees · TTFT n/m = not measured by llama-bench yet · peak VRAM/RAM from the runner monitor of the best config (includes 4096-token KV)`)}</div>`;
+  };
+  const body = `<div class="grid g2">${plats.map(section).join("")}</div>`;
+  return page("Research Dashboard", "per hardware platform · never compared across platforms", body, facts);
 }
 
-const html = { mission, compute, research }[CARD]?.();
+// ---------- Track notes (markdown, written beside the Dashboards folder) ----------
+function trackNote(S, id) {
+  const p = (S.platforms?.data?.platforms || []).find((x) => x.id === id); if (!p) return null;
+  const stF = S.status[id]; const st = stF?.data;
+  const ms = S.milestones.find((m) => m.Owner.toLowerCase().includes(id));
+  const mine = S.tasks.filter((t) => t.Task.toLowerCase().startsWith(id === "colab" ? "col-" : "kag-"));
+  const exps = S.experiments.filter((e) => e.platform === id);
+  const lastRev = [...exps].reverse().find((e) => e.reviewed && headline(e));
+  const lastAny = [...exps].reverse().find((e) => headline(e));
+  const fmt = (e) => { const h = headline(e); return `**${e.id}** ${shortModel(e.m)} ${e.m?.model?.quant || ""}: tg128 **${h.tg.tps} ± ${h.tg.stddev}** t/s, pp512 ${h.pp?.tps ?? "—"} ± ${h.pp?.stddev ?? "—"} (${h.config})${e.q?.perplexity?.value ? `, PPL ${e.q.perplexity.value}` : ""}${e.verdict ? `, verdict ${e.verdict}` : ""}`; };
+  const tel = S.telemetry[id]?.data;
+  const agent = (S.agents?.data?.agents || []).find((a) => a.role === id);
+  const chat = agent?.chat_id ? S.live?.data?.chats?.[agent.chat_id] : null;
+  const lines = [
+    `# ${id === "colab" ? "🟧" : "🟦"} ${p.label} track · ${p.gpu.count}× ${p.gpu.model}`,
+    "",
+    `| | |`, `|---|---|`,
+    `| **Worker** | ${agent?.name || "—"} · ${agentStatus(chat, st)} |`,
+    `| **Runtime** | **${runtimeStatus(p.runtime)}**: ${p.runtime?.reason || "—"} |`,
+    `| **Hardware** | ${p.gpu.count}× ${p.gpu.model} (${p.gpu.arch}, ${p.gpu.vram_gib_each} GB each)${p.gpu.interconnect ? ` · ${p.gpu.interconnect}` : ""} · ${p.ram_gib} GiB RAM |`,
+    `| **Current task** | ${st?.task || "—"} (${st?.state || "unknown"}) |`,
+    `| **Milestone** | ${ms ? `${ms.ID}: ${taskStatus(ms.Status)}, ${mine.filter((t) => taskStatus(t.Status) === "COMPLETE").length}/${mine.length} tasks done` : "—"} |`,
+    `| **Model / backend** | ${lastAny ? `${shortModel(lastAny.m)} ${lastAny.m?.model?.quant || ""} · ${lastAny.m?.backend?.name || ""} ${String(lastAny.m?.backend?.rev || "").slice(0, 9)}` : tel?.active_experiment ? tel.active_experiment : id === "kaggle" ? "Qwen4-35B-A3B Q4_K_M · llama.cpp 42db93ea2 (planned, EXP-K0001)" : "—"} |`,
+    `| **Blockers** | ${st?.blockers?.length ? st.blockers.join("; ") : "none"} |`,
+    `| **Next** | ${st?.next || "—"} |`,
+    "",
+    `**Now:** ${st?.summary || "no status file yet"}`,
+    "",
+    `**Latest verified result** (reviewed, on main): ${lastRev ? fmt(lastRev) : "none yet"}`,
+    lastAny && lastAny !== lastRev ? `\n**Latest unreviewed result:** ${fmt(lastAny)}` : "",
+    "",
+    `_Generated ${NOW.slice(0, 16).replace("T", " ")}Z from orchestration/*.json, ROADMAP.md and results/ (all worktrees). Status file updated ${st?.updated || "never"}${st?.updated && ageS(st.updated) < -120 ? " ⚠ (in the future: invented timestamp)" : ""}${stF && !stF.reviewed ? " (worker branch)" : ""}. Don't edit: regenerated on Mission Control ⟳._`,
+  ];
+  return lines.join("\n") + "\n";
+}
+
+const S = loadState();
+const html = { mission, compute, research }[CARD]?.(S);
 if (!html) { console.error("usage: --card mission|compute|research [--out file]"); process.exit(2); }
-if (OUT) { fs.writeFileSync(OUT, html); console.log(`wrote ${OUT}`); } else process.stdout.write(html);
+if (OUT) {
+  fs.writeFileSync(OUT, html); console.log(`wrote ${OUT}`);
+  if (CARD === "mission") for (const [id, name] of [["colab", "Colab Track.md"], ["kaggle", "Kaggle Track.md"]]) {
+    const md = trackNote(S, id); const p = path.join(path.dirname(OUT), "..", name);
+    if (md && fs.existsSync(path.dirname(p))) { fs.writeFileSync(p, md); console.log(`wrote ${p}`); }
+  }
+} else process.stdout.write(html);

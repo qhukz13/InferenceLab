@@ -29,3 +29,11 @@ Schema in `handoff/DASHBOARDS.md` (Card 2). Add `"mode":"live"` (Colab, written 
 - **NO DATA**: the source file doesn't exist yet.
 - **DISCONNECTED**: the file says `"connected": false`, or the agent's chat is closed.
 - **UNREVIEWED**: the data comes from a worker branch that isn't merged into `main` yet.
+
+## Adding a research track later (desktop/Pascal, another cloud GPU, training, fine-tuning, an extra inference worker)
+Nothing is pre-created: an inactive placeholder agent would still count toward Freemium's 3-agents-at-once limit, and a placeholder frame would clutter the canvas.
+1. **Data:** add an entry to `orchestration/platforms.json` (`id`, `label`, `accent`, `gpu`, `ram_gib`, `runtime`, `quota`, `profile`). Remove `"future": true` from the desktop entry when it becomes active. Add `profiles/<id>.json` from `tools/hw_probe.py`.
+2. **Board:** add a milestone + tasks to `handoff/ROADMAP.md` (task prefix, e.g. `DESK-`, `TRN-`, `FT-`) and a brief `handoff/<TRACK>_WORKER.md`.
+3. **Worker:** `git worktree add …/InferenceLab.worktrees/<id> -b morphy/<id>-worker main`, copy the worktree permission file, then `morph-ctl new-chat --folder InferenceLab --canvas "InferenceLab/Inference Lab.canvas/Inference Lab.canvas" --provider … --cwd <worktree> --title "<Name> Worker" --tags inferencelab,<id>`, and add it to `orchestration/agents.json`. With 3 agents already working, park or close one first.
+4. **Results:** the worker writes `orchestration/status/<id>.json`, `results/telemetry/<id>.json` and `results/<id>/experiments/EXP-*`. The cards pick up any platform in `platforms.json`. Training/fine-tuning tracks need their own record fields (loss, eval) before the Research card shows them; add them to `benchmarks/METHODOLOGY.md` first.
+5. **Canvas:** add a fourth track frame to the right of the Kaggle frame (same size, chat left + generated note right), give it a new accent from the frame palette, and add `["<id>", "<Label> Track.md"]` to the note list at the end of `render_cards.mjs`.

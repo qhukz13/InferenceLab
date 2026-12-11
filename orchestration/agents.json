@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T20:40:07Z",
+  "updated": "2026-12-11T15:02:08Z",
   "agents": [
     {
       "name": "Orchestrator",
@@ -8,7 +8,7 @@
       "chat_id": "chat-mxhxe233",
       "branch": "main",
       "worktree": "/home/qhukz/Projects/InferenceLab",
-      "task": "ORC-01 / ORC-03 / review"
+      "task": "review + integration (ORC)"
     },
     {
       "name": "Colab Worker",
