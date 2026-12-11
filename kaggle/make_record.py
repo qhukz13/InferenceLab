@@ -34,6 +34,9 @@ def main():
     run = Path(a.run)
     root = next(run.rglob("manifest.json")).parent  # il/ inside the fetched folder
     man = load(root / "manifest.json")
+    for k in ("started", "finished"):  # older kernels wrote "+0000" instead of "Z"
+        if isinstance(man.get(k), str) and man[k].endswith("+0000"):
+            man[k] = man[k][:-5] + "Z"
     st = man["stages"]
     exp = Path(a.exp)
     exp.mkdir(parents=True, exist_ok=True)
