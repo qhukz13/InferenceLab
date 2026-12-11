@@ -1,7 +1,9 @@
 # InferenceLab Kaggle runner (packed by tools/kaggle_pack.py; CONFIG and FILES are injected above).
 # Stages are bounded; every stage records its status so a partial run still yields results.
 import base64
+import csv
 import ctypes
+import datetime
 import glob
 import json
 import os
@@ -365,7 +367,37 @@ def diag_bench(binp, model, st, out, suite_path):
     return {"runner_rc": rc, "bench_status": rec["status"], "process_wall_s": rec["wall_s"],
             "results": json.loads((out / "summary.json").read_text()),
             "monitor": {k: mon.get(k) for k in ("peak_gpu_mem_mib", "peak_rss_mib", "median_sm_mhz_busy",
-                                                 "throttle_reasons_busy", "mean_util_pct")}}
+                                                 "throttle_reasons_busy", "mean_util_pct", "max_temp_c")}}
+
+
+def test_io(bench_json, host_csv):
+    """Disk reads/s (host sampler) inside each llama-bench test window, in run order. A window runs from the
+    test's test_time (stamped after context creation, before warmup) to the next test's test_time, so the
+    warmup and any depth fill are inside it; the last test ends at test_time + sum(samples) * (n+1)/n + 1 s.
+    With -lm none the first test of a process (pp) can still show the load's last sequential reads
+    (EXP-K0002 step 9: test_time came ~1.3 s before they ended); later tests (tg) start well after the load."""
+    lines = [l for l in open(host_csv) if not l.startswith("#")]
+    host = [r for r in csv.DictReader(lines) if r.get("disk_read_sectors") not in (None, "")]
+    t = [float(r["t"]) for r in host]
+    ts = lambda b: datetime.datetime.fromisoformat(b["test_time"].replace("Z", "+00:00")).timestamp()
+    tests = sorted(json.loads(Path(bench_json).read_text()).get("llama_bench") or [], key=ts)
+    out = []
+    for j, b in enumerate(tests):
+        t0 = ts(b)
+        n = len(b["samples_ns"]) or 1
+        t1 = ts(tests[j + 1]) if j + 1 < len(tests) else t0 + sum(b["samples_ns"]) / 1e9 * (n + 1) / n + 1
+        kind = (f"pp{b['n_prompt']}" if b.get("n_gen", 0) == 0 else f"tg{b['n_gen']}") + (f"@d{b['n_depth']}" if b.get("n_depth") else "")
+        row = {"test": kind, "n_ubatch": b.get("n_ubatch"), "type_k": b.get("type_k"), "type_v": b.get("type_v"),
+               "t0": round(t0, 1), "t1": round(t1, 1)}
+        idx = [k for k, x in enumerate(t) if t0 <= x <= t1]
+        if len(idx) >= 2:
+            a_, z_ = host[idx[0]], host[idx[-1]]
+            dt = t[idx[-1]] - t[idx[0]]
+            row.update(window_s=round(dt, 1),
+                       disk_reads_per_s=round((int(z_["disk_reads"]) - int(a_["disk_reads"])) / dt),
+                       disk_read_MBps=round((int(z_["disk_read_sectors"]) - int(a_["disk_read_sectors"])) * 512 / dt / 1e6, 1))
+        out.append(row)
+    return out
 
 
 def diag_ppl(binp, model, st, log):
@@ -391,15 +423,26 @@ def diag(binp, m):
     steps = MANIFEST["diag_steps"] = [{"i": 0, "name": "post_download", "op": "state", "state": cache_state(files)}]
     sampler = HostSampler(d / "host.csv")
     sampler.start()
+    stop = None  # set when a gated step fails: every later step is skipped
     try:
         for i, st in enumerate(CONFIG["steps"], 1):  # noqa: F821
             rec = {"i": i, "name": st["name"], "op": st["op"], "t_start": utc()}
             steps.append(rec)
             left = left_s()
+            if stop:
+                rec["status"] = f"skipped: {stop}"
+                save()
+                continue
             if left < st.get("min_left_s", 150):
                 rec["status"] = f"skipped: {int(left)} s left of max_run_min"
                 save()
                 continue
+            if st.get("require_peer_access"):
+                pa = (json.loads((W / "comm.json").read_text()).get("peer_access") if (W / "comm.json").exists() else None) or {}
+                if not pa or not all(pa.values()):
+                    rec["status"] = f"skipped: no P2P peer access this session ({pa})"
+                    save()
+                    continue
             sampler.step = st["name"]
             print(f"\n######## diag {i:02d} {st['name']} ({int(left)} s left)", flush=True)
             t, ru0 = time.time(), rusage_children()
@@ -416,6 +459,21 @@ def diag(binp, m):
                 rec["status"] = "ok"
             except Exception as e:  # noqa: BLE001  (one failed step must not drop the rest)
                 rec["status"] = f"error: {e}"
+            if st["op"] == "bench":
+                try:
+                    rec["test_io"] = test_io(d / f"{i:02d}_{st['name']}" / f"{st['name']}.json", d / "host.csv")
+                except Exception as e:  # noqa: BLE001
+                    rec["test_io_error"] = str(e)
+            gate = st.get("gate_io")  # {"tests": ["tg"], "max_reads_per_s": 100}
+            if gate:
+                checked = [v for v in rec.get("test_io") or [] if any(v["test"].startswith(p) for p in gate["tests"])]
+                passed = rec["status"] == "ok" and bool(checked) and all(
+                    v.get("disk_reads_per_s") is not None and v["disk_reads_per_s"] <= gate["max_reads_per_s"]
+                    for v in checked)
+                rec["gate"] = {"rule": gate, "checked": checked, "passed": passed}
+                if not passed:
+                    stop = f"I/O gate failed at step {i} {st['name']}"
+                print(f"## gate {st['name']}: {'PASSED' if passed else 'FAILED'} {checked}", flush=True)
             rec["after"] = cache_state(files)
             rec["wall_s"], rec["rusage"] = round(time.time() - t, 1), delta(ru0, rusage_children())
             rec["t_end"] = utc()
