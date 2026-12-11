@@ -54,6 +54,15 @@ def io_windows(bench_json, host):
                          "disk_read_MBps": round(d("disk_read_sectors") * 512 / dt / 1e6, 1),
                          "pgmajfault_per_s": round(d("pgmajfault") / dt),
                          "iowait_pct": round(100 * d("cpu_iowait") / max(1, sum(d(k) for k in ("cpu_user", "cpu_system", "cpu_idle", "cpu_iowait"))), 1)}
+        # inner window: host intervals (t[k-1], t[k]] that lie inside [t0 + 1, t0 + sum(samples)], i.e. surely
+        # inside the timed reps (test_time is truncated to whole seconds; the reps take at least sum(samples))
+        lo, hi = t0 + 1, t0 + sum(b["samples_ns"]) / 1e9
+        ks = [k for k in range(1, len(t)) if t[k - 1] >= lo and t[k] <= hi]
+        if ks:
+            dt = sum(t[k] - t[k - 1] for k in ks)
+            rd = sum(int(host[k]["disk_reads"]) - int(host[k - 1]["disk_reads"]) for k in ks)
+            row["io_inner"] = {"window": [round(lo, 1), round(hi, 1)], "intervals": len(ks),
+                               "disk_reads_per_s": round(rd / dt), "max_1s_reads": max(int(host[k]["disk_reads"]) - int(host[k - 1]["disk_reads"]) for k in ks)}
         out.append(row)
     return out
 
@@ -158,7 +167,7 @@ def main():
     parts = ["# stage status", json.dumps({k: v["status"] for k, v in st.items()}, indent=1),
              "\n# diag step status", "\n".join(f"{r['i']:02d} {r['name']}: {r['status']}" for r in rows[1:])]
     for r in rows:
-        if r["op"] == "bench" and r.get("bench_status") != "ok":
+        if r["op"] == "bench" and r.get("bench_status") != "ok" and not str(r.get("status")).startswith("skipped"):
             parts += [f"\n# {r['name']}: {r.get('status')} / {r.get('bench_status')} (stderr tail)",
                       tail(d / f"{r['i']:02d}_{r['name']}" / f"{r['name']}.stderr.log", 40)]
     for r in rows:

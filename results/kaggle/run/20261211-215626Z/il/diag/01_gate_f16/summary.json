@@ -1,0 +1,26 @@
+[
+  {
+    "config": "gate_f16",
+    "test": "pp512",
+    "tps": 1393.86,
+    "stddev": 4.59
+  },
+  {
+    "config": "gate_f16",
+    "test": "tg128",
+    "tps": 53.37,
+    "stddev": 0.37
+  },
+  {
+    "config": "gate_f16",
+    "test": "pp512@d8192",
+    "tps": 1194.97,
+    "stddev": 73.06
+  },
+  {
+    "config": "gate_f16",
+    "test": "tg128@d8192",
+    "tps": 50.81,
+    "stddev": 0.24
+  }
+]

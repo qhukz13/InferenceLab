@@ -1,0 +1,267 @@
+[
+  {
+    "i": 0,
+    "name": "post_download",
+    "op": "state",
+    "state": {
+      "t": "2026-12-11T21:52:54Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 10.02,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.54
+      },
+      "ple_resident_pct": 0.0,
+      "meminfo_mib": {
+        "MemFree": 2694,
+        "MemAvailable": 30915,
+        "Cached": 26828,
+        "Active(file)": 1724,
+        "Inactive(file)": 26011,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 25914
+      }
+    }
+  },
+  {
+    "i": 1,
+    "name": "gate_f16",
+    "op": "bench",
+    "t_start": "2026-12-11T21:52:54Z",
+    "before": {
+      "t": "2026-12-11T21:52:54Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 10.02,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.54
+      },
+      "ple_resident_pct": 0.0,
+      "meminfo_mib": {
+        "MemFree": 2694,
+        "MemAvailable": 30915,
+        "Cached": 26828,
+        "Active(file)": 1724,
+        "Inactive(file)": 26011,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 25918
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 160.9,
+    "results": [
+      {
+        "config": "gate_f16",
+        "test": "pp512",
+        "tps": 1393.86,
+        "stddev": 4.59
+      },
+      {
+        "config": "gate_f16",
+        "test": "tg128",
+        "tps": 53.37,
+        "stddev": 0.37
+      },
+      {
+        "config": "gate_f16",
+        "test": "pp512@d8192",
+        "tps": 1194.97,
+        "stddev": 73.06
+      },
+      {
+        "config": "gate_f16",
+        "test": "tg128@d8192",
+        "tps": 50.81,
+        "stddev": 0.24
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "peak_rss_mib": 13002.2,
+      "median_sm_mhz_busy": {
+        "1": 1417.5,
+        "0": 1365.0
+      },
+      "throttle_reasons_busy": {
+        "1": {
+          "0x0000000000000000": 2,
+          "0x0000000000000004": 40
+        },
+        "0": {
+          "0x0000000000000004": 42
+        }
+      },
+      "mean_util_pct": {
+        "0": 15.4,
+        "1": 15.2
+      },
+      "max_temp_c": {
+        "0": 67.0,
+        "1": 66.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797026106.0,
+        "t1": 1797026108.0,
+        "window_s": 1.0,
+        "disk_reads_per_s": 635,
+        "disk_read_MBps": 31.7
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797026108.0,
+        "t1": 1797026116.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 5,
+        "disk_read_MBps": 0.2
+      },
+      {
+        "test": "pp512@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797026116.0,
+        "t1": 1797026125.0,
+        "window_s": 8.0,
+        "disk_reads_per_s": 2,
+        "disk_read_MBps": 0.0
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797026125.0,
+        "t1": 1797026136.1,
+        "window_s": 11.0,
+        "disk_reads_per_s": 208,
+        "disk_read_MBps": 6.0
+      }
+    ],
+    "gate": {
+      "rule": {
+        "tests": [
+          "tg"
+        ],
+        "max_reads_per_s": 100
+      },
+      "checked": [
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026108.0,
+          "t1": 1797026116.0,
+          "window_s": 7.0,
+          "disk_reads_per_s": 5,
+          "disk_read_MBps": 0.2
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026125.0,
+          "t1": 1797026136.1,
+          "window_s": 11.0,
+          "disk_reads_per_s": 208,
+          "disk_read_MBps": 6.0
+        }
+      ],
+      "passed": false
+    },
+    "after": {
+      "t": "2026-12-11T21:55:36Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.05,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 65.61,
+      "meminfo_mib": {
+        "MemFree": 13103,
+        "MemAvailable": 30935,
+        "Cached": 17119,
+        "Active(file)": 2139,
+        "Inactive(file)": 15876,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 16430
+      }
+    },
+    "wall_s": 162.1,
+    "rusage": {
+      "majflt": 5784,
+      "minflt": 4645475,
+      "inblock": 64553128,
+      "utime_s": 34.28,
+      "stime_s": 37.61,
+      "nvcsw": 51928,
+      "nivcsw": 1135
+    },
+    "t_end": "2026-12-11T21:55:37Z"
+  },
+  {
+    "i": 2,
+    "name": "p2p_b1",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 3,
+    "name": "p2p_b2",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 4,
+    "name": "default_a2",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 5,
+    "name": "ubatch",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 6,
+    "name": "kv_q8",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 7,
+    "name": "ppl_q8",
+    "op": "ppl",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  },
+  {
+    "i": 8,
+    "name": "graphs_off",
+    "op": "bench",
+    "t_start": "2026-12-11T21:55:37Z",
+    "status": "skipped: I/O gate failed at step 1 gate_f16"
+  }
+]

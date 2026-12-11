@@ -1,0 +1,693 @@
+{
+  "config": {
+    "id": "KAG-02b",
+    "experiment": "KAG-02b: tensor-split llama-bench knobs on 2x T4 with the PLE table in RAM (-lm none -lzm off): I/O gate, NCCL P2P (EXP-K0005), ubatch (EXP-K0003), KV q8_0 + PPL (EXP-K0004), CUDA graphs off (EXP-K0006)",
+    "platform_profile": "profiles/kaggle-dual-t4.json",
+    "hypothesis": "Gate: with -lm none -lzm off a -sm tensor process is I/O-free (<= 100 disk reads/s in every tg window). E3 (EXP-K0005): NCCL_P2P_LEVEL=SYS makes NCCL use P2P for the tensor AllReduce when the session has peer access and speeds up pp512 by > 2x sd; tg128 within noise. E1 (EXP-K0003): -ub 2048 raises pp2048 at d0 and d8192 vs -ub 512 by > 2x sd (in-process ABBA). E2 (EXP-K0004): q8_0 KV changes PPL (32 chunks) by less than its stderr vs EXP-K0001 tensor 6.0822 +/- 0.1739 and pp512/tg128 at d8192 by < 2x sd. E4 (EXP-K0006): GGML_CUDA_DISABLE_GRAPHS=1 lowers tg128 at d0.",
+    "llama_rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+    "model": {
+      "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+      "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+      "quant": "Q4_K_M",
+      "allow_patterns": [
+        "Qwen4-35B-A3B-Q4_K_M-*.gguf"
+      ],
+      "expect_bytes": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 10948032,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 27989660224,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 4897230240
+      },
+      "need_gib": 33
+    },
+    "ple": {
+      "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "offset": 302031424,
+      "bytes": 11520258048,
+      "source": "results/kaggle/prep/ple-location-2026-12-11.log"
+    },
+    "diag_common": [
+      "-ngl",
+      "99",
+      "-fa",
+      "1",
+      "-sm",
+      "tensor",
+      "-lm",
+      "none",
+      "-lzm",
+      "off",
+      "-t",
+      "2"
+    ],
+    "steps": [
+      {
+        "op": "bench",
+        "name": "gate_f16",
+        "args": [
+          "-ctk",
+          "f16",
+          "-ctv",
+          "f16",
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0,8192",
+          "-r",
+          "3"
+        ],
+        "env": {
+          "NCCL_DEBUG": "INFO",
+          "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+        },
+        "gate_io": {
+          "tests": [
+            "tg"
+          ],
+          "max_reads_per_s": 100
+        },
+        "timeout_s": 420,
+        "min_left_s": 240
+      },
+      {
+        "op": "bench",
+        "name": "p2p_b1",
+        "args": [
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0",
+          "-r",
+          "3"
+        ],
+        "env": {
+          "NCCL_DEBUG": "INFO",
+          "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+          "NCCL_P2P_LEVEL": "SYS"
+        },
+        "require_peer_access": true,
+        "timeout_s": 300,
+        "min_left_s": 200
+      },
+      {
+        "op": "bench",
+        "name": "p2p_b2",
+        "args": [
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0",
+          "-r",
+          "3"
+        ],
+        "env": {
+          "NCCL_DEBUG": "INFO",
+          "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+          "NCCL_P2P_LEVEL": "SYS"
+        },
+        "require_peer_access": true,
+        "timeout_s": 300,
+        "min_left_s": 200
+      },
+      {
+        "op": "bench",
+        "name": "default_a2",
+        "args": [
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0",
+          "-r",
+          "3"
+        ],
+        "env": {
+          "NCCL_DEBUG": "INFO",
+          "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+        },
+        "timeout_s": 300,
+        "min_left_s": 200
+      },
+      {
+        "op": "bench",
+        "name": "ubatch",
+        "args": [
+          "-ub",
+          "512,2048,2048,512",
+          "-b",
+          "2048",
+          "-p",
+          "2048",
+          "-n",
+          "0",
+          "-d",
+          "0,8192",
+          "-r",
+          "3"
+        ],
+        "timeout_s": 480,
+        "min_left_s": 300
+      },
+      {
+        "op": "bench",
+        "name": "kv_q8",
+        "args": [
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0",
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0,8192",
+          "-r",
+          "3"
+        ],
+        "timeout_s": 420,
+        "min_left_s": 240
+      },
+      {
+        "op": "ppl",
+        "name": "ppl_q8",
+        "sm": "tensor",
+        "chunks": 32,
+        "args": [
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0",
+          "-lm",
+          "none",
+          "-lzm",
+          "off",
+          "-t",
+          "2"
+        ],
+        "timeout_s": 480,
+        "min_left_s": 270
+      },
+      {
+        "op": "bench",
+        "name": "graphs_off",
+        "args": [
+          "-p",
+          "512",
+          "-n",
+          "128",
+          "-d",
+          "0",
+          "-r",
+          "3"
+        ],
+        "env": {
+          "NCCL_DEBUG": "INFO",
+          "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+          "GGML_CUDA_DISABLE_GRAPHS": "1"
+        },
+        "timeout_s": 300,
+        "min_left_s": 200
+      }
+    ],
+    "context": "all llama-bench steps: -sm tensor -ngl 99 -fa 1 -lm none -lzm off -t 2, one process per step; gate_f16/kv_q8: -p 512 -n 128 -d 0,8192 -r 3; p2p_*/graphs_off: -p 512 -n 128 -d 0 -r 3; ubatch: -ub 512,2048,2048,512 -b 2048 -p 2048 -n 0 -d 0,8192 -r 3 (in-process ABBA, model reused); llama-perplexity wikitext-2 -c 512 --chunks 32 -sm tensor -ctk q8_0 -ctv q8_0",
+    "sampling": "llama-bench: n/a (synthetic tokens from unseeded std::rand(), same sequence in every process); perplexity: n/a",
+    "reps": 3,
+    "baseline_ref": "EXP-K0001",
+    "changed": "NCCL_P2P_LEVEL=SYS (E3), n_ubatch 512 vs 2048 (E1), KV cache type f16 vs q8_0 (E2), GGML_CUDA_DISABLE_GRAPHS=1 (E4); all with the PLE table in RAM (-lm none -lzm off), which EXP-K0002 showed only for -sm layer",
+    "max_run_min": 27,
+    "download_timeout_s": 900,
+    "ppl_dataset": {
+      "repo": "ggml-org/ci",
+      "revision": "927b3642933080f1b0e811e2f916e14c292992f9",
+      "file": "wikitext-2-raw-v1.zip"
+    }
+  },
+  "git_rev": "4ea1e308722092c67c9efa40da686e3813465196",
+  "stages": {
+    "probe": {
+      "status": "ok",
+      "s": 17.9,
+      "result": [
+        {
+          "name": "Tesla T4",
+          "vram_bytes": 15636037632
+        },
+        {
+          "name": "Tesla T4",
+          "vram_bytes": 15636037632
+        }
+      ]
+    },
+    "comm_bench": {
+      "status": "ok",
+      "s": 9.5,
+      "result": {
+        "0->1": false,
+        "1->0": false
+      }
+    },
+    "llama_binaries": {
+      "status": "ok",
+      "s": 11.2,
+      "result": {
+        "tarball": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build/llamacpp-sm75-42db93ea2b.tar.gz",
+        "mount_dir": "/kaggle/input/notebooks/qhukz13/inferencelab-llamacpp-build",
+        "build_info": {
+          "rev": "42db93ea2bf0b25015d3daa2013a007dd565610b",
+          "image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+          "cpus": 4,
+          "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+          "gpus": "",
+          "toolkit_source": "apt: cuda-nvcc-13-0=13.0.88-1 cuda-crt-13-0=13.0.88-1 libnvvm-13-0=13.0.88-1 libnvptxcompiler-13-0=13.0.88-1 cuda-cudart-13-0=13.0.96-1 cuda-cudart-dev-13-0=13.0.96-1 cuda-driver-dev-13-0=13.0.96-1 cuda-cccl-13-0=13.0.85-1 cuda-culibos-dev-13-0=13.0.85-1 cuda-cuobjdump-13-0=13.0.85-1 cuda-nvml-dev-13-0=13.0.87-1 libcublas-13-0=13.1.1.3-1 libcublas-dev-13-0=13.1.1.3-1 libnccl2=2.28.3-1+cuda13.0 libnccl-dev=2.28.3-1+cuda13.0",
+          "apt_s": 131.2,
+          "cuda_root": "/usr/local/cuda",
+          "nvcc": "Cuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+          "cuda_pkgs": [
+            "cuda-cccl-13-0=13.0.85-1",
+            "cuda-crt-13-0=13.0.88-1",
+            "cuda-cudart-13-0=13.0.96-1",
+            "cuda-cudart-dev-13-0=13.0.96-1",
+            "cuda-driver-dev-13-0=13.0.96-1",
+            "cuda-nvcc-13-0=13.0.88-1",
+            "libcublas-13-0=13.1.1.3-1",
+            "libcublas-dev-13-0=13.1.1.3-1",
+            "libnccl2=2.28.3-1+cuda13.0",
+            "libnccl-dev=2.28.3-1+cuda13.0",
+            "libnvvm-13-0=13.0.88-1"
+          ],
+          "nccl_library": "/usr/lib/x86_64-linux-gnu/libnccl.so",
+          "cmake_flags": [
+            "-DGGML_CUDA=ON",
+            "-DCMAKE_CUDA_ARCHITECTURES=75",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc",
+            "-DCUDAToolkit_ROOT=/usr/local/cuda",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DGGML_NATIVE=OFF",
+            "-DGGML_AVX2=ON",
+            "-DGGML_FMA=ON",
+            "-DGGML_F16C=ON",
+            "-DGGML_CUDA_NCCL=ON",
+            "-DLLAMA_CURL=OFF",
+            "-DLLAMA_BUILD_TESTS=OFF"
+          ],
+          "targets": [
+            "llama-bench",
+            "llama-completion",
+            "llama-cli",
+            "llama-perplexity",
+            "llama-server",
+            "llama-gguf-split",
+            "llama-fit-params"
+          ],
+          "build_s": 3053.2,
+          "total_s": 3200.0,
+          "ldd_llama_bench": [
+            "linux-vdso.so.1 (0x00007ca09611b000)",
+            "\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007ca090888000)",
+            "\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007ca090374000)",
+            "\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007ca09031e000)",
+            "\tlibcudart.so.13 => /usr/local/cuda/lib64/libcudart.so.13 (0x00007ca090000000)",
+            "\tlibcublas.so.13 => /usr/local/cuda/lib64/libcublas.so.13 (0x00007ca08ca00000)",
+            "\tlibcublasLt.so.13 => /usr/local/cuda/lib64/libcublasLt.so.13 (0x00007ca066a00000)",
+            "\tlibcuda.so.1 => not found",
+            "\tlibnccl.so.2 => /lib/x86_64-linux-gnu/libnccl.so.2 (0x00007ca05b4ea000)",
+            "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ca05b26c000)",
+            "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ca08c917000)",
+            "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ca0902ee000)",
+            "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ca05b059000)",
+            "\t/lib64/ld-linux-x86-64.so.2 (0x00007ca09611d000)",
+            "\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007ca0902e7000)",
+            "\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007ca0902e2000)",
+            "\tlibrt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007ca0902dd000)"
+          ],
+          "cuda_elf_archs": [
+            "sm_75"
+          ],
+          "binaries": {
+            "llama-bench": 104221352,
+            "llama-cli": 112924576,
+            "llama-completion": 104072264,
+            "llama-fit-params": 104021560,
+            "llama-gguf-split": 97893864,
+            "llama-perplexity": 104117568,
+            "llama-server": 112756624
+          }
+        },
+        "ldd": [
+          "linux-vdso.so.1 (0x00007d89bccdc000)",
+          "\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007d89b7447000)",
+          "\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007d89b6f33000)",
+          "\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007d89b6edd000)",
+          "\tlibcudart.so.13 => /usr/local/cuda/lib64/libcudart.so.13 (0x00007d89b6c00000)",
+          "\tlibcublas.so.13 => /usr/local/cuda/lib64/libcublas.so.13 (0x00007d89b3600000)",
+          "\tlibcublasLt.so.13 => /usr/local/cuda/lib64/libcublasLt.so.13 (0x00007d898d600000)",
+          "\tlibcuda.so.1 => /usr/local/nvidia/lib64/libcuda.so.1 (0x00007d8987800000)",
+          "\tlibnccl.so.2 => /lib/x86_64-linux-gnu/libnccl.so.2 (0x00007d897c2ea000)",
+          "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007d897c06c000)",
+          "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007d89b3517000)",
+          "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d89b6bd2000)",
+          "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d897be59000)",
+          "\t/lib64/ld-linux-x86-64.so.2 (0x00007d89bccde000)",
+          "\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007d89b6ed4000)",
+          "\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007d89b6ecf000)",
+          "\tlibrt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007d89b6eca000)"
+        ],
+        "version": "version: 1.1.1-dev (build 1, commit 42db93e)\nbuilt with GNU 13.3.0 for Linux x86_64"
+      }
+    },
+    "download_model": {
+      "status": "ok",
+      "s": 153.9,
+      "result": {
+        "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+        "path": "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "files": [
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+          "/tmp/il-models/ggml-org__Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+        ],
+        "GiB": 30.64,
+        "download_s": 153.9,
+        "MBps": 213.7,
+        "disk": "/tmp",
+        "disk_free_before_gib": 2512.4
+      }
+    },
+    "diag": {
+      "status": "ok",
+      "s": 162.6,
+      "result": [
+        {
+          "name": "gate_f16",
+          "status": "ok"
+        },
+        {
+          "name": "p2p_b1",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "p2p_b2",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "default_a2",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "ubatch",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "kv_q8",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "ppl_q8",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        },
+        {
+          "name": "graphs_off",
+          "status": "skipped: I/O gate failed at step 1 gate_f16"
+        }
+      ]
+    }
+  },
+  "started": "2026-12-11T21:49:41Z",
+  "diag_steps": [
+    {
+      "i": 0,
+      "name": "post_download",
+      "op": "state",
+      "state": {
+        "t": "2026-12-11T21:52:54Z",
+        "files_resident_gib": {
+          "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+          "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 10.02,
+          "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.54
+        },
+        "ple_resident_pct": 0.0,
+        "meminfo_mib": {
+          "MemFree": 2694,
+          "MemAvailable": 30915,
+          "Cached": 26828,
+          "Active(file)": 1724,
+          "Inactive(file)": 26011,
+          "Dirty": 0,
+          "Writeback": 0,
+          "cgroup_current": 25914
+        }
+      }
+    },
+    {
+      "i": 1,
+      "name": "gate_f16",
+      "op": "bench",
+      "t_start": "2026-12-11T21:52:54Z",
+      "before": {
+        "t": "2026-12-11T21:52:54Z",
+        "files_resident_gib": {
+          "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+          "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 10.02,
+          "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.54
+        },
+        "ple_resident_pct": 0.0,
+        "meminfo_mib": {
+          "MemFree": 2694,
+          "MemAvailable": 30915,
+          "Cached": 26828,
+          "Active(file)": 1724,
+          "Inactive(file)": 26011,
+          "Dirty": 0,
+          "Writeback": 0,
+          "cgroup_current": 25918
+        }
+      },
+      "runner_rc": 0,
+      "bench_status": "ok",
+      "process_wall_s": 160.9,
+      "results": [
+        {
+          "config": "gate_f16",
+          "test": "pp512",
+          "tps": 1393.86,
+          "stddev": 4.59
+        },
+        {
+          "config": "gate_f16",
+          "test": "tg128",
+          "tps": 53.37,
+          "stddev": 0.37
+        },
+        {
+          "config": "gate_f16",
+          "test": "pp512@d8192",
+          "tps": 1194.97,
+          "stddev": 73.06
+        },
+        {
+          "config": "gate_f16",
+          "test": "tg128@d8192",
+          "tps": 50.81,
+          "stddev": 0.24
+        }
+      ],
+      "monitor": {
+        "peak_gpu_mem_mib": {
+          "0": 11273.0,
+          "1": 11273.0
+        },
+        "peak_rss_mib": 13002.2,
+        "median_sm_mhz_busy": {
+          "1": 1417.5,
+          "0": 1365.0
+        },
+        "throttle_reasons_busy": {
+          "1": {
+            "0x0000000000000000": 2,
+            "0x0000000000000004": 40
+          },
+          "0": {
+            "0x0000000000000004": 42
+          }
+        },
+        "mean_util_pct": {
+          "0": 15.4,
+          "1": 15.2
+        },
+        "max_temp_c": {
+          "0": 67.0,
+          "1": 66.0
+        }
+      },
+      "status": "ok",
+      "test_io": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026106.0,
+          "t1": 1797026108.0,
+          "window_s": 1.0,
+          "disk_reads_per_s": 635,
+          "disk_read_MBps": 31.7
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026108.0,
+          "t1": 1797026116.0,
+          "window_s": 7.0,
+          "disk_reads_per_s": 5,
+          "disk_read_MBps": 0.2
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026116.0,
+          "t1": 1797026125.0,
+          "window_s": 8.0,
+          "disk_reads_per_s": 2,
+          "disk_read_MBps": 0.0
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797026125.0,
+          "t1": 1797026136.1,
+          "window_s": 11.0,
+          "disk_reads_per_s": 208,
+          "disk_read_MBps": 6.0
+        }
+      ],
+      "gate": {
+        "rule": {
+          "tests": [
+            "tg"
+          ],
+          "max_reads_per_s": 100
+        },
+        "checked": [
+          {
+            "test": "tg128",
+            "n_ubatch": 512,
+            "type_k": "f16",
+            "type_v": "f16",
+            "t0": 1797026108.0,
+            "t1": 1797026116.0,
+            "window_s": 7.0,
+            "disk_reads_per_s": 5,
+            "disk_read_MBps": 0.2
+          },
+          {
+            "test": "tg128@d8192",
+            "n_ubatch": 512,
+            "type_k": "f16",
+            "type_v": "f16",
+            "t0": 1797026125.0,
+            "t1": 1797026136.1,
+            "window_s": 11.0,
+            "disk_reads_per_s": 208,
+            "disk_read_MBps": 6.0
+          }
+        ],
+        "passed": false
+      },
+      "after": {
+        "t": "2026-12-11T21:55:36Z",
+        "files_resident_gib": {
+          "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+          "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.05,
+          "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+        },
+        "ple_resident_pct": 65.61,
+        "meminfo_mib": {
+          "MemFree": 13103,
+          "MemAvailable": 30935,
+          "Cached": 17119,
+          "Active(file)": 2139,
+          "Inactive(file)": 15876,
+          "Dirty": 0,
+          "Writeback": 0,
+          "cgroup_current": 16430
+        }
+      },
+      "wall_s": 162.1,
+      "rusage": {
+        "majflt": 5784,
+        "minflt": 4645475,
+        "inblock": 64553128,
+        "utime_s": 34.28,
+        "stime_s": 37.61,
+        "nvcsw": 51928,
+        "nivcsw": 1135
+      },
+      "t_end": "2026-12-11T21:55:37Z"
+    },
+    {
+      "i": 2,
+      "name": "p2p_b1",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 3,
+      "name": "p2p_b2",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 4,
+      "name": "default_a2",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 5,
+      "name": "ubatch",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 6,
+      "name": "kv_q8",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 7,
+      "name": "ppl_q8",
+      "op": "ppl",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    },
+    {
+      "i": 8,
+      "name": "graphs_off",
+      "op": "bench",
+      "t_start": "2026-12-11T21:55:37Z",
+      "status": "skipped: I/O gate failed at step 1 gate_f16"
+    }
+  ],
+  "finished": "2026-12-11T21:55:37Z"
+}

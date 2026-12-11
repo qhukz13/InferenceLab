@@ -64,6 +64,12 @@ E3 and E4 share the default processes: the order is A, B(P2P), B(P2P), A, C(grap
 
 Re-estimate: depth-8192 state is cached across reps and tests (`llama-bench.cpp:2434-2462`), so a process costs ≈ 110 s load + its tests. That gives ≈ 4 min before the diag steps + ≈ 19 min of steps ≈ **23 GPU-min [E]**, so E4 probably fits.
 
+**Run 1 (2026-12-11, ≤ 6.5 GPU-min) became EXP-K0003: the gate failed by its rule, so steps 2–8 were skipped.**
+- The failing window was the last test of the process (tg128@d8192). Its end estimate ran ~2 s past llama-bench's exit and caught 2239 reads/s after decoding had ended.
+- Inside the timed reps there were 0–3 reads/s.
+- The gate now uses inner windows: host intervals inside `[test_time + 1 s, test_time + sum(samples)]`, at least 3 per tg test.
+- If a re-run is approved, the IDs shift: E1 ubatch → EXP-K0004, E2 KV q8_0 → EXP-K0005, E3 P2P → EXP-K0006, E4 graphs → EXP-K0007.
+
 ### KAG-02c: llama-server + MTP (one run kernel, `max_run_min` 27) ≈ 26 GPU-min [E]
 Needs `kaggle/server_bench.py` (to write, 0 GPU-min). It:
 - starts `llama-server` (`-lm none -lzm off -sm tensor`);

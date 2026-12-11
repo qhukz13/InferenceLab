@@ -396,6 +396,15 @@ def test_io(bench_json, host_csv):
             row.update(window_s=round(dt, 1),
                        disk_reads_per_s=round((int(z_["disk_reads"]) - int(a_["disk_reads"])) / dt),
                        disk_read_MBps=round((int(z_["disk_read_sectors"]) - int(a_["disk_read_sectors"])) * 512 / dt / 1e6, 1))
+        # inner window (used by the gate): host intervals (t[k-1], t[k]] inside [t0 + 1, t0 + sum(samples)], i.e.
+        # surely inside the timed reps. KAG-02b run 1 (EXP-K0003): the outer window of a process's last test ran
+        # ~2 s past llama-bench's exit and caught 2239 reads/s after decoding had ended.
+        lo, hi = t0 + 1, t0 + sum(b["samples_ns"]) / 1e9
+        ks = [k for k in range(1, len(t)) if t[k - 1] >= lo and t[k] <= hi]
+        if ks:
+            dt = sum(t[k] - t[k - 1] for k in ks)
+            row["inner"] = {"intervals": len(ks), "disk_reads_per_s": round(sum(
+                int(host[k]["disk_reads"]) - int(host[k - 1]["disk_reads"]) for k in ks) / dt)}
         out.append(row)
     return out
 
@@ -467,8 +476,8 @@ def diag(binp, m):
             gate = st.get("gate_io")  # {"tests": ["tg"], "max_reads_per_s": 100}
             if gate:
                 checked = [v for v in rec.get("test_io") or [] if any(v["test"].startswith(p) for p in gate["tests"])]
-                passed = rec["status"] == "ok" and bool(checked) and all(
-                    v.get("disk_reads_per_s") is not None and v["disk_reads_per_s"] <= gate["max_reads_per_s"]
+                passed = rec["status"] == "ok" and bool(checked) and all(  # >= 3 s of samples inside each timed tg
+                    v.get("inner", {}).get("intervals", 0) >= 3 and v["inner"]["disk_reads_per_s"] <= gate["max_reads_per_s"]
                     for v in checked)
                 rec["gate"] = {"rule": gate, "checked": checked, "passed": passed}
                 if not passed:
