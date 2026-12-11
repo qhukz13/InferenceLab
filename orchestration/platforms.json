@@ -1,17 +1,83 @@
 {
-  "updated": "2026-12-11T14:59:30Z",
+  "updated": "2026-12-11T20:53:42Z",
   "platforms": [
-    {"id": "colab", "label": "Colab", "accent": "colab", "profile": "profiles/colab-t4.json", "worker_role": "colab",
-     "gpu": {"model": "Tesla T4", "count": 1, "vram_gib_each": 15, "arch": "sm_75"}, "ram_gib": 12.7, "cpu": "1 core / 2 threads",
-     "runtime": {"status": "unavailable", "reason": "free-tier GPU quota exhausted", "source": "user report", "updated": "2026-12-11T14:45:00Z"},
-     "quota": {"text": "exhausted; reset time not published by Google", "source": "user report", "updated": "2026-12-11T14:45:00Z"}},
-    {"id": "kaggle", "label": "Kaggle", "accent": "kaggle", "profile": "profiles/kaggle-dual-t4.json", "worker_role": "kaggle",
-     "gpu": {"model": "Tesla T4", "count": 2, "vram_gib_each": 15, "arch": "sm_75", "interconnect": "PCIe (PHB), P2P 9.89 GB/s measured"}, "ram_gib": 31, "cpu": "4 vCPU / 2 cores",
-     "runtime": {"status": "running", "reason": "EXP-K0001 batch kernel (user-approved, 100-min cap); pushed 14:42Z per worker status", "source": "orchestration/status/kaggle.json", "updated": "2026-12-11T14:42:23Z"},
-     "quota": {"text": "unknown (only visible in the user's Kaggle settings); ~30 h/week is Kaggle's usual free allowance [E]", "source": "not measured", "updated": null}},
-    {"id": "desktop", "label": "Desktop (later)", "accent": "desktop", "future": true,
-     "gpu": {"model": "GTX 1050 Ti", "count": 1, "vram_gib_each": 4, "arch": "sm_61"}, "ram_gib": 32, "cpu": "Xeon E5-2670",
-     "runtime": {"status": "not-started", "reason": "DESK-00 after the cloud results", "source": "roadmap", "updated": null},
-     "quota": {"text": "local, no quota", "source": "static", "updated": null}}
+    {
+      "id": "colab",
+      "label": "Colab",
+      "accent": "colab",
+      "profile": "profiles/colab-t4.json",
+      "worker_role": "colab",
+      "gpu": {
+        "model": "Tesla T4",
+        "count": 1,
+        "vram_gib_each": 15,
+        "arch": "sm_75"
+      },
+      "ram_gib": 12.7,
+      "cpu": "1 core / 2 threads",
+      "runtime": {
+        "status": "unavailable",
+        "reason": "free-tier GPU quota exhausted",
+        "source": "user report",
+        "updated": "2026-12-11T14:45:00Z"
+      },
+      "quota": {
+        "text": "exhausted; reset time not published by Google",
+        "source": "user report",
+        "updated": "2026-12-11T14:45:00Z"
+      }
+    },
+    {
+      "id": "kaggle",
+      "label": "Kaggle",
+      "accent": "kaggle",
+      "profile": "profiles/kaggle-dual-t4.json",
+      "worker_role": "kaggle",
+      "gpu": {
+        "model": "Tesla T4",
+        "count": 2,
+        "vram_gib_each": 15,
+        "arch": "sm_75",
+        "interconnect": "PCIe (PHB), P2P 9.89 GB/s measured"
+      },
+      "ram_gib": 31,
+      "cpu": "4 vCPU / 2 cores",
+      "runtime": {
+        "status": "available",
+        "reason": "idle: EXP-K0001 finished 14:54Z (12.7 GPU-min); next batch KAG-02a",
+        "source": "results/kaggle/experiments/EXP-K0001",
+        "updated": "2026-12-11T20:53:42Z"
+      },
+      "quota": {
+        "text": "unknown (only visible in the user's Kaggle settings); ~30 h/week is Kaggle's usual free allowance [E]",
+        "source": "not measured",
+        "updated": null
+      }
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop (later)",
+      "accent": "desktop",
+      "future": true,
+      "gpu": {
+        "model": "GTX 1050 Ti",
+        "count": 1,
+        "vram_gib_each": 4,
+        "arch": "sm_61"
+      },
+      "ram_gib": 32,
+      "cpu": "Xeon E5-2670",
+      "runtime": {
+        "status": "not-started",
+        "reason": "DESK-00 after the cloud results",
+        "source": "roadmap",
+        "updated": null
+      },
+      "quota": {
+        "text": "local, no quota",
+        "source": "static",
+        "updated": null
+      }
+    }
   ]
 }
