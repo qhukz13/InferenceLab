@@ -25,7 +25,7 @@ case $cmd in
   fetch)
     out="results/kaggle/$k/$(date -u +%Y%m%d-%H%M%SZ)"; mkdir -p "$out"
     # skip binary tarballs; we only keep logs + JSON in git
-    "${KAGGLE[@]}" kernels output "$USER_NAME/${SLUG[$k]}" -p "$out" --file-pattern '.*\.(json|log|txt)$'
+    "${KAGGLE[@]}" kernels output "$USER_NAME/${SLUG[$k]}" -p "$out" --file-pattern '.*\.(json|log|txt|csv)$'
     echo "$out" ;;
   *) echo "unknown command $cmd"; exit 2 ;;
 esac
