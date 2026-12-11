@@ -1,7 +1,7 @@
 {
   "id": "kaggle-dual-t4",
   "role": "large-model (30-35B MoE) and multi-GPU experiments",
-  "provenance": "user-measured in a Kaggle notebook, 2026-12-10; plus hw_probe in the EXP-K0001 batch kernel, 2026-12-11 (results/kaggle/run/20261211-145800Z/il/probe.json). Re-verify each session: P2P availability differed between the two.",
+  "provenance": "user-measured in a Kaggle notebook, 2026-12-10; plus hw_probe in the EXP-K0001 (2026-12-11 14:42Z) and EXP-K0002 (2026-12-11 21:08Z) batch kernels (results/kaggle/run/<ts>/il/probe.json, comm.json). Re-verify each session: P2P availability differed between sessions (off in EXP-K0001, on in EXP-K0002).",
   "gpu": {
     "count": 2,
     "model": "NVIDIA Tesla T4",
@@ -16,7 +16,7 @@
     "topology": "PHB (PCIe host bridge, no NVLink)",
     "peer_access": {
       "0->1": true,
-      "note": "2026-12-10 user session: true. 2026-12-11 EXP-K0001 kernel: torch can_device_access_peer 0->1 False and 1->0 False (same PHB topology, same driver). Treat P2P as per-session."
+      "note": "2026-12-10 user session: true. 2026-12-11 EXP-K0001 kernel: torch can_device_access_peer 0->1 False and 1->0 False. 2026-12-11 EXP-K0002 kernel (later the same day): True both ways, nvidia-smi topo -p2p r/w OK, 9.89 GB/s. Same PHB topology and driver 580.178.04 in all three. Treat P2P as per-session."
     },
     "vram_mib_llama_cpp": 14911
   },
@@ -24,7 +24,23 @@
     "method": "torch async copy, 256 MiB, 5 warmup + 50 timed iters, sync before/after",
     "gpu0_to_gpu1_GBps": 9.89,
     "gpu1_to_gpu0_GBps": 9.89,
-    "latency_small_msgs": "not yet measured: gpu_comm_bench crashed in EXP-K0001 (host-tensor synchronize bug, fixed in tools/gpu_comm_bench.py, not re-run)"
+    "latency_small_msgs": {
+      "source": "results/kaggle/run/20261211-212745Z/il/comm.json (EXP-K0002, P2P available)",
+      "p2p_us": {
+        "4KiB": 15.4,
+        "32KiB": 18.3,
+        "256KiB": 45.9,
+        "2MiB": 235.8
+      },
+      "host_staged_us": {
+        "4KiB": 12.0,
+        "32KiB": 12.4,
+        "256KiB": 45.2,
+        "2MiB": 334.1
+      },
+      "note": "below ~256 KiB host-staged copies are as fast or faster than P2P; P2P wins from 2 MiB up (9.89 vs 6.36 GB/s at 256 MiB)"
+    },
+    "nccl_transport": "NCCL 2.28.3 used SHM/direct for the -sm tensor AllReduce even with P2P available (isAllDirectP2p 0; results/kaggle/run/20261211-212745Z/il/diag/nccl.588.log)"
   },
   "driver": "580.178.04",
   "cuda_driver_api": "13.0",
@@ -42,7 +58,8 @@
   "swap": false,
   "planning": {
     "usable_vram_gib_per_gpu": 14.0,
-    "note": "Leave ~0.5 GiB/GPU for CUDA context + cuBLAS workspace; measure actual free VRAM after context creation."
+    "note": "Leave ~0.5 GiB/GPU for CUDA context + cuBLAS workspace; measure actual free VRAM after context creation.",
+    "page_cache_note": "The container's 30 GiB cgroup limit counts the page cache. Qwen4-35B-A3B Q4_K_M (30.6 GiB) cannot stay cached: loading the GPU-side weights (~20 GiB) through the cache can evict the lazily read PLE rows, and llama.cpp then reads them at the disk's random-read limit (~2000-2500 reads/s, 16 per token) during inference. Use -lm none -lzm off for this model on Kaggle (EXP-K0002)."
   },
   "sessions": [
     {
@@ -89,6 +106,41 @@
         "model_download_MBps": 217.5
       },
       "kernel_sources_mount": "/kaggle/input/notebooks/<user>/<kernel-slug>/"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "results/kaggle/run/20261211-212745Z/il/{probe.json,comm.json,comm.log,diag/host.csv}",
+      "kind": "batch kernel (NvidiaTeslaT4), EXP-K0002",
+      "driver": "580.178.04",
+      "peer_access": {
+        "0->1": true,
+        "1->0": true
+      },
+      "nvidia_smi_topo_p2p": {
+        "read": "OK",
+        "write": "OK"
+      },
+      "topology": "PHB",
+      "p2p_GBps_256MiB": {
+        "0->1": 9.89,
+        "1->0": 9.89
+      },
+      "host_staged_GBps_256MiB": 6.36,
+      "gpu0_bench": {
+        "h2d_pinned_GBps": 12.34,
+        "d2h_pinned_GBps": 13.1,
+        "h2d_pageable_GBps": 6.71,
+        "d2h_pageable_GBps": 5.1,
+        "d2d_GBps": 243.1,
+        "fp16_gemm_4096_TFLOPS": 24.04,
+        "fp16_gemv_8192_effective_GBps": 259.8
+      },
+      "disk": {
+        "model_download_MBps": 211.1,
+        "sequential_read_MBps": "~252 (flat ceiling during every model load, diag/host.csv)",
+        "random_4k_read_per_s": "~2000-2600 (during PLE-bound llama.cpp phases, diag/host.csv)"
+      },
+      "page_cache": "cgroup memory.current stayed at 28-30 GiB during loads; non-model page cache fell from ~17 to ~9 GiB over the run"
     }
   ]
 }

@@ -1,0 +1,36 @@
+{
+  "perplexity": {
+    "dataset": "wikitext-2-raw-v1 wiki.test.raw (ggml-org/ci @ 927b36429 wikitext-2-raw-v1.zip)",
+    "ctx": 512,
+    "chunks": 8,
+    "value": 7.1645,
+    "stderr": 0.41951,
+    "config": "-sm tensor -lv 4",
+    "log": "results/kaggle/run/20261211-212745Z/il/diag/18_ppl_tensor_cold.log",
+    "by_step": {
+      "ppl_tensor_cold": {
+        "args": "-sm tensor -lv 4",
+        "seconds_per_pass": 11.33,
+        "ppl": 7.1645,
+        "ppl_stderr": 0.41951,
+        "rc": 0,
+        "status": "ok",
+        "raw": "results/kaggle/run/20261211-212745Z/il/diag/18_ppl_tensor_cold.log",
+        "ple_resident_pct_before": 0.0
+      },
+      "ppl_tensor_warm": {
+        "args": "-sm tensor",
+        "seconds_per_pass": 12.04,
+        "ppl": 7.1645,
+        "ppl_stderr": 0.41951,
+        "rc": 0,
+        "status": "ok",
+        "raw": "results/kaggle/run/20261211-212745Z/il/diag/19_ppl_tensor_warm.log",
+        "ple_resident_pct_before": 1.73
+      }
+    },
+    "note": "8 chunks (EXP-K0001 used 32): a timing probe of cold vs warm page cache, not a quality baseline"
+  },
+  "tasks": null,
+  "holdout": null
+}

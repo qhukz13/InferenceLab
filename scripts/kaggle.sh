@@ -3,8 +3,10 @@
 #   https://www.kaggle.com/settings/api -> "Generate New Token", then either
 #   `uvx --with six kaggle auth login`, or save it to ~/.kaggle/access_token (chmod 600).
 # Usage:
-#   scripts/kaggle.sh push build|run|probe-cpu    pack + push (run = GPU; probe-cpu = CPU-only; build = per
-#                                                 "accelerator" in kaggle/configs/build.json, default GPU)
+#   scripts/kaggle.sh push build|run|probe-cpu [CONFIG]
+#                                                 pack + push (run = GPU; probe-cpu = CPU-only; build = per
+#                                                 "accelerator" in kaggle/configs/build.json, default GPU);
+#                                                 CONFIG overrides the kernel's default config (e.g. a run config)
 #   scripts/kaggle.sh status build|run|probe-cpu
 #   scripts/kaggle.sh fetch build|run|probe-cpu   download outputs to results/kaggle/<kernel>/<UTC timestamp>Z/
 set -euo pipefail
@@ -17,7 +19,7 @@ cmd=${1:?push|status|fetch}; k=${2:?build|run|probe-cpu}
 [[ -n ${SLUG[$k]:-} ]] || { echo "unknown kernel $k"; exit 2; }
 case $cmd in
   push)
-    dir=$(python3 tools/kaggle_pack.py "$k" --user "$USER_NAME")
+    dir=$(python3 tools/kaggle_pack.py "$k" --user "$USER_NAME" ${3:+--config "$3"})
     # the repo is public: keep kernel URLs out of anything that gets logged/committed
     "${KAGGLE[@]}" kernels push -p "$dir" 2>&1 | sed -E 's#https?://(www\.)?kaggle\.com/code/[^ ]+#<kernel URL>#g' ;;
   status)

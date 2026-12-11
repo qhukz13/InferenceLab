@@ -1,0 +1,14 @@
+[
+  {
+    "config": "layer_cold",
+    "test": "pp512",
+    "tps": 833.4,
+    "stddev": 8.76
+  },
+  {
+    "config": "layer_cold",
+    "test": "tg128",
+    "tps": 49.56,
+    "stddev": 0.09
+  }
+]

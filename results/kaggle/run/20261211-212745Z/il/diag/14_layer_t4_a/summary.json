@@ -1,0 +1,14 @@
+[
+  {
+    "config": "layer_t4_a",
+    "test": "pp512",
+    "tps": 865.65,
+    "stddev": 2.76
+  },
+  {
+    "config": "layer_t4_a",
+    "test": "tg128",
+    "tps": 49.55,
+    "stddev": 0.11
+  }
+]

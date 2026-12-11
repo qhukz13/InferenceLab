@@ -52,6 +52,16 @@ The CPU image has no CUDA toolkit, so the stock build fails at configure ("CUDA 
 - The full run (probe → binaries → 30.6 GiB download → smoke → 4 configs × 2 ABBA rounds → 2 perplexity runs) took **12.7 min** of session time.
 - **P2P varies by session:** torch reported no peer access between the two T4s on 2026-12-11, while the user's 2026-12-10 notebook measured 9.89 GB/s P2P. The probe records it every run.
 
+## Verified by EXP-K0002 (2026-12-11, `results/kaggle/run/20261211-212745Z/`)
+- **P2P was available again**, later the same day: peer access both ways, `nvidia-smi topo -p2p r/w` OK, 9.89 GB/s. Treat it as per-session.
+- **NCCL** still used `SHM/direct` for the `-sm tensor` AllReduce (`diag/nccl.588.log`).
+- **Memory and disk limits** (`probe.json`, `diag/host.csv`):
+  - the 30 GiB cgroup limit counts the page cache;
+  - `/tmp` reads at ~252 MB/s sequentially and ~2 000–2 600 random reads/s.
+- **Use `-lm none -lzm off` for Qwen4-35B-A3B.** With the default lazy PLE, llama.cpp reads PLE rows from disk whenever they aren't cached, and a model load can evict them. That gives ~125–180 t/s prefill and 36–41 t/s decode instead of ~1 200 / 50.
+  - `-lm none -lzm off` puts the PLE in RAM: 12.2 GiB RSS, ~110 s load.
+- A diag run (probe, comm, binaries, download, 19 llama processes) took **≈ 17.7 min** of session time.
+
 ## Unverified (check on kaggle.com, record here)
 - Weekly GPU quota, max session length (the user can see the quota in account settings).
 - Whether `--accelerator` overrides `machine_shape`.

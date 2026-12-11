@@ -1,0 +1,137 @@
+{
+  "common": [
+    "-ngl",
+    "99",
+    "-fa",
+    "1",
+    "-p",
+    "512",
+    "-n",
+    "128",
+    "-r",
+    "3"
+  ],
+  "configs": [
+    {
+      "name": "tensor_cold",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "tensor_warm",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "layer_cold",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "layer_warm_a",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "layer_warm_b",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "layer_cold_nolazy",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "2",
+        "-lm",
+        "none",
+        "-lzm",
+        "off"
+      ]
+    },
+    {
+      "name": "tensor_t2_a",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "tensor_t4_a",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "4"
+      ]
+    },
+    {
+      "name": "tensor_t4_b",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "4"
+      ]
+    },
+    {
+      "name": "tensor_t2_b",
+      "args": [
+        "-sm",
+        "tensor",
+        "-t",
+        "2"
+      ]
+    },
+    {
+      "name": "layer_t4_a",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "4"
+      ]
+    },
+    {
+      "name": "layer_t4_b",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "4"
+      ]
+    },
+    {
+      "name": "layer_t2_c",
+      "args": [
+        "-sm",
+        "layer",
+        "-t",
+        "2"
+      ]
+    }
+  ]
+}
