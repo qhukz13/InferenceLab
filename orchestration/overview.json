@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T21:45:00Z",
+  "updated": "2026-12-11T22:40:00Z",
   "project": "Inference Lab",
   "phase": "Phase 1 \u2192 2: baselines done on both T4 platforms; first optimization batches next",
   "objective": "Measure llama.cpp baselines on Colab 1x T4 and Kaggle 2x T4, then run bounded optimization batches. Primary target: Qwen4-35B-A3B Q4 fully GPU-resident on 2x T4.",
@@ -14,8 +14,8 @@
     }
   ],
   "next_steps": [
-    "KAG-02b: tensor-split knobs (ubatch, NCCL P2P, CUDA graphs) with -lm none -lzm off, one kernel \u226430 GPU-min (running)",
-    "KAG-02c: llama-server + MTP speculative decoding (~26 GPU-min [E], next approval)",
+    "KAG-02c: llama-server + MTP speculative decoding (~26 GPU-min [E], awaiting user check-in)",
+    "EXP-K0004: ubatch on tensor split (~6 GPU-min [E])",
     "Colab: COL-01e prebuilt-binary check + EXP-C0004 when the GPU quota resets"
   ]
 }

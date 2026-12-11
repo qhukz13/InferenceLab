@@ -24,6 +24,15 @@ All numbers are llama.cpp `42db93ea2`, `-ngl 99`, flash attention on, measured w
 
 Tensor split is the fastest stable mode, with no quality loss (perplexity equal within stderr). Layer split was bimodal between rounds (pp512 122 vs 864 t/s). [EXP-K0002](results/kaggle/experiments/EXP-K0002/conclusion.md) traced this to disk: the model's 10.7 GiB per-layer embedding table is read from disk on demand, and under Kaggle's 30 GiB container memory limit its pages get evicted, so a run can become disk-bound (~2,000 random reads/s) in **either** split mode. Loading the table into RAM with `-lm none -lzm off` removed the disk reads (912 t/s prefill / 49.6 t/s decode on one cold layer-split process; with tensor split, decode also read almost nothing from disk in [EXP-K0003](results/kaggle/experiments/EXP-K0003/conclusion.md), a one-process run whose clocks differ from EXP-K0002, so its speeds aren't compared). Without disk reads, tensor split leads layer by 38–41 % in prefill and ~1.5 % in decode (adjacent runs, not ABBA-paired), so tensor stays the baseline. EXP-K0001's layer round 1 and its perplexity timings were disk-bound and are not representative; its tensor numbers stand. P2P access was unavailable in EXP-K0001 and EXP-K0003 but available in EXP-K0002 (9.89 GB/s), so it varies between Kaggle sessions.
 
+**Kaggle 2× T4, first optimization batch (KAG-02b, 28.2 GPU-min): no gains, both changes rejected**
+
+| Change vs tensor-split f16 baseline | Decode Δ | Prefill Δ | Quality | Verdict |
+|---|---|---|---|---|
+| KV cache q8_0 ([EXP-K0005](results/kaggle/experiments/EXP-K0005/conclusion.md)) | −2.1 % (n.s.) | −2.2 % (n.s.) | perplexity 6.0960 vs 6.0822, per-chunk 95 % CI includes 0 | keep f16; q8_0 only worth it for long contexts (−52 MiB/GPU at 8.7k) |
+| Force NCCL P2P ([EXP-K0006](results/kaggle/experiments/EXP-K0006/conclusion.md)) | +0.7 % (n.s.) | −0.6 % (n.s.) | n/a | keep NCCL defaults |
+
+ABBA-ordered within one session; n.s. = within 2× the larger sd. Caveat: the GPU clock drifted 7.4–7.7 % across the processes (power cap), which is above the 5 % comparability rule; normalising by clock [E] shrinks the differences further. The ubatch test didn't fit in the budget and is still open.
+
 **Colab 1× T4: dense and hybrid models fully on one GPU** ([EXP-C0001](results/colab/experiments/EXP-C0001/conclusion.md), [EXP-C0002](results/colab/experiments/EXP-C0002/conclusion.md), [EXP-C0003](results/colab/experiments/EXP-C0003/conclusion.md))
 
 | Model (Q4_K_M) | Size | pp512 | tg128 | Max context on 15 GB | Perplexity* |
