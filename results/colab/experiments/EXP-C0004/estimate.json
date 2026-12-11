@@ -1,4 +1,5 @@
 {
+ "version": 2,
  "inputs": {
   "exp_layer_MiB": 432.0,
   "expert_MiB": 1.688,
@@ -8,7 +9,51 @@
   "indexer_KiB_per_token_upper": 2.5,
   "rs_MiB": 62.8,
   "gpu_free_MiB": 14543,
-  "mem_available_GiB": 10.64
+  "mem_available_GiB": 10.64,
+  "colab_threads": 1
+ },
+ "k0001_calibration": {
+  "measured": {
+   "tg128_tps": 23.49,
+   "pp512_tps": 313.51,
+   "peak_vram_MiB": 12959.0,
+   "peak_rss_MiB": 13062.6,
+   "ncmoe": 18,
+   "n_threads": 2,
+   "repack": true,
+   "ctx_max": 4608
+  },
+  "weights_on_gpu_MiB": 12086,
+  "cache_MiB_at_ctx_max": 164,
+  "implied_compute_MiB": [
+   340,
+   604
+  ],
+  "v1_vram_prediction_MiB_excl_context": [
+   12950,
+   13750
+  ],
+  "compute_range_used_MiB": [
+   340,
+   904
+  ],
+  "cpu_bytes_per_token_MiB": 243.0,
+  "gpu_bytes_per_token_MiB": 2879,
+  "implied_cpu_ms_per_token": [
+   10.1,
+   18.6
+  ],
+  "cpu_rate_per_thread_GBps": [
+   6.9,
+   12.7
+  ],
+  "thread_scaling": "linear",
+  "repack_on_cpu_s_per_layer_per_thread_ub512": [
+   0.093,
+   0.137
+  ],
+  "rss_anon_lower_bound_MiB_repacked_experts": 7776,
+  "rss_rest_upper_bound_MiB": 5287
  },
  "by_ctx": {
   "8192": {
@@ -18,8 +63,8 @@
      "ncmoe": 26,
      "n_gpu_exp_layers": 14,
      "vram_MiB": [
-      9572,
-      10372
+      9213,
+      9777
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -38,21 +83,33 @@
       -1.43,
       -2.43
      ],
-     "tg_tps_E": [
-      20.3,
-      12.1
+     "anon_GiB_repack_on": [
+      11.97,
+      12.47
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      18.6,
+      11.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       217,
       108
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      182,
+      117
      ]
     },
     {
      "ncmoe": 25,
      "n_gpu_exp_layers": 15,
      "vram_MiB": [
-      10004,
-      10804
+      9645,
+      10209
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -71,21 +128,33 @@
       -1.0,
       -2.0
      ],
-     "tg_tps_E": [
-      20.7,
-      12.5
+     "anon_GiB_repack_on": [
+      11.55,
+      12.05
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.0,
+      11.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       224,
       112
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      189,
+      121
      ]
     },
     {
      "ncmoe": 24,
      "n_gpu_exp_layers": 16,
      "vram_MiB": [
-      10436,
-      11236
+      10077,
+      10641
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -104,21 +173,33 @@
       -0.58,
       -1.58
      ],
-     "tg_tps_E": [
-      21.2,
-      12.8
+     "anon_GiB_repack_on": [
+      11.12,
+      11.62
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.4,
+      11.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       231,
       116
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      195,
+      125
      ]
     },
     {
      "ncmoe": 23,
      "n_gpu_exp_layers": 17,
      "vram_MiB": [
-      10868,
-      11668
+      10509,
+      11073
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -137,21 +218,33 @@
       -0.16,
       -1.16
      ],
-     "tg_tps_E": [
-      21.6,
-      13.2
+     "anon_GiB_repack_on": [
+      10.7,
+      11.2
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.9,
+      12.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       240,
       120
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      202,
+      130
      ]
     },
     {
      "ncmoe": 22,
      "n_gpu_exp_layers": 18,
      "vram_MiB": [
-      11300,
-      12100
+      10941,
+      11505
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -170,21 +263,33 @@
       0.26,
       -0.74
      ],
-     "tg_tps_E": [
-      22.1,
-      13.6
+     "anon_GiB_repack_on": [
+      10.28,
+      10.78
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      20.4,
+      12.5
+     ],
+     "pp512_tps_E_repack_off_offload": [
       248,
       124
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      210,
+      134
      ]
     },
     {
      "ncmoe": 21,
      "n_gpu_exp_layers": 19,
      "vram_MiB": [
-      11732,
-      12532
+      11373,
+      11937
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -203,21 +308,33 @@
       0.68,
       -0.32
      ],
-     "tg_tps_E": [
-      22.7,
-      14.1
+     "anon_GiB_repack_on": [
+      9.86,
+      10.36
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      20.9,
+      12.9
+     ],
+     "pp512_tps_E_repack_off_offload": [
       258,
       129
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      218,
+      139
      ]
     },
     {
      "ncmoe": 20,
      "n_gpu_exp_layers": 20,
      "vram_MiB": [
-      12164,
-      12964
+      11805,
+      12369
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -236,21 +353,33 @@
       1.1,
       0.1
      ],
-     "tg_tps_E": [
-      23.2,
-      14.5
+     "anon_GiB_repack_on": [
+      9.44,
+      9.94
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      21.5,
+      13.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       268,
       134
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      227,
+      145
      ]
     },
     {
      "ncmoe": 19,
      "n_gpu_exp_layers": 21,
      "vram_MiB": [
-      12596,
-      13396
+      12237,
+      12801
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -269,25 +398,37 @@
       1.53,
       0.53
      ],
-     "tg_tps_E": [
-      23.8,
-      15.0
+     "anon_GiB_repack_on": [
+      9.02,
+      9.52
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      22.1,
+      13.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       279,
       140
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      237,
+      150
      ]
     },
     {
      "ncmoe": 18,
      "n_gpu_exp_layers": 22,
      "vram_MiB": [
-      13028,
-      13828
+      12669,
+      13233
      ],
      "vram_ok_with_1GiB_margin": [
       true,
-      false
+      true
      ],
      "vram_ok_no_margin": [
       true,
@@ -302,21 +443,33 @@
       1.95,
       0.95
      ],
-     "tg_tps_E": [
-      24.4,
-      15.5
+     "anon_GiB_repack_on": [
+      8.59,
+      9.09
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      22.7,
+      14.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       291,
       146
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      248,
+      157
      ]
     },
     {
      "ncmoe": 17,
      "n_gpu_exp_layers": 23,
      "vram_MiB": [
-      13460,
-      14260
+      13101,
+      13665
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -335,21 +488,33 @@
       2.37,
       1.37
      ],
-     "tg_tps_E": [
-      25.0,
-      16.1
+     "anon_GiB_repack_on": [
+      8.17,
+      8.67
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      23.3,
+      14.9
+     ],
+     "pp512_tps_E_repack_off_offload": [
       304,
       152
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      259,
+      164
      ]
     },
     {
      "ncmoe": 16,
      "n_gpu_exp_layers": 24,
      "vram_MiB": [
-      13892,
-      14692
+      13533,
+      14097
      ],
      "vram_ok_with_1GiB_margin": [
       false,
@@ -357,7 +522,7 @@
      ],
      "vram_ok_no_margin": [
       true,
-      false
+      true
      ],
      "cpu_experts_GiB": 6.75,
      "host_working_set_GiB": [
@@ -368,21 +533,33 @@
       2.79,
       1.79
      ],
-     "tg_tps_E": [
-      25.7,
-      16.7
+     "anon_GiB_repack_on": [
+      7.75,
+      8.25
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      24.0,
+      15.5
+     ],
+     "pp512_tps_E_repack_off_offload": [
       318,
       159
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      272,
+      171
      ]
     },
     {
      "ncmoe": 15,
      "n_gpu_exp_layers": 25,
      "vram_MiB": [
-      14324,
-      15124
+      13965,
+      14529
      ],
      "vram_ok_with_1GiB_margin": [
       false,
@@ -390,7 +567,7 @@
      ],
      "vram_ok_no_margin": [
       true,
-      false
+      true
      ],
      "cpu_experts_GiB": 6.33,
      "host_working_set_GiB": [
@@ -401,28 +578,40 @@
       3.21,
       2.21
      ],
-     "tg_tps_E": [
-      26.4,
-      17.4
+     "anon_GiB_repack_on": [
+      7.33,
+      7.83
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      24.7,
+      16.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       334,
       167
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      286,
+      179
      ]
     },
     {
      "ncmoe": 14,
      "n_gpu_exp_layers": 26,
      "vram_MiB": [
-      14756,
-      15556
+      14397,
+      14961
      ],
      "vram_ok_with_1GiB_margin": [
       false,
       false
      ],
      "vram_ok_no_margin": [
-      false,
+      true,
       false
      ],
      "cpu_experts_GiB": 5.91,
@@ -434,13 +623,25 @@
       3.64,
       2.64
      ],
-     "tg_tps_E": [
-      27.2,
-      18.1
+     "anon_GiB_repack_on": [
+      6.91,
+      7.41
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      25.5,
+      16.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       351,
       176
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      302,
+      188
      ]
     }
    ]
@@ -452,8 +653,8 @@
      "ncmoe": 26,
      "n_gpu_exp_layers": 14,
      "vram_MiB": [
-      10112,
-      10912
+      9753,
+      10317
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -472,21 +673,33 @@
       -1.43,
       -2.43
      ],
-     "tg_tps_E": [
-      20.3,
-      12.1
+     "anon_GiB_repack_on": [
+      11.97,
+      12.47
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      18.6,
+      11.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       217,
       108
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      182,
+      117
      ]
     },
     {
      "ncmoe": 25,
      "n_gpu_exp_layers": 15,
      "vram_MiB": [
-      10544,
-      11344
+      10185,
+      10749
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -505,21 +718,33 @@
       -1.0,
       -2.0
      ],
-     "tg_tps_E": [
-      20.7,
-      12.5
+     "anon_GiB_repack_on": [
+      11.55,
+      12.05
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.0,
+      11.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       224,
       112
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      189,
+      121
      ]
     },
     {
      "ncmoe": 24,
      "n_gpu_exp_layers": 16,
      "vram_MiB": [
-      10976,
-      11776
+      10617,
+      11181
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -538,21 +763,33 @@
       -0.58,
       -1.58
      ],
-     "tg_tps_E": [
-      21.2,
-      12.8
+     "anon_GiB_repack_on": [
+      11.12,
+      11.62
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.4,
+      11.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       231,
       116
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      195,
+      125
      ]
     },
     {
      "ncmoe": 23,
      "n_gpu_exp_layers": 17,
      "vram_MiB": [
-      11408,
-      12208
+      11049,
+      11613
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -571,21 +808,33 @@
       -0.16,
       -1.16
      ],
-     "tg_tps_E": [
-      21.6,
-      13.2
+     "anon_GiB_repack_on": [
+      10.7,
+      11.2
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      19.9,
+      12.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       240,
       120
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      202,
+      130
      ]
     },
     {
      "ncmoe": 22,
      "n_gpu_exp_layers": 18,
      "vram_MiB": [
-      11840,
-      12640
+      11481,
+      12045
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -604,21 +853,33 @@
       0.26,
       -0.74
      ],
-     "tg_tps_E": [
-      22.1,
-      13.6
+     "anon_GiB_repack_on": [
+      10.28,
+      10.78
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      20.4,
+      12.5
+     ],
+     "pp512_tps_E_repack_off_offload": [
       248,
       124
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      210,
+      134
      ]
     },
     {
      "ncmoe": 21,
      "n_gpu_exp_layers": 19,
      "vram_MiB": [
-      12272,
-      13072
+      11913,
+      12477
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -637,21 +898,33 @@
       0.68,
       -0.32
      ],
-     "tg_tps_E": [
-      22.7,
-      14.1
+     "anon_GiB_repack_on": [
+      9.86,
+      10.36
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      20.9,
+      12.9
+     ],
+     "pp512_tps_E_repack_off_offload": [
       258,
       129
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      218,
+      139
      ]
     },
     {
      "ncmoe": 20,
      "n_gpu_exp_layers": 20,
      "vram_MiB": [
-      12704,
-      13504
+      12345,
+      12909
      ],
      "vram_ok_with_1GiB_margin": [
       true,
@@ -670,25 +943,37 @@
       1.1,
       0.1
      ],
-     "tg_tps_E": [
-      23.2,
-      14.5
+     "anon_GiB_repack_on": [
+      9.44,
+      9.94
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      21.5,
+      13.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       268,
       134
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      227,
+      145
      ]
     },
     {
      "ncmoe": 19,
      "n_gpu_exp_layers": 21,
      "vram_MiB": [
-      13136,
-      13936
+      12777,
+      13341
      ],
      "vram_ok_with_1GiB_margin": [
       true,
-      false
+      true
      ],
      "vram_ok_no_margin": [
       true,
@@ -703,24 +988,36 @@
       1.53,
       0.53
      ],
-     "tg_tps_E": [
-      23.8,
-      15.0
+     "anon_GiB_repack_on": [
+      9.02,
+      9.52
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      22.1,
+      13.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       279,
       140
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      237,
+      150
      ]
     },
     {
      "ncmoe": 18,
      "n_gpu_exp_layers": 22,
      "vram_MiB": [
-      13568,
-      14368
+      13209,
+      13773
      ],
      "vram_ok_with_1GiB_margin": [
-      false,
+      true,
       false
      ],
      "vram_ok_no_margin": [
@@ -736,21 +1033,33 @@
       1.95,
       0.95
      ],
-     "tg_tps_E": [
-      24.4,
-      15.5
+     "anon_GiB_repack_on": [
+      8.59,
+      9.09
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      22.7,
+      14.4
+     ],
+     "pp512_tps_E_repack_off_offload": [
       291,
       146
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      248,
+      157
      ]
     },
     {
      "ncmoe": 17,
      "n_gpu_exp_layers": 23,
      "vram_MiB": [
-      14000,
-      14800
+      13641,
+      14205
      ],
      "vram_ok_with_1GiB_margin": [
       false,
@@ -758,7 +1067,7 @@
      ],
      "vram_ok_no_margin": [
       true,
-      false
+      true
      ],
      "cpu_experts_GiB": 7.17,
      "host_working_set_GiB": [
@@ -769,21 +1078,33 @@
       2.37,
       1.37
      ],
-     "tg_tps_E": [
-      25.0,
-      16.1
+     "anon_GiB_repack_on": [
+      8.17,
+      8.67
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      23.3,
+      14.9
+     ],
+     "pp512_tps_E_repack_off_offload": [
       304,
       152
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      259,
+      164
      ]
     },
     {
      "ncmoe": 16,
      "n_gpu_exp_layers": 24,
      "vram_MiB": [
-      14432,
-      15232
+      14073,
+      14637
      ],
      "vram_ok_with_1GiB_margin": [
       false,
@@ -802,28 +1123,40 @@
       2.79,
       1.79
      ],
-     "tg_tps_E": [
-      25.7,
-      16.7
+     "anon_GiB_repack_on": [
+      7.75,
+      8.25
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      24.0,
+      15.5
+     ],
+     "pp512_tps_E_repack_off_offload": [
       318,
       159
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      272,
+      171
      ]
     },
     {
      "ncmoe": 15,
      "n_gpu_exp_layers": 25,
      "vram_MiB": [
-      14864,
-      15664
+      14505,
+      15069
      ],
      "vram_ok_with_1GiB_margin": [
       false,
       false
      ],
      "vram_ok_no_margin": [
-      false,
+      true,
       false
      ],
      "cpu_experts_GiB": 6.33,
@@ -835,21 +1168,33 @@
       3.21,
       2.21
      ],
-     "tg_tps_E": [
-      26.4,
-      17.4
+     "anon_GiB_repack_on": [
+      7.33,
+      7.83
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      24.7,
+      16.1
+     ],
+     "pp512_tps_E_repack_off_offload": [
       334,
       167
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      286,
+      179
      ]
     },
     {
      "ncmoe": 14,
      "n_gpu_exp_layers": 26,
      "vram_MiB": [
-      15296,
-      16096
+      14937,
+      15501
      ],
      "vram_ok_with_1GiB_margin": [
       false,
@@ -868,13 +1213,25 @@
       3.64,
       2.64
      ],
-     "tg_tps_E": [
-      27.2,
-      18.1
+     "anon_GiB_repack_on": [
+      6.91,
+      7.41
      ],
-     "pp512_tps_E_offload_pageable": [
+     "anon_GiB_repack_off": [
+      1.0,
+      1.5
+     ],
+     "tg_tps_E": [
+      25.5,
+      16.8
+     ],
+     "pp512_tps_E_repack_off_offload": [
       351,
       176
+     ],
+     "pp512_tps_E_repack_on_cpu": [
+      302,
+      188
      ]
     }
    ]
