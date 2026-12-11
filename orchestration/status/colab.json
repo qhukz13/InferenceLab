@@ -1,5 +1,1 @@
-{"agent":"Colab Worker","track":"colab","task":"COL-01d","state":"idle-gpu",
- "summary":"COL-01c records committed (88341b3, EXP-C0002 9B / EXP-C0003 14B; 10.8 GPU-min), main merged (d2ce0ae). Colab runtime unavailable: quota. Now 0-GPU work: COL-01d desk study (EXP-C0004 plan)",
- "blockers":["Colab GPU quota exhausted"],
- "next":"COL-01d EXP-C0004 plan (Qwen4-35B-A3B -ncmoe/-ot split for one T4), then RES-01b compatibility matrix, then COL-02 batch plan",
- "last_commit":"57945e4","updated":"2026-12-11T14:50:00Z"}
+{"agent": "Colab Worker", "track": "colab", "task": "RES-01b", "state": "idle-gpu", "summary": "COL-01d desk study done: EXP-C0004 plan (Qwen4-35B-A3B: -ncmoe 19 --repack 0, ctx<=32k feasible [E], host headroom 0.5-1.5 GiB). Now RES-01b source check of Turing single-GPU engines.", "blockers": ["Colab GPU quota exhausted"], "next": "RES-01b compatibility matrix (Colab section), then COL-02 batch plan", "last_commit": "57945e4", "updated": "2026-12-11T15:30:00Z"}
