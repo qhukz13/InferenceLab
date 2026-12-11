@@ -1,0 +1,33 @@
+# COL-01e step 1: runtime check (Colab Worker). Raw output of notebook cell tqWbEA_LBdrP via colab-mcp run_code_cell, copied verbatim.
+# Cell source:
+# !date -u +%FT%TZ; hostname; uptime
+# !nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used,power.limit,clocks.max.sm --format=csv,noheader 2>&1 | head -3
+# !grep -E "^(MemTotal|MemAvailable|SwapTotal)" /proc/meminfo; nproc; lscpu | grep -E "^(Model name|Thread|Core)"
+# !df -h /content | tail -1; ls /content; ls /content/llama.cpp/build/bin 2>&1 | head -3
+# !grep -E "^(PRETTY_NAME)" /etc/os-release; ldd --version | head -1; ls -l /usr/local/cuda /usr/local/cuda/lib64 2>&1 | head -3
+2026-12-11T21:32:34Z
+964c578b7dfa
+ 21:32:34 up  7:25,  0 user,  load average: 0.81, 0.42, 0.27
+/bin/bash: line 1: nvidia-smi: command not found
+MemTotal:       13286924 kB
+MemAvailable:   11946316 kB
+SwapTotal:             0 kB
+2
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+overlay         108G   86M  108G   1% /
+sample_data
+ls: cannot access '/content/llama.cpp/build/bin': No such file or directory
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+ls: cannot access '/usr/local/cuda': No such file or directory
+ls: cannot access '/usr/local/cuda/lib64': No such file or directory
+
+# Notes (worker, not raw output)
+# - No GPU: nvidia-smi and /usr/local/cuda are absent. This is the same CPU-only VM seen at 14:44Z (cell CWNMIoIajwL2,
+#   hostname 964c578b7dfa); uptime 7:25 puts its start at ~14:07Z, i.e. it was assigned while the GPU quota was exhausted.
+# - So this does not show whether the quota has reset: the notebook is still attached to the CPU runtime. Switching the
+#   runtime type to T4 GPU is a browser action for the user (Runtime > Change runtime type > T4 GPU > Save).
+# - No GPU work done, nothing downloaded. Side evidence for prebuilt-binaries.md: Colab's image is Ubuntu 24.04.5 / glibc 2.39
+#   (CPU runtime; the GPU runtime image was 24.04 per gcc 13.3.0-6ubuntu2~24.04.1 in results/hw/probe-2026-12-10.json).
