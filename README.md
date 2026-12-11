@@ -4,7 +4,7 @@ Hardware-specific LLM inference research: measuring how much speed and usable mo
 
 | Platform | Hardware | Goal | Status |
 |---|---|---|---|
-| Google Colab | 1× Tesla T4 (sm_75, 15 GB), 1 CPU core, ~10.5 GiB RAM | the fastest single-GPU setup and the largest practical model | baseline measured; GPU quota currently exhausted. Prebuilt-binary path and the 35B-A3B single-T4 offload plan are ready (plans, not results) |
+| Google Colab | 1× Tesla T4 (sm_75, 15 GB), 1 CPU core, ~10.5 GiB RAM | the fastest single-GPU setup and the largest practical model | baseline measured; GPU quota currently exhausted. Prebuilt T4 binaries are [published](https://github.com/qhukz13/InferenceLab/releases/tag/llamacpp-42db93ea2-sm75-cu130-r1) (not yet verified on Colab); the 35B-A3B single-T4 offload plan is ready |
 | Kaggle | 2× Tesla T4, PCIe (no NVLink) | **Qwen4-35B-A3B (MoE) in Q4, fully GPU-resident**, then multi-GPU tuning | **milestone met**: Qwen4-35B-A3B Q4 fully on 2× T4 (EXP-K0001) |
 | Home desktop | Xeon E5-2670, 32 GB RAM, GTX 1050 Ti 4 GB (sm_61) | low-VRAM CPU/GPU hybrid MoE inference | later |
 
@@ -53,7 +53,7 @@ orchestration/  agent roster and status/telemetry files read by the dashboards
 ```
 
 ## Reproduce
-- **Colab:** follow [docs/COLAB_SETUP.md](docs/COLAB_SETUP.md). Run `bash scripts/bootstrap-colab.sh` in the runtime (it builds llama.cpp for sm_75), then `python benchmarks/run_llama_bench.py --bin /content/llama.cpp/build/bin --model <gguf> --suite benchmarks/suites/single-gpu-small.json --out <dir> --abba 2`.
+- **Colab:** follow [docs/COLAB_SETUP.md](docs/COLAB_SETUP.md). Run `bash scripts/bootstrap-colab.sh` in the runtime (it builds llama.cpp for sm_75, ~84 min; a [prebuilt sm_75 tarball](https://github.com/qhukz13/InferenceLab/releases/tag/llamacpp-42db93ea2-sm75-cu130-r1) is available but not yet verified on Colab), then `python benchmarks/run_llama_bench.py --bin /content/llama.cpp/build/bin --model <gguf> --suite benchmarks/suites/single-gpu-small.json --out <dir> --abba 2`.
 - **Kaggle:** follow [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md). Run `scripts/kaggle.sh push build`, then `push run`, then `fetch run` (needs the official Kaggle CLI and your own token).
 
 ## How the work is organised

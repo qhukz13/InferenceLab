@@ -23,3 +23,9 @@ Format: ID · date · decision · why · status. Add new entries at the bottom; 
 | D-17 | 2026-12-10 | GitHub remote `origin` = qhukz13/InferenceLab (public). Branches: `main` (integration), `morphy/colab-worker`, `morphy/kaggle-worker`. The orchestrator pushes all three after each review and merges worker work into `main` (`--no-ff`) only when it is tested and reviewed; workers never push | the user's instruction; one integration gate | active |
 | D-18 | 2026-12-10 | `README.md` is updated by the orchestrator after every merge into `main` and every big step, in the same push | the public repo's front page must match the reviewed state, never ahead of it | active |
 | D-19 | 2026-12-11 | `-sm tensor` is the Kaggle 2× T4 baseline for Qwen4-35B-A3B (replaces D-05's layer default); `-sm row` dropped at `42db93ea2` | EXP-K0001: tensor 51.7 ± 1.0 t/s decode, stable across ABBA rounds, same PPL; layer bimodal, row unsupported | active; supersedes D-05 baseline choice |
+
+## D-20 — Prebuilt sm_75 llama.cpp binaries published as a GitHub prerelease (2026-12-11)
+- **Decision:** the Kaggle CPU-built tarball (KAG-01a v2, revision 42db93ea2, nvcc 13.0.88, sm_75) is published as prerelease `llamacpp-42db93ea2-sm75-cu130-r1` on the public repo, approved by the user. Asset sha256 `762b2a69b43c98f936e8052d646a2403ee35a2aa47e25c0a4b5271054cd7ed90`, verified after an anonymous download.
+- **Why:** a fresh Colab runtime spends ~84 GPU-runtime minutes compiling. Downloading needs no secret.
+- **Conditions:** the first Colab use runs the ~5 GPU-min equivalence check from `results/colab/plans/prebuilt-binaries.md` §5 before any number from it is accepted. A GitHub Actions build (option a) stays a later step and needs its own OK.
+- **Link:** https://github.com/qhukz13/InferenceLab/releases/tag/llamacpp-42db93ea2-sm75-cu130-r1
