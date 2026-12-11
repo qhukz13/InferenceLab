@@ -1,0 +1,26 @@
+[
+  {
+    "config": "a2_f16",
+    "test": "pp512",
+    "tps": 1291.03,
+    "stddev": 8.71
+  },
+  {
+    "config": "a2_f16",
+    "test": "tg128",
+    "tps": 51.62,
+    "stddev": 0.36
+  },
+  {
+    "config": "a2_f16",
+    "test": "pp512@d8192",
+    "tps": 1118.02,
+    "stddev": 59.65
+  },
+  {
+    "config": "a2_f16",
+    "test": "tg128@d8192",
+    "tps": 48.85,
+    "stddev": 0.2
+  }
+]

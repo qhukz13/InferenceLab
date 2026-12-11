@@ -1,0 +1,125 @@
+{
+  "device_count": 2,
+  "torch": "2.11.0+cu130",
+  "devices": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "peer_access": {
+    "0->1": true,
+    "1->0": true
+  },
+  "pairs": [
+    {
+      "src": 0,
+      "dst": 1,
+      "rows": [
+        {
+          "bytes": 4096,
+          "p2p_us": 17.3,
+          "p2p_GBps": 0.24,
+          "host_staged_us": 12.9,
+          "host_staged_GBps": 0.32
+        },
+        {
+          "bytes": 32768,
+          "p2p_us": 17.9,
+          "p2p_GBps": 1.83,
+          "host_staged_us": 12.1,
+          "host_staged_GBps": 2.72
+        },
+        {
+          "bytes": 262144,
+          "p2p_us": 46.0,
+          "p2p_GBps": 5.7,
+          "host_staged_us": 45.9,
+          "host_staged_GBps": 5.72
+        },
+        {
+          "bytes": 2097152,
+          "p2p_us": 236.1,
+          "p2p_GBps": 8.88,
+          "host_staged_us": 333.9,
+          "host_staged_GBps": 6.28
+        },
+        {
+          "bytes": 16777216,
+          "p2p_us": 1716.7,
+          "p2p_GBps": 9.77,
+          "host_staged_us": 2638.2,
+          "host_staged_GBps": 6.36
+        },
+        {
+          "bytes": 67108864,
+          "p2p_us": 6802.8,
+          "p2p_GBps": 9.86,
+          "host_staged_us": 10531.1,
+          "host_staged_GBps": 6.37
+        },
+        {
+          "bytes": 268435456,
+          "p2p_us": 27148.8,
+          "p2p_GBps": 9.89,
+          "host_staged_us": 42095.0,
+          "host_staged_GBps": 6.38
+        }
+      ]
+    },
+    {
+      "src": 1,
+      "dst": 0,
+      "rows": [
+        {
+          "bytes": 4096,
+          "p2p_us": 16.1,
+          "p2p_GBps": 0.25,
+          "host_staged_us": 12.9,
+          "host_staged_GBps": 0.32
+        },
+        {
+          "bytes": 32768,
+          "p2p_us": 18.3,
+          "p2p_GBps": 1.8,
+          "host_staged_us": 11.5,
+          "host_staged_GBps": 2.85
+        },
+        {
+          "bytes": 262144,
+          "p2p_us": 44.8,
+          "p2p_GBps": 5.85,
+          "host_staged_us": 45.0,
+          "host_staged_GBps": 5.82
+        },
+        {
+          "bytes": 2097152,
+          "p2p_us": 232.0,
+          "p2p_GBps": 9.04,
+          "host_staged_us": 332.6,
+          "host_staged_GBps": 6.31
+        },
+        {
+          "bytes": 16777216,
+          "p2p_us": 1716.5,
+          "p2p_GBps": 9.77,
+          "host_staged_us": 2636.0,
+          "host_staged_GBps": 6.36
+        },
+        {
+          "bytes": 67108864,
+          "p2p_us": 6802.8,
+          "p2p_GBps": 9.86,
+          "host_staged_us": 10528.5,
+          "host_staged_GBps": 6.37
+        },
+        {
+          "bytes": 268435456,
+          "p2p_us": 27144.1,
+          "p2p_GBps": 9.89,
+          "host_staged_us": 42097.9,
+          "host_staged_GBps": 6.38
+        }
+      ]
+    }
+  ],
+  "launch_floor_us": 40.02
+}

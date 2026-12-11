@@ -1,0 +1,802 @@
+{
+  "design": "one llama process per step in the listed order; 'evict' = fsync + posix_fadvise(DONTNEED) on the 3 model files; residency = mincore over the PLE tensor range / whole files; rusage = the step's waited-for process tree (major faults, block-input ops, CPU s); tps \u00b1 sd = llama-bench avg_ts \u00b1 stddev_ts over -r reps",
+  "common_args": "-ngl 99 -fa 1 -sm tensor -lm none -lzm off -t 2",
+  "ple": {
+    "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+    "offset": 302031424,
+    "bytes": 11520258048,
+    "source": "results/kaggle/prep/ple-location-2026-12-11.log"
+  },
+  "io_gates": [
+    {
+      "step": "a1_f16",
+      "rule": {
+        "tests": [
+          "tg"
+        ],
+        "max_reads_per_s": 100
+      },
+      "checked": [
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797027234.0,
+          "t1": 1797027242.0,
+          "window_s": 7.0,
+          "disk_reads_per_s": 1,
+          "disk_read_MBps": 0.1,
+          "inner": {
+            "intervals": 5,
+            "disk_reads_per_s": 0
+          }
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797027251.0,
+          "t1": 1797027262.1,
+          "window_s": 10.0,
+          "disk_reads_per_s": 211,
+          "disk_read_MBps": 6.4,
+          "inner": {
+            "intervals": 5,
+            "disk_reads_per_s": 1
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "i": 0,
+      "name": "post_download",
+      "op": "state",
+      "status": null,
+      "t_start": null,
+      "wall_s": null,
+      "ple_resident_pct_state": 0.0,
+      "files_resident_gib_state": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 9.9,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 1.12
+      },
+      "meminfo_mib_state": {
+        "MemFree": 2553,
+        "MemAvailable": 30908,
+        "Cached": 26979,
+        "Active(file)": 1718,
+        "Inactive(file)": 26167,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 26029
+      }
+    },
+    {
+      "i": 1,
+      "name": "a1_f16",
+      "op": "bench",
+      "status": "ok",
+      "t_start": "2026-12-11T22:11:41Z",
+      "wall_s": 161.2,
+      "args": "-ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3",
+      "ple_resident_pct_before": 0.0,
+      "files_resident_gib_before": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 9.9,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 1.12
+      },
+      "meminfo_mib_before": {
+        "MemFree": 2550,
+        "MemAvailable": 30899,
+        "Cached": 26979,
+        "Active(file)": 1718,
+        "Inactive(file)": 26167,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 26023
+      },
+      "ple_resident_pct_after": 65.36,
+      "files_resident_gib_after": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.03,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_after": {
+        "MemFree": 13164,
+        "MemAvailable": 30983,
+        "Cached": 17107,
+        "Active(file)": 2156,
+        "Inactive(file)": 15846,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16392
+      },
+      "rusage": {
+        "majflt": 5732,
+        "minflt": 4648164,
+        "inblock": 64472336,
+        "utime_s": 34.3,
+        "stime_s": 36.93,
+        "nvcsw": 50717,
+        "nivcsw": 1128
+      },
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+      },
+      "gate": {
+        "rule": {
+          "tests": [
+            "tg"
+          ],
+          "max_reads_per_s": 100
+        },
+        "checked": [
+          {
+            "test": "tg128",
+            "n_ubatch": 512,
+            "type_k": "f16",
+            "type_v": "f16",
+            "t0": 1797027234.0,
+            "t1": 1797027242.0,
+            "window_s": 7.0,
+            "disk_reads_per_s": 1,
+            "disk_read_MBps": 0.1,
+            "inner": {
+              "intervals": 5,
+              "disk_reads_per_s": 0
+            }
+          },
+          {
+            "test": "tg128@d8192",
+            "n_ubatch": 512,
+            "type_k": "f16",
+            "type_v": "f16",
+            "t0": 1797027251.0,
+            "t1": 1797027262.1,
+            "window_s": 10.0,
+            "disk_reads_per_s": 211,
+            "disk_read_MBps": 6.4,
+            "inner": {
+              "intervals": 5,
+              "disk_reads_per_s": 1
+            }
+          }
+        ],
+        "passed": true
+      },
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1368.98,
+          "sd": 14.77,
+          "ms_per_token": 0.73,
+          "samples_ts": [
+            1352.25,
+            1374.46,
+            1380.22
+          ],
+          "test_time": "2026-12-11T22:13:52Z",
+          "io": {
+            "window_s": 1.0,
+            "disk_reads_per_s": 49,
+            "disk_read_MBps": 3.2,
+            "pgmajfault_per_s": 37,
+            "iowait_pct": 1.3
+          }
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 53.69,
+          "sd": 0.41,
+          "ms_per_token": 18.63,
+          "samples_ts": [
+            53.22,
+            53.88,
+            53.97
+          ],
+          "test_time": "2026-12-11T22:13:54Z",
+          "io": {
+            "window_s": 7.0,
+            "disk_reads_per_s": 1,
+            "disk_read_MBps": 0.1,
+            "pgmajfault_per_s": 1,
+            "iowait_pct": 0.0
+          },
+          "io_inner": {
+            "window": [
+              1797027235.0,
+              1797027241.2
+            ],
+            "intervals": 5,
+            "disk_reads_per_s": 0,
+            "max_1s_reads": 0
+          }
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1184.77,
+          "sd": 75.44,
+          "ms_per_token": 0.84,
+          "samples_ts": [
+            1145.84,
+            1136.75,
+            1271.72
+          ],
+          "test_time": "2026-12-11T22:14:02Z",
+          "io": {
+            "window_s": 8.0,
+            "disk_reads_per_s": 0,
+            "disk_read_MBps": 0.0,
+            "pgmajfault_per_s": 0,
+            "iowait_pct": 0.0
+          }
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 50.8,
+          "sd": 0.29,
+          "ms_per_token": 19.68,
+          "samples_ts": [
+            50.51,
+            50.81,
+            51.09
+          ],
+          "test_time": "2026-12-11T22:14:11Z",
+          "io": {
+            "window_s": 10.0,
+            "disk_reads_per_s": 211,
+            "disk_read_MBps": 6.4,
+            "pgmajfault_per_s": 127,
+            "iowait_pct": 1.8
+          },
+          "io_inner": {
+            "window": [
+              1797027252.0,
+              1797027258.6
+            ],
+            "intervals": 5,
+            "disk_reads_per_s": 1,
+            "max_1s_reads": 3
+          }
+        }
+      ],
+      "bench_status": "ok",
+      "process_wall_s": 160.0,
+      "monitor": {
+        "peak_gpu_mem_mib": {
+          "0": 11273.0,
+          "1": 11273.0
+        },
+        "peak_rss_mib": 13033.0,
+        "median_sm_mhz_busy": {
+          "0": 1395.0,
+          "1": 1425.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 41,
+            "0x0000000000000000": 1
+          },
+          "1": {
+            "0x0000000000000004": 41
+          }
+        },
+        "mean_util_pct": {
+          "0": 15.5,
+          "1": 15.1
+        },
+        "max_temp_c": {
+          "0": 70.0,
+          "1": 69.0
+        }
+      },
+      "raw": "results/kaggle/run/20261211-223037Z/il/diag/01_a1_f16"
+    },
+    {
+      "i": 2,
+      "name": "p1_p2p",
+      "op": "bench",
+      "status": "ok",
+      "t_start": "2026-12-11T22:14:22Z",
+      "wall_s": 145.2,
+      "args": "-p 512 -n 128 -d 0 -r 3",
+      "ple_resident_pct_before": 65.36,
+      "files_resident_gib_before": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.03,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_before": {
+        "MemFree": 13164,
+        "MemAvailable": 30984,
+        "Cached": 17108,
+        "Active(file)": 2156,
+        "Inactive(file)": 15846,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16392
+      },
+      "ple_resident_pct_after": 68.31,
+      "files_resident_gib_after": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.34,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_after": {
+        "MemFree": 12732,
+        "MemAvailable": 30991,
+        "Cached": 17564,
+        "Active(file)": 2202,
+        "Inactive(file)": 16253,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17013
+      },
+      "rusage": {
+        "majflt": 1985,
+        "minflt": 4330791,
+        "inblock": 64163928,
+        "utime_s": 17.8,
+        "stime_s": 33.6,
+        "nvcsw": 42627,
+        "nivcsw": 398
+      },
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+        "NCCL_P2P_LEVEL": "SYS"
+      },
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1342.09,
+          "sd": 6.97,
+          "ms_per_token": 0.75,
+          "samples_ts": [
+            1339.47,
+            1336.81,
+            1349.99
+          ],
+          "test_time": "2026-12-11T22:16:35Z",
+          "io": {
+            "window_s": 1.0,
+            "disk_reads_per_s": 373,
+            "disk_read_MBps": 16.9,
+            "pgmajfault_per_s": 175,
+            "iowait_pct": 3.5
+          }
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 53.46,
+          "sd": 0.27,
+          "ms_per_token": 18.71,
+          "samples_ts": [
+            53.15,
+            53.61,
+            53.61
+          ],
+          "test_time": "2026-12-11T22:16:37Z",
+          "io": {
+            "window_s": 10.0,
+            "disk_reads_per_s": 188,
+            "disk_read_MBps": 5.6,
+            "pgmajfault_per_s": 109,
+            "iowait_pct": 1.6
+          },
+          "io_inner": {
+            "window": [
+              1797027398.0,
+              1797027404.2
+            ],
+            "intervals": 6,
+            "disk_reads_per_s": 0,
+            "max_1s_reads": 0
+          }
+        }
+      ],
+      "bench_status": "ok",
+      "process_wall_s": 144.0,
+      "monitor": {
+        "peak_gpu_mem_mib": {
+          "0": 11175.0,
+          "1": 11175.0
+        },
+        "peak_rss_mib": 12561.7,
+        "median_sm_mhz_busy": {
+          "0": 1350.0,
+          "1": 1410.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 15
+          },
+          "1": {
+            "0x0000000000000004": 16,
+            "0x0000000000000000": 1
+          }
+        },
+        "mean_util_pct": {
+          "0": 7.0,
+          "1": 7.0
+        },
+        "max_temp_c": {
+          "0": 72.0,
+          "1": 71.0
+        }
+      },
+      "raw": "results/kaggle/run/20261211-223037Z/il/diag/02_p1_p2p"
+    },
+    {
+      "i": 5,
+      "name": "p2_p2p",
+      "op": "bench",
+      "status": "ok",
+      "t_start": "2026-12-11T22:22:16Z",
+      "wall_s": 145.1,
+      "args": "-p 512 -n 128 -d 0 -r 3",
+      "ple_resident_pct_before": 67.06,
+      "files_resident_gib_before": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.21,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_before": {
+        "MemFree": 13033,
+        "MemAvailable": 31017,
+        "Cached": 17291,
+        "Active(file)": 2225,
+        "Inactive(file)": 15956,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 16733
+      },
+      "ple_resident_pct_after": 68.43,
+      "files_resident_gib_after": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.35,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_after": {
+        "MemFree": 12724,
+        "MemAvailable": 31016,
+        "Cached": 17601,
+        "Active(file)": 2235,
+        "Inactive(file)": 16254,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17031
+      },
+      "rusage": {
+        "majflt": 1965,
+        "minflt": 4330771,
+        "inblock": 64159744,
+        "utime_s": 17.89,
+        "stime_s": 33.83,
+        "nvcsw": 42403,
+        "nivcsw": 379
+      },
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log",
+        "NCCL_P2P_LEVEL": "SYS"
+      },
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1301.48,
+          "sd": 5.89,
+          "ms_per_token": 0.77,
+          "samples_ts": [
+            1302.99,
+            1294.98,
+            1306.46
+          ],
+          "test_time": "2026-12-11T22:24:28Z",
+          "io": {
+            "window_s": 2.0,
+            "disk_reads_per_s": 114,
+            "disk_read_MBps": 4.2,
+            "pgmajfault_per_s": 56,
+            "iowait_pct": 0.9
+          }
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 52.63,
+          "sd": 0.31,
+          "ms_per_token": 19.0,
+          "samples_ts": [
+            52.27,
+            52.84,
+            52.78
+          ],
+          "test_time": "2026-12-11T22:24:31Z",
+          "io": {
+            "window_s": 10.0,
+            "disk_reads_per_s": 264,
+            "disk_read_MBps": 7.4,
+            "pgmajfault_per_s": 161,
+            "iowait_pct": 2.1
+          },
+          "io_inner": {
+            "window": [
+              1797027872.0,
+              1797027878.3
+            ],
+            "intervals": 5,
+            "disk_reads_per_s": 0,
+            "max_1s_reads": 0
+          }
+        }
+      ],
+      "bench_status": "ok",
+      "process_wall_s": 144.0,
+      "monitor": {
+        "peak_gpu_mem_mib": {
+          "0": 11175.0,
+          "1": 11175.0
+        },
+        "peak_rss_mib": 12562.4,
+        "median_sm_mhz_busy": {
+          "0": 1320.0,
+          "1": 1365.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 16
+          },
+          "1": {
+            "0x0000000000000004": 15
+          }
+        },
+        "mean_util_pct": {
+          "0": 7.1,
+          "1": 6.9
+        },
+        "max_temp_c": {
+          "0": 78.0,
+          "1": 77.0
+        }
+      },
+      "raw": "results/kaggle/run/20261211-223037Z/il/diag/05_p2_p2p"
+    },
+    {
+      "i": 6,
+      "name": "a2_f16",
+      "op": "bench",
+      "status": "ok",
+      "t_start": "2026-12-11T22:24:41Z",
+      "wall_s": 163.9,
+      "args": "-ctk f16 -ctv f16 -p 512 -n 128 -d 0,8192 -r 3",
+      "ple_resident_pct_before": 68.43,
+      "files_resident_gib_before": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.35,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_before": {
+        "MemFree": 12716,
+        "MemAvailable": 31009,
+        "Cached": 17602,
+        "Active(file)": 2236,
+        "Inactive(file)": 16254,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17031
+      },
+      "ple_resident_pct_after": 66.41,
+      "files_resident_gib_after": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.14,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "meminfo_mib_after": {
+        "MemFree": 13121,
+        "MemAvailable": 30974,
+        "Cached": 17164,
+        "Active(file)": 2247,
+        "Inactive(file)": 15802,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16587
+      },
+      "rusage": {
+        "majflt": 1963,
+        "minflt": 4661631,
+        "inblock": 64157664,
+        "utime_s": 35.39,
+        "stime_s": 36.79,
+        "nvcsw": 48988,
+        "nivcsw": 1480
+      },
+      "env": {
+        "NCCL_DEBUG": "INFO",
+        "NCCL_DEBUG_FILE": "/kaggle/working/il/diag/nccl.%p.log"
+      },
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1291.03,
+          "sd": 8.71,
+          "ms_per_token": 0.77,
+          "samples_ts": [
+            1282.32,
+            1291.03,
+            1299.74
+          ],
+          "test_time": "2026-12-11T22:26:53Z",
+          "io": {
+            "window_s": 2.0,
+            "disk_reads_per_s": 114,
+            "disk_read_MBps": 4.2,
+            "pgmajfault_per_s": 56,
+            "iowait_pct": 0.8
+          }
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 51.62,
+          "sd": 0.36,
+          "ms_per_token": 19.37,
+          "samples_ts": [
+            51.21,
+            51.84,
+            51.82
+          ],
+          "test_time": "2026-12-11T22:26:56Z",
+          "io": {
+            "window_s": 7.0,
+            "disk_reads_per_s": 0,
+            "disk_read_MBps": 0.0,
+            "pgmajfault_per_s": 0,
+            "iowait_pct": 0.0
+          },
+          "io_inner": {
+            "window": [
+              1797028017.0,
+              1797028023.4
+            ],
+            "intervals": 5,
+            "disk_reads_per_s": 0,
+            "max_1s_reads": 0
+          }
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 1118.02,
+          "sd": 59.65,
+          "ms_per_token": 0.89,
+          "samples_ts": [
+            1084.92,
+            1082.25,
+            1186.88
+          ],
+          "test_time": "2026-12-11T22:27:04Z",
+          "io": {
+            "window_s": 8.0,
+            "disk_reads_per_s": 0,
+            "disk_read_MBps": 0.0,
+            "pgmajfault_per_s": 0,
+            "iowait_pct": 0.0
+          }
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "n_batch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "tps": 48.85,
+          "sd": 0.2,
+          "ms_per_token": 20.47,
+          "samples_ts": [
+            48.64,
+            48.88,
+            49.04
+          ],
+          "test_time": "2026-12-11T22:27:13Z",
+          "io": {
+            "window_s": 10.0,
+            "disk_reads_per_s": 78,
+            "disk_read_MBps": 2.1,
+            "pgmajfault_per_s": 50,
+            "iowait_pct": 0.7
+          },
+          "io_inner": {
+            "window": [
+              1797028034.0,
+              1797028040.9
+            ],
+            "intervals": 6,
+            "disk_reads_per_s": 0,
+            "max_1s_reads": 0
+          }
+        }
+      ],
+      "bench_status": "ok",
+      "process_wall_s": 162.8,
+      "monitor": {
+        "peak_gpu_mem_mib": {
+          "0": 11273.0,
+          "1": 11273.0
+        },
+        "peak_rss_mib": 13001.8,
+        "median_sm_mhz_busy": {
+          "0": 1290.0,
+          "1": 1335.0
+        },
+        "throttle_reasons_busy": {
+          "0": {
+            "0x0000000000000004": 48
+          },
+          "1": {
+            "0x0000000000000004": 45,
+            "0x0000000000000000": 1
+          }
+        },
+        "mean_util_pct": {
+          "0": 16.5,
+          "1": 16.4
+        },
+        "max_temp_c": {
+          "0": 81.0,
+          "1": 81.0
+        }
+      },
+      "raw": "results/kaggle/run/20261211-223037Z/il/diag/06_a2_f16"
+    }
+  ],
+  "host_sampler": "results/kaggle/run/20261211-223037Z/il/diag/host.csv",
+  "raw": "results/kaggle/run/20261211-223037Z/il/diag"
+}

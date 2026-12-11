@@ -1,0 +1,529 @@
+{
+  "generated_by": "kaggle/analyze_kag02b.py results/kaggle/run/20261211-223037Z",
+  "method": "D-16: A-vs-B uses ABBA processes, sd = max(within-run sd, between-process sd), significant when |delta| > 2 sd; per_ghz = t/s per GHz of each process's mean busy SM clock [E, supplementary]; io = inner-window disk reads/s (limit 100); clock.ok = busy-clock spread of the ABBA processes <= 5 %",
+  "gate": {
+    "rule": {
+      "tests": [
+        "tg"
+      ],
+      "max_reads_per_s": 100
+    },
+    "checked": [
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027234.0,
+        "t1": 1797027242.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 1,
+        "disk_read_MBps": 0.1,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 0
+        }
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027251.0,
+        "t1": 1797027262.1,
+        "window_s": 10.0,
+        "disk_reads_per_s": 211,
+        "disk_read_MBps": 6.4,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 1
+        }
+      }
+    ],
+    "passed": true
+  },
+  "E2_kv_q8": {
+    "status": "ok",
+    "order": [
+      "a1_f16",
+      "k1_q8",
+      "k2_q8",
+      "a2_f16"
+    ],
+    "tests": {
+      "pp512": {
+        "A": {
+          "runs": [
+            1368.98,
+            1291.03
+          ],
+          "mean": 1330.0,
+          "within_sd": 14.77,
+          "between_sd": 55.11,
+          "sd": 55.11
+        },
+        "B": {
+          "runs": [
+            1312.78,
+            1288.7
+          ],
+          "mean": 1300.74,
+          "within_sd": 10.24,
+          "between_sd": 17.03,
+          "sd": 17.03
+        },
+        "delta": -29.26,
+        "delta_pct": -2.2,
+        "two_sd": 110.22,
+        "significant": false
+      },
+      "tg128": {
+        "A": {
+          "runs": [
+            53.69,
+            51.62
+          ],
+          "mean": 52.66,
+          "within_sd": 0.41,
+          "between_sd": 1.46,
+          "sd": 1.46
+        },
+        "B": {
+          "runs": [
+            51.89,
+            51.23
+          ],
+          "mean": 51.56,
+          "within_sd": 0.32,
+          "between_sd": 0.46,
+          "sd": 0.46
+        },
+        "delta": -1.1,
+        "delta_pct": -2.09,
+        "two_sd": 2.92,
+        "significant": false
+      },
+      "pp512@d8192": {
+        "A": {
+          "runs": [
+            1184.77,
+            1118.02
+          ],
+          "mean": 1151.39,
+          "within_sd": 75.44,
+          "between_sd": 47.2,
+          "sd": 75.44
+        },
+        "B": {
+          "runs": [
+            1134.67,
+            1113.33
+          ],
+          "mean": 1124.0,
+          "within_sd": 70.69,
+          "between_sd": 15.09,
+          "sd": 70.69
+        },
+        "delta": -27.39,
+        "delta_pct": -2.38,
+        "two_sd": 150.88,
+        "significant": false
+      },
+      "tg128@d8192": {
+        "A": {
+          "runs": [
+            50.8,
+            48.85
+          ],
+          "mean": 49.83,
+          "within_sd": 0.29,
+          "between_sd": 1.38,
+          "sd": 1.38
+        },
+        "B": {
+          "runs": [
+            48.83,
+            48.23
+          ],
+          "mean": 48.53,
+          "within_sd": 0.34,
+          "between_sd": 0.42,
+          "sd": 0.42
+        },
+        "delta": -1.3,
+        "delta_pct": -2.61,
+        "two_sd": 2.76,
+        "significant": false
+      }
+    },
+    "io": {
+      "ok": true,
+      "over_limit": []
+    },
+    "clock": {
+      "ok": false,
+      "spread_pct": 7.7,
+      "clocks": [
+        1410.0,
+        1312.5,
+        1342.5,
+        1308.8
+      ]
+    },
+    "per_ghz": {
+      "pp512": {
+        "A": {
+          "runs": [
+            970.9,
+            983.64
+          ],
+          "mean": 977.27,
+          "within_sd": 10.47,
+          "between_sd": 9.01,
+          "sd": 10.47
+        },
+        "B": {
+          "runs": [
+            977.86,
+            984.64
+          ],
+          "mean": 981.25,
+          "within_sd": 7.82,
+          "between_sd": 4.79,
+          "sd": 7.82
+        },
+        "delta": 3.98,
+        "delta_pct": 0.41,
+        "two_sd": 20.94,
+        "significant": false
+      },
+      "tg128": {
+        "A": {
+          "runs": [
+            38.08,
+            39.33
+          ],
+          "mean": 38.7,
+          "within_sd": 0.29,
+          "between_sd": 0.89,
+          "sd": 0.89
+        },
+        "B": {
+          "runs": [
+            38.65,
+            39.14
+          ],
+          "mean": 38.9,
+          "within_sd": 0.24,
+          "between_sd": 0.35,
+          "sd": 0.35
+        },
+        "delta": 0.2,
+        "delta_pct": 0.52,
+        "two_sd": 1.78,
+        "significant": false
+      },
+      "pp512@d8192": {
+        "A": {
+          "runs": [
+            840.26,
+            851.82
+          ],
+          "mean": 846.04,
+          "within_sd": 53.5,
+          "between_sd": 8.17,
+          "sd": 53.5
+        },
+        "B": {
+          "runs": [
+            845.19,
+            850.65
+          ],
+          "mean": 847.92,
+          "within_sd": 52.66,
+          "between_sd": 3.86,
+          "sd": 52.66
+        },
+        "delta": 1.88,
+        "delta_pct": 0.22,
+        "two_sd": 107.0,
+        "significant": false
+      },
+      "tg128@d8192": {
+        "A": {
+          "runs": [
+            36.03,
+            37.22
+          ],
+          "mean": 36.63,
+          "within_sd": 0.2,
+          "between_sd": 0.84,
+          "sd": 0.84
+        },
+        "B": {
+          "runs": [
+            36.37,
+            36.85
+          ],
+          "mean": 36.61,
+          "within_sd": 0.26,
+          "between_sd": 0.34,
+          "sd": 0.34
+        },
+        "delta": -0.02,
+        "delta_pct": -0.05,
+        "two_sd": 1.68,
+        "significant": false
+      }
+    },
+    "vram_peak_mib": {
+      "a1_f16": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "a2_f16": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "k1_q8": {
+        "0": 11221.0,
+        "1": 11221.0
+      },
+      "k2_q8": {
+        "0": 11221.0,
+        "1": 11221.0
+      }
+    }
+  },
+  "E2_ppl_q8": {
+    "status": "ok",
+    "chunks": 32,
+    "q8_final": [
+      6.096,
+      0.17464
+    ],
+    "f16_ref": "EXP-K0001 tensor f16 6.0822 +/- 0.17388 (results/kaggle/run/20261211-145800Z/il/ppl-tensor.log)",
+    "ppl_ratio_q8_over_f16": 1.00227,
+    "mean_chunk_dnll": 0.00227,
+    "se_chunk_dnll": 0.00291,
+    "dnll_95ci": [
+      -0.00344,
+      0.00797
+    ],
+    "max_abs_chunk_dnll": 0.03372,
+    "seconds_per_pass": 2.76,
+    "ppl": 6.096,
+    "ppl_stderr": 0.17464,
+    "rc": 0
+  },
+  "processes": {
+    "a1_f16": {
+      "name": "a1_f16",
+      "status": "ok",
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 1368.975156,
+          "sd": 14.766746,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 53.688178,
+          "sd": 0.408078,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 5
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 1184.772615,
+          "sd": 75.439022,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 50.802643,
+          "sd": 0.28799,
+          "inner_reads_per_s": 1,
+          "inner_intervals": 5
+        }
+      ],
+      "median_sm_mhz_busy": {
+        "0": 1395.0,
+        "1": 1425.0
+      },
+      "clock_mean_mhz": 1410.0,
+      "peak_gpu_mem_mib": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "peak_rss_mib": 13033.0
+    },
+    "k1_q8": {
+      "name": "k1_q8",
+      "status": "ok",
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 1312.780765,
+          "sd": 6.877048,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 51.886591,
+          "sd": 0.324804,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 6
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 1134.673448,
+          "sd": 70.694721,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 48.825119,
+          "sd": 0.343037,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 6
+        }
+      ],
+      "median_sm_mhz_busy": {
+        "0": 1320.0,
+        "1": 1365.0
+      },
+      "clock_mean_mhz": 1342.5,
+      "peak_gpu_mem_mib": {
+        "0": 11221.0,
+        "1": 11221.0
+      },
+      "peak_rss_mib": 12910.3
+    },
+    "k2_q8": {
+      "name": "k2_q8",
+      "status": "ok",
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 1288.701261,
+          "sd": 10.239331,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 51.231092,
+          "sd": 0.261725,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 6
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 1113.328677,
+          "sd": 63.403632,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "q8_0",
+          "tps": 48.23398,
+          "sd": 0.174346,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 6
+        }
+      ],
+      "median_sm_mhz_busy": {
+        "0": 1282.5,
+        "1": 1335.0
+      },
+      "clock_mean_mhz": 1308.8,
+      "peak_gpu_mem_mib": {
+        "0": 11221.0,
+        "1": 11221.0
+      },
+      "peak_rss_mib": 12909.8
+    },
+    "a2_f16": {
+      "name": "a2_f16",
+      "status": "ok",
+      "tests": [
+        {
+          "test": "pp512",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 1291.031301,
+          "sd": 8.70748,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 51.622469,
+          "sd": 0.359712,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 5
+        },
+        {
+          "test": "pp512@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 1118.016958,
+          "sd": 59.652743,
+          "inner_reads_per_s": null,
+          "inner_intervals": null
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "tps": 48.852166,
+          "sd": 0.202051,
+          "inner_reads_per_s": 0,
+          "inner_intervals": 6
+        }
+      ],
+      "median_sm_mhz_busy": {
+        "0": 1290.0,
+        "1": 1335.0
+      },
+      "clock_mean_mhz": 1312.5,
+      "peak_gpu_mem_mib": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "peak_rss_mib": 13001.8
+    }
+  }
+}

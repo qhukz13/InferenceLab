@@ -1,0 +1,15 @@
+{
+  "perplexity": {
+    "dataset": "wikitext-2-raw-v1 wiki.test.raw (ggml-org/ci @ 927b36429 wikitext-2-raw-v1.zip)",
+    "ctx": 512,
+    "chunks": 32,
+    "value": null,
+    "stderr": null,
+    "config": null,
+    "log": null,
+    "by_step": {},
+    "note": "no perplexity in this experiment (see EXP-K0005 for the q8_0 PPL of the same run)"
+  },
+  "tasks": null,
+  "holdout": null
+}

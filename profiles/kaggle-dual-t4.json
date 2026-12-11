@@ -162,6 +162,31 @@
         "sequential_read_MBps": "~252 (flat during the -lm none model load: 31.9 GB in 132 s, diag/host.csv)"
       },
       "note": "P2P access differs between sessions on the same machine shape: True in EXP-K0002 (21:08Z), False here (21:50Z)"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "results/kaggle/run/20261211-223037Z/il/{probe.json,comm.json,comm.log,diag/host.csv,diag/nccl.*.log}",
+      "kind": "batch kernel (NvidiaTeslaT4), KAG-02b run 2 (EXP-K0005, EXP-K0006)",
+      "peer_access": {
+        "0->1": true,
+        "1->0": true
+      },
+      "nvidia_smi_topo_p2p": {
+        "read": "OK",
+        "write": "OK"
+      },
+      "topology": "PHB",
+      "p2p_GBps_256MiB": {
+        "0->1": 9.89,
+        "1->0": 9.89
+      },
+      "host_staged_GBps_256MiB": 6.38,
+      "nccl_transport": "default SHM/direct/direct; with NCCL_P2P_LEVEL=SYS: P2P/direct pointer (no measurable llama.cpp -sm tensor speed difference, EXP-K0006)",
+      "disk": {
+        "model_download_MBps": 216.4
+      },
+      "busy_sm_clock_drift": "median busy SM clock fell from 1410 to ~1310 MHz over ~16 min of back-to-back llama-bench processes (22:11-22:27Z) (power cap 0x4 throttle)",
+      "note": "third P2P sample: True (EXP-K0002, 21:08Z), False (EXP-K0003, 21:50Z), True (22:08Z)"
     }
   ]
 }

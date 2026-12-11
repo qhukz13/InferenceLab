@@ -1,0 +1,1060 @@
+[
+  {
+    "i": 0,
+    "name": "post_download",
+    "op": "state",
+    "state": {
+      "t": "2026-12-11T22:11:41Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 9.9,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 1.12
+      },
+      "ple_resident_pct": 0.0,
+      "meminfo_mib": {
+        "MemFree": 2553,
+        "MemAvailable": 30908,
+        "Cached": 26979,
+        "Active(file)": 1718,
+        "Inactive(file)": 26167,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 26029
+      }
+    }
+  },
+  {
+    "i": 1,
+    "name": "a1_f16",
+    "op": "bench",
+    "t_start": "2026-12-11T22:11:41Z",
+    "before": {
+      "t": "2026-12-11T22:11:41Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 9.9,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 1.12
+      },
+      "ple_resident_pct": 0.0,
+      "meminfo_mib": {
+        "MemFree": 2550,
+        "MemAvailable": 30899,
+        "Cached": 26979,
+        "Active(file)": 1718,
+        "Inactive(file)": 26167,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 26023
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 160.0,
+    "results": [
+      {
+        "config": "a1_f16",
+        "test": "pp512",
+        "tps": 1368.98,
+        "stddev": 14.77
+      },
+      {
+        "config": "a1_f16",
+        "test": "tg128",
+        "tps": 53.69,
+        "stddev": 0.41
+      },
+      {
+        "config": "a1_f16",
+        "test": "pp512@d8192",
+        "tps": 1184.77,
+        "stddev": 75.44
+      },
+      {
+        "config": "a1_f16",
+        "test": "tg128@d8192",
+        "tps": 50.8,
+        "stddev": 0.29
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "peak_rss_mib": 13033.0,
+      "median_sm_mhz_busy": {
+        "0": 1395.0,
+        "1": 1425.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000004": 41,
+          "0x0000000000000000": 1
+        },
+        "1": {
+          "0x0000000000000004": 41
+        }
+      },
+      "mean_util_pct": {
+        "0": 15.5,
+        "1": 15.1
+      },
+      "max_temp_c": {
+        "0": 70.0,
+        "1": 69.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027232.0,
+        "t1": 1797027234.0,
+        "window_s": 1.0,
+        "disk_reads_per_s": 49,
+        "disk_read_MBps": 3.2
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027234.0,
+        "t1": 1797027242.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 1,
+        "disk_read_MBps": 0.1,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 0
+        }
+      },
+      {
+        "test": "pp512@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027242.0,
+        "t1": 1797027251.0,
+        "window_s": 8.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027251.0,
+        "t1": 1797027262.1,
+        "window_s": 10.0,
+        "disk_reads_per_s": 211,
+        "disk_read_MBps": 6.4,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 1
+        }
+      }
+    ],
+    "gate": {
+      "rule": {
+        "tests": [
+          "tg"
+        ],
+        "max_reads_per_s": 100
+      },
+      "checked": [
+        {
+          "test": "tg128",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797027234.0,
+          "t1": 1797027242.0,
+          "window_s": 7.0,
+          "disk_reads_per_s": 1,
+          "disk_read_MBps": 0.1,
+          "inner": {
+            "intervals": 5,
+            "disk_reads_per_s": 0
+          }
+        },
+        {
+          "test": "tg128@d8192",
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "t0": 1797027251.0,
+          "t1": 1797027262.1,
+          "window_s": 10.0,
+          "disk_reads_per_s": 211,
+          "disk_read_MBps": 6.4,
+          "inner": {
+            "intervals": 5,
+            "disk_reads_per_s": 1
+          }
+        }
+      ],
+      "passed": true
+    },
+    "after": {
+      "t": "2026-12-11T22:14:22Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.03,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 65.36,
+      "meminfo_mib": {
+        "MemFree": 13164,
+        "MemAvailable": 30983,
+        "Cached": 17107,
+        "Active(file)": 2156,
+        "Inactive(file)": 15846,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16392
+      }
+    },
+    "wall_s": 161.2,
+    "rusage": {
+      "majflt": 5732,
+      "minflt": 4648164,
+      "inblock": 64472336,
+      "utime_s": 34.3,
+      "stime_s": 36.93,
+      "nvcsw": 50717,
+      "nivcsw": 1128
+    },
+    "t_end": "2026-12-11T22:14:22Z"
+  },
+  {
+    "i": 2,
+    "name": "p1_p2p",
+    "op": "bench",
+    "t_start": "2026-12-11T22:14:22Z",
+    "before": {
+      "t": "2026-12-11T22:14:22Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.03,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 65.36,
+      "meminfo_mib": {
+        "MemFree": 13164,
+        "MemAvailable": 30984,
+        "Cached": 17108,
+        "Active(file)": 2156,
+        "Inactive(file)": 15846,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16392
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 144.0,
+    "results": [
+      {
+        "config": "p1_p2p",
+        "test": "pp512",
+        "tps": 1342.09,
+        "stddev": 6.97
+      },
+      {
+        "config": "p1_p2p",
+        "test": "tg128",
+        "tps": 53.46,
+        "stddev": 0.27
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11175.0,
+        "1": 11175.0
+      },
+      "peak_rss_mib": 12561.7,
+      "median_sm_mhz_busy": {
+        "0": 1350.0,
+        "1": 1410.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000004": 15
+        },
+        "1": {
+          "0x0000000000000004": 16,
+          "0x0000000000000000": 1
+        }
+      },
+      "mean_util_pct": {
+        "0": 7.0,
+        "1": 7.0
+      },
+      "max_temp_c": {
+        "0": 72.0,
+        "1": 71.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027395.0,
+        "t1": 1797027397.0,
+        "window_s": 1.0,
+        "disk_reads_per_s": 373,
+        "disk_read_MBps": 16.9
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027397.0,
+        "t1": 1797027407.6,
+        "window_s": 10.0,
+        "disk_reads_per_s": 188,
+        "disk_read_MBps": 5.6,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      }
+    ],
+    "after": {
+      "t": "2026-12-11T22:16:47Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.34,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 68.31,
+      "meminfo_mib": {
+        "MemFree": 12732,
+        "MemAvailable": 30991,
+        "Cached": 17564,
+        "Active(file)": 2202,
+        "Inactive(file)": 16253,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17013
+      }
+    },
+    "wall_s": 145.2,
+    "rusage": {
+      "majflt": 1985,
+      "minflt": 4330791,
+      "inblock": 64163928,
+      "utime_s": 17.8,
+      "stime_s": 33.6,
+      "nvcsw": 42627,
+      "nivcsw": 398
+    },
+    "t_end": "2026-12-11T22:16:48Z"
+  },
+  {
+    "i": 3,
+    "name": "k1_q8",
+    "op": "bench",
+    "t_start": "2026-12-11T22:16:48Z",
+    "before": {
+      "t": "2026-12-11T22:16:48Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.34,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 68.31,
+      "meminfo_mib": {
+        "MemFree": 12732,
+        "MemAvailable": 30991,
+        "Cached": 17564,
+        "Active(file)": 2202,
+        "Inactive(file)": 16254,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17013
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 162.8,
+    "results": [
+      {
+        "config": "k1_q8",
+        "test": "pp512",
+        "tps": 1312.78,
+        "stddev": 6.88
+      },
+      {
+        "config": "k1_q8",
+        "test": "tg128",
+        "tps": 51.89,
+        "stddev": 0.32
+      },
+      {
+        "config": "k1_q8",
+        "test": "pp512@d8192",
+        "tps": 1134.67,
+        "stddev": 70.69
+      },
+      {
+        "config": "k1_q8",
+        "test": "tg128@d8192",
+        "tps": 48.83,
+        "stddev": 0.34
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11221.0,
+        "1": 11221.0
+      },
+      "peak_rss_mib": 12910.3,
+      "median_sm_mhz_busy": {
+        "0": 1320.0,
+        "1": 1365.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000000": 1,
+          "0x0000000000000004": 47
+        },
+        "1": {
+          "0x0000000000000000": 1,
+          "0x0000000000000004": 46
+        }
+      },
+      "mean_util_pct": {
+        "0": 16.9,
+        "1": 16.9
+      },
+      "max_temp_c": {
+        "0": 79.0,
+        "1": 79.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027540.0,
+        "t1": 1797027543.0,
+        "window_s": 2.0,
+        "disk_reads_per_s": 206,
+        "disk_read_MBps": 9.5
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027543.0,
+        "t1": 1797027551.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 2,
+        "disk_read_MBps": 0.1,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      },
+      {
+        "test": "pp512@d8192",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027551.0,
+        "t1": 1797027560.0,
+        "window_s": 8.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027560.0,
+        "t1": 1797027571.5,
+        "window_s": 11.0,
+        "disk_reads_per_s": 230,
+        "disk_read_MBps": 6.4,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      }
+    ],
+    "after": {
+      "t": "2026-12-11T22:19:31Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.18,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.66
+      },
+      "ple_resident_pct": 66.78,
+      "meminfo_mib": {
+        "MemFree": 13016,
+        "MemAvailable": 30935,
+        "Cached": 17226,
+        "Active(file)": 2215,
+        "Inactive(file)": 15901,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16671
+      }
+    },
+    "wall_s": 164.0,
+    "rusage": {
+      "majflt": 1975,
+      "minflt": 4638458,
+      "inblock": 64163320,
+      "utime_s": 34.87,
+      "stime_s": 36.93,
+      "nvcsw": 47565,
+      "nivcsw": 1341
+    },
+    "t_end": "2026-12-11T22:19:32Z"
+  },
+  {
+    "i": 4,
+    "name": "k2_q8",
+    "op": "bench",
+    "t_start": "2026-12-11T22:19:32Z",
+    "before": {
+      "t": "2026-12-11T22:19:32Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.18,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.66
+      },
+      "ple_resident_pct": 66.78,
+      "meminfo_mib": {
+        "MemFree": 13023,
+        "MemAvailable": 30942,
+        "Cached": 17226,
+        "Active(file)": 2215,
+        "Inactive(file)": 15901,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16671
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 162.9,
+    "results": [
+      {
+        "config": "k2_q8",
+        "test": "pp512",
+        "tps": 1288.7,
+        "stddev": 10.24
+      },
+      {
+        "config": "k2_q8",
+        "test": "tg128",
+        "tps": 51.23,
+        "stddev": 0.26
+      },
+      {
+        "config": "k2_q8",
+        "test": "pp512@d8192",
+        "tps": 1113.33,
+        "stddev": 63.4
+      },
+      {
+        "config": "k2_q8",
+        "test": "tg128@d8192",
+        "tps": 48.23,
+        "stddev": 0.17
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11221.0,
+        "1": 11221.0
+      },
+      "peak_rss_mib": 12909.8,
+      "median_sm_mhz_busy": {
+        "0": 1282.5,
+        "1": 1335.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000004": 46
+        },
+        "1": {
+          "0x0000000000000004": 47,
+          "0x0000000000000000": 1
+        }
+      },
+      "mean_util_pct": {
+        "0": 16.9,
+        "1": 17.1
+      },
+      "max_temp_c": {
+        "0": 82.0,
+        "1": 81.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027704.0,
+        "t1": 1797027707.0,
+        "window_s": 2.0,
+        "disk_reads_per_s": 188,
+        "disk_read_MBps": 8.5
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027707.0,
+        "t1": 1797027715.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      },
+      {
+        "test": "pp512@d8192",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027715.0,
+        "t1": 1797027724.0,
+        "window_s": 8.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "q8_0",
+        "type_v": "q8_0",
+        "t0": 1797027724.0,
+        "t1": 1797027735.6,
+        "window_s": 11.0,
+        "disk_reads_per_s": 239,
+        "disk_read_MBps": 6.7,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      }
+    ],
+    "after": {
+      "t": "2026-12-11T22:22:15Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.21,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 67.06,
+      "meminfo_mib": {
+        "MemFree": 13034,
+        "MemAvailable": 31017,
+        "Cached": 17291,
+        "Active(file)": 2225,
+        "Inactive(file)": 15955,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 16733
+      }
+    },
+    "wall_s": 164.0,
+    "rusage": {
+      "majflt": 1965,
+      "minflt": 4638345,
+      "inblock": 64160256,
+      "utime_s": 35.49,
+      "stime_s": 36.9,
+      "nvcsw": 47449,
+      "nivcsw": 1420
+    },
+    "t_end": "2026-12-11T22:22:16Z"
+  },
+  {
+    "i": 5,
+    "name": "p2_p2p",
+    "op": "bench",
+    "t_start": "2026-12-11T22:22:16Z",
+    "before": {
+      "t": "2026-12-11T22:22:16Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.21,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 67.06,
+      "meminfo_mib": {
+        "MemFree": 13033,
+        "MemAvailable": 31017,
+        "Cached": 17291,
+        "Active(file)": 2225,
+        "Inactive(file)": 15956,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 16733
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 144.0,
+    "results": [
+      {
+        "config": "p2_p2p",
+        "test": "pp512",
+        "tps": 1301.48,
+        "stddev": 5.89
+      },
+      {
+        "config": "p2_p2p",
+        "test": "tg128",
+        "tps": 52.63,
+        "stddev": 0.31
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11175.0,
+        "1": 11175.0
+      },
+      "peak_rss_mib": 12562.4,
+      "median_sm_mhz_busy": {
+        "0": 1320.0,
+        "1": 1365.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000004": 16
+        },
+        "1": {
+          "0x0000000000000004": 15
+        }
+      },
+      "mean_util_pct": {
+        "0": 7.1,
+        "1": 6.9
+      },
+      "max_temp_c": {
+        "0": 78.0,
+        "1": 77.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027868.0,
+        "t1": 1797027871.0,
+        "window_s": 2.0,
+        "disk_reads_per_s": 114,
+        "disk_read_MBps": 4.2
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797027871.0,
+        "t1": 1797027881.7,
+        "window_s": 9.0,
+        "disk_reads_per_s": 292,
+        "disk_read_MBps": 8.2,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 0
+        }
+      }
+    ],
+    "after": {
+      "t": "2026-12-11T22:24:40Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.35,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 68.43,
+      "meminfo_mib": {
+        "MemFree": 12724,
+        "MemAvailable": 31016,
+        "Cached": 17601,
+        "Active(file)": 2235,
+        "Inactive(file)": 16254,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17031
+      }
+    },
+    "wall_s": 145.1,
+    "rusage": {
+      "majflt": 1965,
+      "minflt": 4330771,
+      "inblock": 64159744,
+      "utime_s": 17.89,
+      "stime_s": 33.83,
+      "nvcsw": 42403,
+      "nivcsw": 379
+    },
+    "t_end": "2026-12-11T22:24:41Z"
+  },
+  {
+    "i": 6,
+    "name": "a2_f16",
+    "op": "bench",
+    "t_start": "2026-12-11T22:24:41Z",
+    "before": {
+      "t": "2026-12-11T22:24:41Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.35,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 68.43,
+      "meminfo_mib": {
+        "MemFree": 12716,
+        "MemAvailable": 31009,
+        "Cached": 17602,
+        "Active(file)": 2236,
+        "Inactive(file)": 16254,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 17031
+      }
+    },
+    "runner_rc": 0,
+    "bench_status": "ok",
+    "process_wall_s": 162.8,
+    "results": [
+      {
+        "config": "a2_f16",
+        "test": "pp512",
+        "tps": 1291.03,
+        "stddev": 8.71
+      },
+      {
+        "config": "a2_f16",
+        "test": "tg128",
+        "tps": 51.62,
+        "stddev": 0.36
+      },
+      {
+        "config": "a2_f16",
+        "test": "pp512@d8192",
+        "tps": 1118.02,
+        "stddev": 59.65
+      },
+      {
+        "config": "a2_f16",
+        "test": "tg128@d8192",
+        "tps": 48.85,
+        "stddev": 0.2
+      }
+    ],
+    "monitor": {
+      "peak_gpu_mem_mib": {
+        "0": 11273.0,
+        "1": 11273.0
+      },
+      "peak_rss_mib": 13001.8,
+      "median_sm_mhz_busy": {
+        "0": 1290.0,
+        "1": 1335.0
+      },
+      "throttle_reasons_busy": {
+        "0": {
+          "0x0000000000000004": 48
+        },
+        "1": {
+          "0x0000000000000004": 45,
+          "0x0000000000000000": 1
+        }
+      },
+      "mean_util_pct": {
+        "0": 16.5,
+        "1": 16.4
+      },
+      "max_temp_c": {
+        "0": 81.0,
+        "1": 81.0
+      }
+    },
+    "status": "ok",
+    "test_io": [
+      {
+        "test": "pp512",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797028013.0,
+        "t1": 1797028016.0,
+        "window_s": 2.0,
+        "disk_reads_per_s": 114,
+        "disk_read_MBps": 4.2
+      },
+      {
+        "test": "tg128",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797028016.0,
+        "t1": 1797028024.0,
+        "window_s": 7.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0,
+        "inner": {
+          "intervals": 5,
+          "disk_reads_per_s": 0
+        }
+      },
+      {
+        "test": "pp512@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797028024.0,
+        "t1": 1797028033.0,
+        "window_s": 8.0,
+        "disk_reads_per_s": 0,
+        "disk_read_MBps": 0.0
+      },
+      {
+        "test": "tg128@d8192",
+        "n_ubatch": 512,
+        "type_k": "f16",
+        "type_v": "f16",
+        "t0": 1797028033.0,
+        "t1": 1797028044.5,
+        "window_s": 10.0,
+        "disk_reads_per_s": 78,
+        "disk_read_MBps": 2.1,
+        "inner": {
+          "intervals": 6,
+          "disk_reads_per_s": 0
+        }
+      }
+    ],
+    "after": {
+      "t": "2026-12-11T22:27:24Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.14,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 66.41,
+      "meminfo_mib": {
+        "MemFree": 13121,
+        "MemAvailable": 30974,
+        "Cached": 17164,
+        "Active(file)": 2247,
+        "Inactive(file)": 15802,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16587
+      }
+    },
+    "wall_s": 163.9,
+    "rusage": {
+      "majflt": 1963,
+      "minflt": 4661631,
+      "inblock": 64157664,
+      "utime_s": 35.39,
+      "stime_s": 36.79,
+      "nvcsw": 48988,
+      "nivcsw": 1480
+    },
+    "t_end": "2026-12-11T22:27:25Z"
+  },
+  {
+    "i": 7,
+    "name": "ppl_q8",
+    "op": "ppl",
+    "t_start": "2026-12-11T22:27:25Z",
+    "before": {
+      "t": "2026-12-11T22:27:25Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 7.14,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.65
+      },
+      "ple_resident_pct": 66.41,
+      "meminfo_mib": {
+        "MemFree": 13125,
+        "MemAvailable": 30978,
+        "Cached": 17164,
+        "Active(file)": 2247,
+        "Inactive(file)": 15803,
+        "Dirty": 1,
+        "Writeback": 0,
+        "cgroup_current": 16587
+      }
+    },
+    "rc": 0,
+    "seconds_per_pass": 2.76,
+    "ppl": 6.096,
+    "ppl_stderr": 0.17464,
+    "status": "ok",
+    "after": {
+      "t": "2026-12-11T22:30:03Z",
+      "files_resident_gib": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 0.0,
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 6.24,
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 0.66
+      },
+      "ple_resident_pct": 58.07,
+      "meminfo_mib": {
+        "MemFree": 14955,
+        "MemAvailable": 31032,
+        "Cached": 15389,
+        "Active(file)": 2257,
+        "Inactive(file)": 14018,
+        "Dirty": 0,
+        "Writeback": 0,
+        "cgroup_current": 14837
+      }
+    },
+    "wall_s": 158.7,
+    "rusage": {
+      "majflt": 2267,
+      "minflt": 3606805,
+      "inblock": 64217520,
+      "utime_s": 41.32,
+      "stime_s": 19.41,
+      "nvcsw": 40070,
+      "nivcsw": 1700
+    },
+    "t_end": "2026-12-11T22:30:03Z"
+  },
+  {
+    "i": 8,
+    "name": "ubatch",
+    "op": "bench",
+    "t_start": "2026-12-11T22:30:03Z",
+    "status": "skipped: 90 s left of max_run_min"
+  }
+]
