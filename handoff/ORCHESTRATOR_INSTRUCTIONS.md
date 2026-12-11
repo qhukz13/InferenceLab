@@ -53,6 +53,7 @@ A busy chat answers `busy`: wait, don't spam. Don't build any new orchestration 
 - Workers commit small, reviewable commits **on their own `morphy/<chat>` branch** ("Commit to its branch"). They never touch the other worker's branch or `main`.
 - Integration: Morphy has no merge command. In the main checkout run `git merge --no-ff morphy/<chat>`, or use "Bring into InferenceLab" and then commit. Resolve conflicts explicitly and record the resolution.
 - Shared interfaces (`benchmarks/`, `tools/hw_probe.py`, `tools/gguf_header.py`, `profiles/` schema, the experiment record format) are changed by the orchestrator, or by a worker only with the orchestrator's approval.
+- After each merge into `main` or big step: update `README.md` (status table, "Measured so far" with links to records, reproduction), commit it, and push `main` + both worker branches (D-17, D-18).
 - Never force-push, reset, clean or stash other agents' work. Never push or publish without the user's authorization.
 
 ## Review checklist (every significant claim)
