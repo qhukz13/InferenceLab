@@ -1,5 +1,5 @@
-{"agent":"Colab Worker","track":"colab","task":"COL-01c","state":"review",
- "summary":"COL-01c done: EXP-C0002 (Qwen3.5-9B, lmstudio-community) and EXP-C0003 (Qwen3-14B, ggml-org) recorded and committed (88341b3), main merged (d2ce0ae). 10.8 GPU-min. Colab T4 runtime since recycled (now CPU-only, nothing lost).",
- "blockers":["Next GPU batch needs a fresh T4 runtime plus a llama.cpp rebuild (~84 min, COL-01a log) and model re-downloads; rebuild needs user approval"],
- "next":"Orchestrator review of EXP-C0002/EXP-C0003. Then COL-02: long-context depth sweep (16k-64k) and KV q8_0 vs f16 (14B native 40960 ctx [E]), once a GPU runtime + rebuild is approved",
- "last_commit":"d2ce0ae","updated":"2026-12-11T14:46:00Z"}
+{"agent":"Colab Worker","track":"colab","task":"COL-01d","state":"idle-gpu",
+ "summary":"COL-01c records committed (88341b3, EXP-C0002 9B / EXP-C0003 14B; 10.8 GPU-min), main merged (d2ce0ae). Colab runtime unavailable: quota. Now 0-GPU work: COL-01d desk study (EXP-C0004 plan)",
+ "blockers":["Colab GPU quota exhausted"],
+ "next":"COL-01d EXP-C0004 plan (Qwen4-35B-A3B -ncmoe/-ot split for one T4), then RES-01b compatibility matrix, then COL-02 batch plan",
+ "last_commit":"57945e4","updated":"2026-12-11T14:50:00Z"}

@@ -1,4 +1,4 @@
-{"platform":"colab-t4","mode":"live","updated":"2026-12-11T14:44:00Z","connected":false,"session_started":null,
+{"platform":"colab-t4","mode":"live","updated":"2026-12-11T14:44:00Z","connected":false,"runtime":"unavailable: quota","session_started":null,
  "gpus":[],
- "ram":{"used_gib":1.0,"total_gib":12.67},"active_experiment":null,"quota_remaining_h":null,
- "source":"colab-mcp cell CWNMIoIajwL2 at 2026-12-11T14:44:00Z: the T4 runtime (host 0a4d16134391) was recycled; the notebook is now on a CPU-only runtime (host 964c578b7dfa, up 36 min, no nvidia-smi, no /content/llama.cpp, no models). Last GPU work: 2026-12-10T21:39:09Z."}
+ "ram":{"used_gib":null,"total_gib":null},"active_experiment":null,"quota_remaining_h":0,
+ "source":"Orchestrator 2026-12-11: the user's Colab free-tier GPU quota is exhausted. Last observation (colab-mcp cell CWNMIoIajwL2, read-only, 2026-12-11T14:44:00Z, before the quota notice arrived): the T4 runtime (host 0a4d16134391) was recycled; Colab had assigned a CPU-only runtime (host 964c578b7dfa, no nvidia-smi, no llama.cpp build, no models). Last GPU work: 2026-12-10T21:39:09Z. No further cells will be run until the quota resets."}
